@@ -105,6 +105,7 @@
   },
   "lab": "nullius-lab-1-pneumatic",
   "unavailable_science": [
+    "nullius-biochemistry-pack",
     "nullius-electromagnetic-pack"
   ]
 }

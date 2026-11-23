@@ -111,6 +111,7 @@
   "lab": "nullius-lab-1",
   "electric_grid": true,
   "unavailable_science": [
+    "nullius-biochemistry-pack",
     "nullius-electromagnetic-pack",
     "nullius-metallurgic-pack"
   ]

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "unavailable_science": ["nullius-electromagnetic-pack"],
+  "unavailable_science": ["nullius-biochemistry-pack", "nullius-electromagnetic-pack"],
   "fuel": "nullius-compressed-volcanic-gas",
   "entrance_technologies": [
     "nullius-pneumatic-technology"
