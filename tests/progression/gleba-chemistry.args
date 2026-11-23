@@ -1,7 +1,7 @@
 @tests/progression/gleba-landing-boundary.args
 @tests/progression/gleba-chemistry-routes.args
 --technology
-nullius-nutrient-technology
+nullius-biogeochemistry
 nullius-water
 nullius-iron-sulfide
 nullius-acid-sulfuric

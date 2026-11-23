@@ -1,6 +1,6 @@
 @tests/progression/gleba-landing-boundary.args
 --technology
-nullius-nutrient-technology
+nullius-biogeochemistry
 --recipe
 nullius-water=nullius-gleba-sulfidation
 --recipe

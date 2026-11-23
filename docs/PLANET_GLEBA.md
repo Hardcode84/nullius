@@ -46,7 +46,7 @@ imports: carbon-rich materials, copper, aluminum
 | Production decline | Comes from carbon and rock mass balance, not a loss factor; see [Carbon](#carbon) |
 | Random breeding | Probabilistic recipes never carry a closure; see [Randomness rule](#randomness-rule) |
 | Radio array | Gleba joins; see [Radio astronomy](#radio-astronomy) |
-| First research | Probe research only opens the destination. Nutrient Technology, researched on Nauvis after the probe, Geology 2 and Nitrogen Chemistry 1, unlocks the landing recipes, nutrient mode and bioreactor tier 1, as Pneumatic Technology and Primitive Filtration do |
+| First research | Probe research only opens the destination. Nutrient Technology, researched on Nauvis after the probe, Geology 2 and Nitrogen Chemistry 1, unlocks the landing recipes, nutrient mode and bioreactor tier 1, as Pneumatic Technology and Primitive Filtration do. Biogeochemistry, researched on Gleba from the first biochemistry packs, unlocks the local water, acid, gas and polymer chemistry |
 | Boxed recipes | None at landing. Boxed Gleba recipes arrive with later bulk-production research |
 | Escaped organisms | Not part of the planet slice |
 | Bioreactors | Tier 1 arrives with Nutrient Technology, as the other planets' first improved tier arrives with their access research. For chemical plants, hydro plants and flotation cells the bioreactor is also the Gleba mode, so every machine has two modes on Gleba. Tier 1 burns no more goop than a nutrient machine, so the bootstrap runs in bioreactors; higher tiers trade steep goop use for productivity |
@@ -166,7 +166,7 @@ unlocks it on every planet.
 
 | Product | Route | Research |
 |---|---|---|
-| Salt and soda ash | Washing salt and natron out of leach residue leaves sand | Sodium Processing |
+| Salt and soda ash | Washing salt and natron out of leach residue leaves sand | Sodium Processing; on Gleba, Biogeochemistry for the water |
 | Hydrogen chloride | Salt and acid liquor give hydrochloric acid; stripping drives off the gas. The sodium sulfate is a byproduct for glass, textiles and pulping | Sulfur Processing 2 |
 | Chlorine | Deacon process with gypsum oxygen | Sulfur Processing 2 |
 | Sodium hydroxide | Causticization of soda ash with gypsum lime; the limestone burns back to lime in a nutrient medium furnace | Alkali Processing, Limestone Processing 1 |
@@ -240,7 +240,8 @@ Each research unit consumes one of each listed pack.
 | Research | Requires | Research units | What the player can do |
 |---|---|---|---|
 | Biological Probe Signal Recovery | [Nauvis probe access](PLANET_NAUVIS.md#23-per-planet-reactivation) | On Nauvis | Activate the probe and unlock the Gleba destination. No recipes. |
-| Nutrient Technology | Biological Probe Signal Recovery, Geology 2 and Nitrogen Chemistry 1 | On Nauvis, 20 × 15 s with the four early packs | Harvest mats and handcraft the first wild culture and goop. Run nutrient machines, produce more goop, and make the first biochemistry packs, iron, silica, stone and glass. Rebuild every starter machine locally: silica motors and filters, culture plastic and rubber, sand screened from leach residue, Gleba decider combinators, a Gleba Lab 1, and the other machines by their ordinary recipes. Run chemical plants, hydro plants and flotation cells in bioreactor mode, on any planet. Sulfide ferric concentrate for water, culture acid liquor, neutralize it on carbonate for carbon dioxide and gypsum, decompose gypsum for oxygen and lime, reduce sulfur dioxide and spent iron sulfide, pyrolyse digestate for graphite, and cast steel with local oxygen. |
+| Nutrient Technology | Biological Probe Signal Recovery, Geology 2 and Nitrogen Chemistry 1 | On Nauvis, 20 × 15 s with the four early packs | Harvest mats and handcraft the first wild culture and goop. Run nutrient machines, produce more goop, and make the first biochemistry packs, iron, silica, stone and glass. Make silica motors and the starter machines that need no plastic, water or gas. Run chemical plants, hydro plants and flotation cells in bioreactor mode, on any planet. |
+| Biogeochemistry | Nutrient Technology | In the wreck Lab 1 with biochemistry | Sulfide ferric concentrate for water, culture acid liquor, neutralize it on carbonate for carbon dioxide and gypsum, decompose gypsum for oxygen and lime, reduce sulfur dioxide and spent iron sulfide, pyrolyse digestate for graphite, and cast steel with local oxygen. Rebuild every starter machine locally: silica filters, culture plastic and rubber, sand screened from leach residue, Gleba decider combinators, a Gleba Lab 1, and the other machines by their ordinary recipes. |
 | Wild Strain Cultivation | Nutrient Technology | In the wreck Lab 1, 8 × 20 s with biochemistry | Grow a deterministic domesticated culture. Build the biology lab. Make the first microbiology packs from wild and domesticated cultures in the flotation cell bioreactor. |
 | Biochemistry 1 | Wild Strain Cultivation | In the new biology lab, 12 × 30 s with biochemistry and microbiology | Recover sugar, amino acids, fatty acids and nucleotides from local culture. Make biochemistry packs by a higher-yield culture recipe. |
 

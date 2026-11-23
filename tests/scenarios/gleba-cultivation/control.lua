@@ -253,6 +253,11 @@ local function land(force, cultivation)
   }
   storage.supplies = supplies
   check(not force.recipes["nullius-domesticate-wild-culture"].enabled, "domestication open at landing")
+  -- The landing loop below runs without Biogeochemistry.
+  local chemistry = force.technologies["nullius-biogeochemistry"]
+  check(not chemistry.researched and not force.recipes["nullius-gleba-sulfidation"].enabled
+    and table_size(chemistry.prerequisites) == 1 and chemistry.prerequisites["nullius-nutrient-technology"],
+    "Biogeochemistry gate")
   check(table_size(cultivation.prerequisites) == 1 and cultivation.prerequisites["nullius-nutrient-technology"]
     and cultivation.research_unit_count == 8 and cultivation.research_unit_energy == 1200, "cultivation gate")
   for name, prototype in pairs(prototypes.get_entity_filtered{{filter = "crafting-machine"}}) do

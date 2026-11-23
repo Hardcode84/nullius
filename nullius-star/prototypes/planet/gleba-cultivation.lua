@@ -28,6 +28,14 @@ local nutrient = {
     {"nullius-mechanical-pack", 1}, {"nullius-electrical-pack", 1},
   }},
 }
+-- Researched on Gleba from the first biochemistry packs, as Wild Strain Cultivation is.
+-- The landing loop needs none of it; it opens the local water, acid, gas and polymer chemistry.
+local chemistry = {
+  type = "technology", name = "nullius-biogeochemistry", order = "nullius-dgab",
+  icon = icon_dir .. "biosulfur.png", icon_size = 64,
+  prerequisites = {nutrient.name}, effects = {},
+  unit = {count = 10, time = 20, ingredients = {{"nullius-biochemistry-pack", 1}}},
+}
 local cultivation = {
   type = "technology", name = "nullius-wild-strain-cultivation", order = "nullius-dgb",
   icon = icon_dir .. "iron-bacteria-cultivation.png", icon_size = 64,
@@ -36,7 +44,7 @@ local cultivation = {
 }
 
 data:extend({
-  probe, nutrient, cultivation,
+  probe, nutrient, chemistry, cultivation,
   {type = "fuel-category", name = "nullius-nutrient"},
   {type = "recipe-category", name = "gleba-hand-sampling"},
   {type = "recipe-category", name = "gleba-crushing"},
@@ -136,32 +144,32 @@ recipe(nutrient, "gleba-silica", "gleba-roasting", 4,
 -- Gleba chemistry takes its oxygen from the rock's ferric oxide, sulfate and carbonate.
 -- Atmospheric hydrogen sulfide supplies sulfur and hydrogen, so the recipes that draw
 -- on it need Gleba; reduced iron ends as iron sulfide, which smelts back to iron.
-recipe(nutrient, "gleba-sulfidation", "gleba-chemosynthesis", 8,
+recipe(chemistry, "gleba-sulfidation", "gleba-chemosynthesis", 8,
   {{"ferric-concentrate", 2}}, {{"water", 30}, {"iron-sulfide", 1}}, gleba_only)
-recipe(nutrient, "gleba-acid-liquor", "gleba-culture", 8,
+recipe(chemistry, "gleba-acid-liquor", "gleba-culture", 8,
   {{"ferric-concentrate", 2}, {"water", 10}, {"wild-culture", 1}},
   {{"acid-sulfuric", 20}, {"iron-sulfide", 1}}, gleba_only)
-recipe(nutrient, "gleba-iron-sulfide-reduction", "gleba-roasting", 4,
+recipe(chemistry, "gleba-iron-sulfide-reduction", "gleba-roasting", 4,
   {{"iron-sulfide", 2}, {"nutrient-goop", 1}}, {{"iron-ingot", 3}})
 -- Acid liquor neutralized on the rock's carbonate is Gleba's carbon dioxide.
-recipe(nutrient, "gleba-neutralization", "gleba-chemosynthesis", 6,
+recipe(chemistry, "gleba-neutralization", "gleba-chemosynthesis", 6,
   {{"crushed-gleba-rock", 4}, {"acid-sulfuric", 20}},
   {{"carbon-dioxide", 20}, {"gypsum", 2}, {"leach-residue", 2}})
 -- Gypsum decomposition, the oxygen source, is common chemistry unlocked here too.
-unlock(nutrient, "nullius-gypsum-decomposition")
+unlock(chemistry, "nullius-gypsum-decomposition")
 -- Gleba cannot vent sulfur dioxide; hydrogen sulfide reduces it onto iron.
-recipe(nutrient, "gleba-sulfur-dioxide-reduction", "gleba-chemosynthesis", 6,
+recipe(chemistry, "gleba-sulfur-dioxide-reduction", "gleba-chemosynthesis", 6,
   {{"sulfur-dioxide", 10}, {"ferric-concentrate", 1}}, {{"water", 10}, {"iron-sulfide", 1}}, gleba_only)
 -- Bacteria store fixed carbon as a polyester that serves as ordinary plastic, and in
 -- small amounts as polyisoprene rubber. Like every polymer, neither can be made in a hot
 -- environment.
 local cool_only = {{property = "nullius-ambient-temperature", max = 50}}
-recipe(nutrient, "gleba-bioplastic", "gleba-culture", 10,
+recipe(chemistry, "gleba-bioplastic", "gleba-culture", 10,
   {{"wild-culture", 1}, {"nutrient-goop", 2}, {"carbon-dioxide", 20}}, {{"plastic", 2}}, cool_only)
-recipe(nutrient, "gleba-rubber", "gleba-culture", 20,
+recipe(chemistry, "gleba-rubber", "gleba-culture", 20,
   {{"wild-culture", 1}, {"nutrient-goop", 4}, {"carbon-dioxide", 30}}, {{"rubber", 1}}, cool_only)
 -- Graphite from fixed carbon leaves the goop carbon loop.
-recipe(nutrient, "gleba-digestate-pyrolysis", "gleba-chemosynthesis", 4,
+recipe(chemistry, "gleba-digestate-pyrolysis", "gleba-chemosynthesis", 4,
   {{"digestate", 5}}, {{"graphite", 1}, {"carbon-dioxide", 10}})
 recipe(cultivation, "domesticate-wild-culture", "gleba-culture", 8,
   {{"wild-culture", 2}}, {{"domesticated-culture", 1}})
@@ -223,12 +231,22 @@ data:extend({
 -- Local substitutes, as Vulcanus makes them: silica for plastic in the first motors and
 -- filters, plastic for aluminum, and crude silicon logic. Intermediates that later recipes need again get
 -- their own Gleba recipe, so the machines that use them keep their ordinary recipes.
+-- The silica motor needs only landing materials; the other substitutes take plastic or
+-- graphite and carbon dioxide, so Biogeochemistry unlocks them.
 local recipe_util = require("prototypes.recipe-util")
-local gleba_substitutes = require("prototypes.planet.silica-substitutions")("-gleba", gleba_only, {})
+local function add_substitute(tech, substituted)
+  substituted.enabled = false
+  data:extend({substituted})
+  unlock(tech, substituted.name)
+end
+local silica_tech = {["nullius-motor-1-gleba"] = nutrient, ["nullius-filter-1-gleba"] = chemistry}
+for _, substituted in ipairs(require("prototypes.planet.silica-substitutions")("-gleba", gleba_only, {})) do
+  add_substitute(assert(silica_tech[substituted.name], "no Gleba research for " .. substituted.name), substituted)
+end
 local function substitute(source, name, substitutions)
-  gleba_substitutes[#gleba_substitutes + 1] = recipe_util.substitute_recipe(source, name, substitutions, {
+  add_substitute(chemistry, recipe_util.substitute_recipe(source, name, substitutions, {
     localised_name = {"recipe-name." .. name}, surface_conditions = table.deepcopy(gleba_only),
-  })
+  }))
 end
 local function stack(name, amount) return {type = "item", name = "nullius-" .. name, amount = amount} end
 substitute("nullius-logic-circuit", "nullius-logic-circuit-gleba", {
@@ -236,8 +254,3 @@ substitute("nullius-logic-circuit", "nullius-logic-circuit-gleba", {
   ["nullius-polycrystalline-silicon"] = {stack("silicon-ingot", 2)},
 })
 substitute("nullius-lab-1", "nullius-lab-1-gleba", {["nullius-aluminum-sheet"] = {stack("plastic", 4)}})
-for _, substituted in ipairs(gleba_substitutes) do
-  substituted.enabled = false
-  data:extend({substituted})
-  unlock(nutrient, substituted.name)
-end

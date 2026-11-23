@@ -1,23 +1,27 @@
 -- given: Nutrient Technology and the ordinary sodium, sulfur, alkali and limestone research;
---   declared goop, ferric concentrate, crushed ferric rock, wild culture, digestate, gypsum,
---   iron sulfide, iron ingots, leach residue, salt, soda ash, lime, crushed limestone and the
---   fluids each recipe takes.
--- place: chemical plant, flotation cell and hydro plant bioreactors, nutrient furnaces, a
---   nutrient distillery and a nutrient foundry on cleared Gleba ground; no electricity.
--- act: run one batch of each Gleba chemistry recipe, of ordinary steel, and of each step of
---   the salt, chlorine and sodium hydroxide chain.
--- run: 2100 ticks.
--- expect: water, acid liquor, carbon dioxide, gypsum, oxygen, sulfur dioxide, lime, graphite,
---   iron sulfide, iron and steel from rock, culture and goop alone; salt and natron, hydrogen
---   chloride, chlorine, sodium hydroxide and burnt lime in Gleba modes.
+--   declared biochemistry packs, goop, ferric concentrate, crushed ferric rock, wild culture,
+--   digestate, gypsum, iron sulfide, iron ingots, leach residue, salt, soda ash, lime, crushed
+--   limestone and the fluids each recipe takes.
+-- place: a nutrient Lab 1, then chemical plant, flotation cell and hydro plant bioreactors,
+--   nutrient furnaces, a nutrient distillery and a nutrient foundry on cleared Gleba ground;
+--   no electricity.
+-- act: research Biogeochemistry in the lab, then run one batch of each Gleba chemistry
+--   recipe, of ordinary steel, and of each step of the salt, chlorine and sodium hydroxide chain.
+-- run: until the research finishes, then 2100 ticks.
+-- expect: the chemistry stays locked until the lab spends the research's packs; then water,
+--   acid liquor, carbon dioxide, gypsum, oxygen, sulfur dioxide, lime, graphite, iron sulfide,
+--   iron and steel from rock, culture and goop alone; salt and natron, hydrogen chloride,
+--   chlorine, sodium hydroxide and burnt lime in Gleba modes.
 local research = require("__nullius-star__/scripts/research")
 local fluid_api = require("__nullius-star__/scenarios/fluid-api")
 local CASE = "gleba-chemistry"
 local GOOP = "nullius-nutrient-goop"
+local PACK = "nullius-biochemistry-pack"
+local CHEMISTRY = "nullius-biogeochemistry"
 local TECHNOLOGIES = {"nullius-nutrient-technology", "nullius-sodium-processing", "nullius-sulfur-processing-2",
   "nullius-alkali-processing", "nullius-limestone-processing-1"}
 -- Causticization, the longest batch, takes 30 seconds at crafting speed 1.
-local CHECK_TICK = 2100
+local CASE_TICKS = 2100
 
 -- Each case: machine, Gleba mode, recipe, item and fluid inputs, expected item and fluid outputs.
 local CASES = {
@@ -76,7 +80,7 @@ local function finish(tick)
   local failed = #storage.failures > 0
   helpers.write_file("factorio-tests/" .. CASE .. ".json", helpers.table_to_json{
     schema = 1, case = CASE, status = failed and "fail" or "pass", failure_count = #storage.failures,
-    failures = storage.failures, assertions = storage.assertions, tick = tick,
+    failures = storage.failures, assertions = storage.assertions, research_tick = storage.research_tick, tick = tick,
     factorio_version = script.active_mods.base}, false)
   script.on_nth_tick(1, nil)
   if failed then error(helpers.table_to_json(storage.failures)) end
@@ -122,7 +126,49 @@ local function start(case, x)
   return machine
 end
 
+-- The recipes Biogeochemistry unlocks; gypsum decomposition is also ordinary Nauvis research.
+local function unlocks(force, gleba_only)
+  local names = {}
+  for _, effect in pairs(force.technologies[CHEMISTRY].prototype.effects) do
+    if effect.type == "unlock-recipe" and (not gleba_only or effect.recipe:find("^nullius%-gleba%-")) then
+      names[#names + 1] = effect.recipe
+    end
+  end
+  return names
+end
+
+-- Researches Biogeochemistry in a nutrient Lab 1 holding exactly its pack bill.
+local function start_research(force)
+  local technology = force.technologies[CHEMISTRY]
+  check(not technology.researched, "Biogeochemistry researched with Nutrient Technology")
+  for _, name in ipairs(unlocks(force, true)) do
+    check(not force.recipes[name].enabled, name .. " open before Biogeochemistry")
+  end
+  local entity = assert(storage.surface.create_entity{name = "nullius-lab-1", position = {5, 25}, force = force})
+  local position = entity.position
+  check(remote.call("nullius-test-transitions", "execute", entity), "no Gleba mode for nullius-lab-1")
+  local lab = assert(storage.surface.find_entity("nullius-lab-1-nutrient", position), "missing nutrient Lab 1")
+  lab.get_fuel_inventory().insert{name = GOOP, count = 10}
+  local packs = technology.research_unit_count
+  check(lab.get_inventory(defines.inventory.lab_input).insert{name = PACK, count = packs} == packs,
+    "Lab 1 refused biochemistry packs")
+  check(force.add_research(technology), "Biogeochemistry research refused")
+  storage.lab = lab
+end
+
 script.on_init(function() storage.assertions, storage.failures = 0, {} end)
+
+script.on_event(defines.events.on_research_finished, function(event)
+  if event.research.name ~= CHEMISTRY then return end
+  local force = event.research.force
+  check(storage.lab.get_inventory(defines.inventory.lab_input).is_empty(), "Lab 1 left biochemistry packs unspent")
+  for _, name in ipairs(unlocks(force, false)) do
+    check(force.recipes[name].enabled, "Biogeochemistry did not unlock " .. name)
+  end
+  storage.machines = {}
+  for index, case in ipairs(CASES) do storage.machines[index] = start(case, index * 10) end
+  storage.research_tick, storage.check_tick = event.tick, event.tick + CASE_TICKS
+end)
 
 script.on_nth_tick(1, function(event)
   if event.tick == 0 then return end
@@ -133,9 +179,8 @@ script.on_nth_tick(1, function(event)
   elseif event.tick == 2 then
     storage.surface = game.planets["nullius-gleba"].surface
     prepare(storage.surface)
-    storage.machines = {}
-    for index, case in ipairs(CASES) do storage.machines[index] = start(case, index * 10) end
-  elseif event.tick == CHECK_TICK then
+    start_research(game.forces.player)
+  elseif event.tick == storage.check_tick then
     for index, case in ipairs(CASES) do
       local machine = storage.machines[index]
       check(machine.products_finished == 1, case.recipe .. " finished " .. machine.products_finished .. " batches")

@@ -1,4 +1,4 @@
--- given: Nutrient Technology; declared goop, carbon dioxide, wild culture, leach residue,
+-- given: Biogeochemistry and Nutrient Technology; declared goop, carbon dioxide, wild culture, leach residue,
 --   graphite and locally made iron, glass, silica, silicon, stone brick and steel parts on
 --   the probe android; gleba-kit.args proves every declared part closes locally.
 -- place: chemical plant bioreactors for silica filters, flotation cell bioreactors for
@@ -187,7 +187,7 @@ script.on_init(function() storage.assertions, storage.failures = 0, {} end)
 script.on_nth_tick(1, function(event)
   if event.tick == 0 then return end
   if event.tick == 1 then
-    research.complete_with_prerequisites(game.forces.player.technologies["nullius-nutrient-technology"])
+    research.complete_with_prerequisites(game.forces.player.technologies["nullius-biogeochemistry"])
   elseif event.tick == 2 then
     prepare()
   elseif event.tick == COLLECT_TICK then
