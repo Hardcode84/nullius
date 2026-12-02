@@ -54,8 +54,10 @@ script.on_init(function() storage.assertions=0;storage.joins=0;stage("setup") en
 script.on_event(defines.events.on_player_joined_game,function(event)
   if game.get_player(event.player_index).name=="nullius-test-a" then storage.joins=storage.joins+1 end
   trace("joined: "..game.get_player(event.player_index).name)
+  -- The pause takes effect once the arming tick finishes, so the save, the reload and
+  -- every join while paused carry the next tick; any simulated tick would pass it.
   if storage.stage=="reload" then
-    check(game.tick==storage.reload_tick,"game advanced across paused save/reload")
+    check(game.tick==storage.reload_tick+1,"game advanced across paused save/reload")
   end
   join.joined()
   trace("join barrier")

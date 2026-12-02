@@ -93,6 +93,8 @@ script.on_nth_tick(30,function()
     check(#alerts(player,"Other alert")==1,"reset removed another alert")
     storage.stage="finish"
   elseif storage.stage=="finish" then
+    -- Hold the finished state so the deadline cannot fire before the runner stops the server.
+    game.tick_paused=true
     helpers.write_file("factorio-tests/"..CASE..".json",helpers.table_to_json{
       schema=1,case=CASE,status="pass",failure_count=0,assertions=storage.assertions,
       tick=game.tick,factorio_version=script.active_mods.base},false)
