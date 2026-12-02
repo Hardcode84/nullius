@@ -242,8 +242,8 @@ Each research unit consumes one of each listed pack.
 | Biological Probe Signal Recovery | [Nauvis probe access](PLANET_NAUVIS.md#23-per-planet-reactivation) | On Nauvis | Activate the probe and unlock the Gleba destination. No recipes. |
 | Nutrient Technology | Biological Probe Signal Recovery, Geology 2 and Nitrogen Chemistry 1 | On Nauvis, 20 × 15 s with the four early packs | Harvest mats and handcraft the first wild culture and goop. Run nutrient machines, produce more goop, and make the first biochemistry packs, iron, silica, stone and glass. Make silica motors and the starter machines that need no plastic, water or gas. Run chemical plants, hydro plants and flotation cells in bioreactor mode, on any planet. |
 | Biogeochemistry | Nutrient Technology | In the wreck Lab 1 with biochemistry | Sulfide ferric concentrate for water, culture acid liquor, neutralize it on carbonate for carbon dioxide and gypsum, decompose gypsum for oxygen and lime, reduce sulfur dioxide and spent iron sulfide, pyrolyse digestate for graphite, and cast steel with local oxygen. Rebuild every starter machine locally: silica filters, culture plastic and rubber, sand screened from leach residue, Gleba decider combinators, a Gleba Lab 1, and the other machines by their ordinary recipes. |
-| Wild Strain Cultivation | Nutrient Technology | In the wreck Lab 1, 8 × 20 s with biochemistry | Grow a deterministic domesticated culture. Build the biology lab. Make the first microbiology packs from wild and domesticated cultures in the flotation cell bioreactor. |
-| Biochemistry 1 | Wild Strain Cultivation | In the new biology lab, 12 × 30 s with biochemistry and microbiology | Recover sugar, amino acids, fatty acids and nucleotides from local culture. Make biochemistry packs by a higher-yield culture recipe. |
+| Wild Strain Cultivation | Nutrient Technology | In the wreck Lab 1 with biochemistry | Grow a deterministic domesticated culture. Build the biology lab. Make the first microbiology packs from wild and domesticated cultures in the flotation cell bioreactor. |
+| Biochemistry 1 | Wild Strain Cultivation and Biogeochemistry | In the new biology lab with biochemistry and microbiology | Recover sugar, amino acids, fatty acids and nucleotides from domesticated culture with local water and acid. Make biochemistry packs from them for less culture and machine time than the assay. |
 
 Nutrient Technology unlocks a slow recipe in the flotation cell that consumes wild
 culture, leach residue and ferric concentrate for biochemistry packs. Both
@@ -259,9 +259,9 @@ the wreck Lab 1 for ordinary research. The biology lab uses Lab 1's
 research speed and active power draw. Its ordinary mode uses electricity and
 its Gleba mode uses goop. Both accept all seven biology packs. Ordinary labs
 accept the normal packs plus biochemistry for mixed industrial research.
-Microbiology is the first pack that needs the dedicated lab. From probe
-activation through Biochemistry 1 the two labs consume 20 biochemistry packs
-and 12 microbiology packs in total.
+Microbiology is the first pack that needs the dedicated lab. After Nutrient
+Technology, the research through Biochemistry 1 costs only biochemistry and
+microbiology packs.
 
 After Biochemistry 1 the player can stay with wild strains while industry
 works toward Nanotechnology 1. Optional Strain Selection costs 10 units of
@@ -293,7 +293,7 @@ Gleba can make all seven packs before cargo if the player stays to do so.
 
 | Junction | Prerequisites and reward | Effect on the other route |
 |---|---|---|
-| Industrial chemistry | Experimental Chemistry opens local chemical science. Nanotechnology 1 supplies the machine for Biology 1. Move the industrial molecule synthesis recipes that need that machine to Nanotechnology 1. Biochemistry 1 supplies the early culture routes. | A Nauvis factory can synthesize nonliving feedstocks. Living lines require a Gleba seed. |
+| Industrial chemistry | Experimental Chemistry opens local chemical science. Nanotechnology 1 supplies the machine for Biology 1. Organic Chemistry 6, the first research with both that machine and glycerol, unlocks the industrial molecule syntheses and the industrial biochemistry pack. Biochemistry 1 supplies the early culture routes. | A Nauvis factory can synthesize nonliving feedstocks. Living lines require a Gleba seed. |
 | Bio-composites | Botany 1 and Composites 2 open an alternative carbon-composite recipe from local plant fibre and resin, with a boxed bulk recipe. Use biochemistry and physics packs in one ordinary lab. | The player can use a cultivated crop for rocket-stage and cargo-bay materials. The standard Composites 2 recipe remains available on the ordinary route. |
 | Fission | Keep Biochemistry 4 after Biochemistry 3 and Zoology 1. It unlocks protein processing. Keep Seawater Uranium Adsorption after Biochemistry 4, with its biochemistry, microbiology and nematology cost. Uranium Processing also needs Fluorine Chemistry. | Gleba research opens the Nauvis adsorbent route. Nauvis makes the material locally from industrial feedstocks. This is a required biology link for fission and an optional detour on the way to cargo. |
 | Genetic archives | Genetic Archive 1 requires Gleba Radio Astronomy and Zoology 3. Genetic Archive 2 follows Archive 1 and Evolution 2. Use normal and astronomy packs in an ordinary lab. | Single-planet astronomy on Gleba enables improved genome recipes. Multiple recordings improve output after ships connect the array. |

@@ -1,0 +1,15 @@
+@tests/progression/nauvis-raw-boundary.args
+--technology
+nullius-organic-chemistry-6
+--recipe
+nullius-sugar=nullius-sugar
+--recipe
+nullius-biochemistry-pack=nullius-biochemistry-pack
+--craft
+nullius-unbox-sugar
+nullius-sugar
+nullius-amino-acids
+nullius-fatty-acids
+nullius-nucleotides
+nullius-box-sugar
+nullius-biochemistry-pack

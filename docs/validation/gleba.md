@@ -89,6 +89,25 @@ The nutrient filter's fixed recipe therefore selects Gleba air, and the scenario
 | `gleba-leach-residue-washing.args` | Leach residue washing closes at Biogeochemistry and Sodium Processing on the Gleba boundary without electricity |
 | `chlorine-recovery-closure.args` | Hydrochloric stripping and the Deacon process close at Sulfur Processing 2 on the Nauvis boundary |
 
+## Biochemistry 1
+
+`gleba-biochemistry`, Factorio 2.1.25 (48 assertions, tick 22,802): every Biochemistry 1 recipe stays locked at Wild Strain Cultivation and Biogeochemistry. A nutrient biology lab on Gleba spends exactly the research's biochemistry and microbiology packs and finishes Biochemistry 1 at tick 21,602, which unlocks every listed recipe. Then, without electricity, one batch each of culture sugar, amino acids, fatty acids and nucleotides in flotation cell bioreactors, and the biochemistry pack from them in a chemical plant bioreactor, finish with their exact outputs.
+
+| Contract | Result |
+|---|---|
+| `gleba-biochemistry-1.args` | Sugar, amino acids, fatty acids, nucleotides and the biochemistry pack from them close at Biochemistry 1 on the Gleba boundary without electricity. At Wild Strain Cultivation alone it fails on Biochemistry 1 and Biogeochemistry |
+| `organic-chemistry-biomolecules.args` | The nanofabricator syntheses of sugar, amino acids, fatty acids and nucleotides, sugar boxing and unboxing, and the industrial biochemistry pack close at Organic Chemistry 6 on the Nauvis boundary. Nanotechnology 1 lacks the glycerol of Explosives 2 for sugar, amino acids and nucleotides |
+| `biology-1-closure.args` | Every product Biology 1 unlocks closes on the Nauvis boundary at Biology 1. Single-layer Materials keeps Physics and Organic Chemistry 6 in its closure after Biochemistry 1 lost them |
+
+Marginal manifests for 10 biochemistry packs on the Gleba boundary at Biochemistry 1, with hand-isolated wild culture:
+
+| Route | Machine ticks | Wild culture | Gleba rock |
+|---|---:|---:|---:|
+| `nullius-gleba-biochemistry` assay | 22,560 | 45 | 8 |
+| `nullius-biochemistry-pack-2` from culture extracts | 15,900 | 28 | 2 |
+
+Boxed parity: biochemistry packs, microbiology packs and domesticated culture have no boxed item. Boxed sugar keeps its cellulose route; the design defers boxed Gleba recipes to later bulk research.
+
 ## Bioreactors
 
 `bioreactor-modes`, Factorio 2.1.24 (71 assertions, tick 900):
@@ -138,5 +157,6 @@ The energy bound counts every machine in the marginal manifest at its ordinary p
 Before Gleba cultivation the biology lab cost 3 Lab 2s, a Sensor Node 2, a
 Nanofabricator 1, 2 Logistic Bot 2s and 10 boxes of insulation, and Biochemistry
 1 cost 1,000 units after Physics and Organic Chemistry 6. The early lab now
-replaces that construction gate on every surface. Biochemistry 1 has not moved
-yet, so on Nauvis the cheaper lab arrives at the old research gate.
+replaces that construction gate on every surface. Biochemistry 1 now follows Wild
+Strain Cultivation and Biogeochemistry and costs biochemistry and microbiology packs;
+its industrial molecule syntheses and pack recipe moved to Organic Chemistry 6.

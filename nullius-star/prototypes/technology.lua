@@ -9070,6 +9070,8 @@ data:extend({
     name = "nullius-organic-chemistry-6",
     order = "nullius-eq",
     icons = data.raw.recipe["nullius-alkene-synthesis-light"].icons,
+    -- Nanofabricators synthesize the building blocks of life from glycerol and light
+    -- alkenes, and the biochemistry pack from them; Biochemistry 1 recovers them from Gleba culture.
     effects = {
       {
         type = "unlock-recipe",
@@ -9090,6 +9092,34 @@ data:extend({
       {
         type = "unlock-recipe",
         recipe = "nullius-boxed-plastic-pex"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-sugar"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-amino-acids"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-fatty-acids"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-nucleotides"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-box-sugar"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-unbox-sugar"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-biochemistry-pack"
       }
     },
     unit = {
@@ -12879,56 +12909,6 @@ data:extend({
     },
     prerequisites = { "nullius-evolution-2", "nullius-optimization-6" },
     essential = true
-  },
-  {
-    type = "technology",
-    name = "nullius-biochemistry-1",
-    order = "nullius-gc",
-    icons = data.raw.fluid["nullius-nucleotides"].icons,
-    effects = {
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-biology-lab"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-sugar"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-amino-acids"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-fatty-acids"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-nucleotides"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-box-sugar"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-unbox-sugar"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-biochemistry-pack"
-      }
-    },
-    unit = {
-      count = 1000,
-      ingredients = {
-        {"nullius-geology-pack", 1}, {"nullius-climatology-pack", 1},
-        {"nullius-mechanical-pack", 1}, {"nullius-electrical-pack", 1},
-        {"nullius-chemical-pack", 2}, {"nullius-physics-pack", 1}
-      },
-      time = 40
-    },
-    prerequisites = {"nullius-physics", "nullius-organic-chemistry-6"}
   },
   {
     type = "technology",

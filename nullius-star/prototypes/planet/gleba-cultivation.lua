@@ -42,9 +42,20 @@ local cultivation = {
   prerequisites = {nutrient.name}, effects = {},
   unit = {count = 8, time = 20, ingredients = {{"nullius-biochemistry-pack", 1}}},
 }
+-- Researched in the biology lab from both Gleba packs. Culture recovers the building blocks
+-- of life from its own biomass with Biogeochemistry water and acid; Organic Chemistry 6
+-- synthesizes them from industrial feedstocks instead.
+local biochemistry = {
+  type = "technology", name = "nullius-biochemistry-1", order = "nullius-gc",
+  icons = table.deepcopy(data.raw.fluid["nullius-nucleotides"].icons),
+  prerequisites = {cultivation.name, chemistry.name}, effects = {},
+  unit = {count = 12, time = 30, ingredients = {
+    {"nullius-biochemistry-pack", 1}, {"nullius-microbiology-pack", 1},
+  }},
+}
 
 data:extend({
-  probe, nutrient, chemistry, cultivation,
+  probe, nutrient, chemistry, cultivation, biochemistry,
   {type = "fuel-category", name = "nullius-nutrient"},
   {type = "recipe-category", name = "gleba-hand-sampling"},
   {type = "recipe-category", name = "gleba-crushing"},
@@ -176,6 +187,20 @@ recipe(cultivation, "domesticate-wild-culture", "gleba-culture", 8,
 recipe(cultivation, "gleba-microbiology", "gleba-culture", 30,
   {{"wild-culture", 2}, {"domesticated-culture", 2}, {"glass", 1}}, {{"microbiology-pack", 1}})
 unlock(cultivation, "nullius-biology-lab")
+-- Hydrolysis and autolysis of domesticated culture. A pack from these extracts takes less
+-- wild culture and machine time than the assay.
+recipe(biochemistry, "culture-sugar", "gleba-culture", 4,
+  {{"domesticated-culture", 1}, {"acid-sulfuric", 5}}, {{"sugar", 3}})
+recipe(biochemistry, "culture-amino-acids", "gleba-culture", 4,
+  {{"domesticated-culture", 1}, {"acid-sulfuric", 10}}, {{"amino-acids", 20}})
+recipe(biochemistry, "culture-fatty-acids", "gleba-culture", 4,
+  {{"domesticated-culture", 1}, {"nutrient-goop", 1}}, {{"fatty-acids", 20}})
+recipe(biochemistry, "culture-nucleotides", "gleba-culture", 6,
+  {{"domesticated-culture", 1}, {"water", 10}}, {{"nucleotides", 10}})
+-- The higher-yield pack takes three fluids, so it runs in a chemical plant.
+recipe(biochemistry, "biochemistry-pack-2", "basic-chemistry", 15,
+  {{"sugar", 1}, {"amino-acids", 10}, {"fatty-acids", 10}, {"nucleotides", 5}},
+  {{"biochemistry-pack", 2}})
 
 -- Off Gleba, spent and spoiled goop dissolves into sludge.
 data:extend({{
