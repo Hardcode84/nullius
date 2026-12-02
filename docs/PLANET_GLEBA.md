@@ -170,6 +170,7 @@ unlocks it on every planet.
 | Hydrogen chloride | Salt and acid liquor give hydrochloric acid; stripping drives off the gas. The sodium sulfate is a byproduct for glass, textiles and pulping | Sulfur Processing 2 |
 | Chlorine | Deacon process with gypsum oxygen | Sulfur Processing 2 |
 | Sodium hydroxide | Causticization of soda ash with gypsum lime; the limestone burns back to lime in a nutrient medium furnace | Alkali Processing, Limestone Processing 1 |
+| Boxed sodium hydroxide | Causticization from boxed soda ash and lime, the only boxed route without electrolysis | Bulk Alkali Processing, after Alkali Processing and Mass Production 5 |
 
 The wash yields chlorine and sodium hydroxide feedstock in a fixed proportion.
 

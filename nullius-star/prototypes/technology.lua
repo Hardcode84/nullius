@@ -2995,6 +2995,27 @@ data:extend({
     prerequisites = {"nullius-nitrogen-chemistry-1", "nullius-limestone-processing-1"}
   },
   {
+    -- Boxed causticization needs both bulk boxing and the loose recipe.
+    type = "technology",
+    name = "nullius-bulk-alkali-processing",
+    order = "nullius-df-y-bulk",
+    icon = "__base__/graphics/technology/oil-processing.png",
+    icon_size = 256,
+    effects = {
+      {type = "unlock-recipe", recipe = "nullius-boxed-causticization"},
+    },
+    unit = {
+      count = 100,
+      ingredients = {
+        {"nullius-geology-pack", 1}, {"nullius-climatology-pack", 1},
+        {"nullius-mechanical-pack", 1}, {"nullius-electrical-pack", 1},
+        {"nullius-chemical-pack", 1}
+      },
+      time = 35
+    },
+    prerequisites = {"nullius-alkali-processing", "nullius-mass-production-5"}
+  },
+  {
     type = "technology",
     name = "nullius-silica-processing-2",
     order = "nullius-dg",

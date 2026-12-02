@@ -123,7 +123,9 @@
     "nauvis-bulk-canister-emptying-closure.args",
     "chlorine-recovery-closure.args",
     "gleba-leach-residue-washing.args",
-    "gleba-chlor-alkali.args"
+    "gleba-chlor-alkali.args",
+    "bulk-alkali-processing.args",
+    "gleba-bulk-alkali-processing.args"
   ],
   "bootstrap": [
     {

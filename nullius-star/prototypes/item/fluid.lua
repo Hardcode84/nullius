@@ -1897,7 +1897,10 @@ extend_fluid_prototypes({
     },
     main_product = "nullius-sodium-hydroxide",
     allow_productivity = false,
-    no_productivity = true
+    no_productivity = true,
+    -- Bulk Alkali Processing unlocks the boxed recipe, the only boxed sodium hydroxide
+    -- without electricity.
+    auto_boxed = {subgroup = "boxed-sodium", category = "nullius-water-treatment"}
   },
   -- Hydrochloric acid leaches sodium out of silicate gravel. The recipe is
   -- globally usable: its poor yield is the constraint.

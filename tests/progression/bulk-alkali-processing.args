@@ -1,0 +1,6 @@
+@tests/progression/nauvis-raw-boundary.args
+--technology
+nullius-bulk-alkali-processing
+--recipe
+nullius-box-sodium-hydroxide=nullius-boxed-causticization
+nullius-box-sodium-hydroxide

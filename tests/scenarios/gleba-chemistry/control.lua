@@ -1,4 +1,4 @@
--- given: Nutrient Technology and the ordinary sodium, sulfur, alkali and limestone research;
+-- given: Nutrient Technology and the ordinary sodium, sulfur, alkali, bulk alkali and limestone research;
 --   declared biochemistry packs, goop, ferric concentrate, crushed ferric rock, wild culture,
 --   digestate, gypsum, iron sulfide, iron ingots, leach residue, salt, soda ash, lime, crushed
 --   limestone and the fluids each recipe takes.
@@ -6,12 +6,13 @@
 --   nutrient furnaces, a nutrient distillery and a nutrient foundry on cleared Gleba ground;
 --   no electricity.
 -- act: research Biogeochemistry in the lab, then run one batch of each Gleba chemistry
---   recipe, of ordinary steel, and of each step of the salt, chlorine and sodium hydroxide chain.
--- run: until the research finishes, then 2100 ticks.
+--   recipe, of ordinary steel, and of each step of the salt, chlorine and sodium hydroxide chain,
+--   including boxed causticization.
+-- run: until the research finishes, then 9300 ticks.
 -- expect: the chemistry stays locked until the lab spends the research's packs; then water,
 --   acid liquor, carbon dioxide, gypsum, oxygen, sulfur dioxide, lime, graphite, iron sulfide,
 --   iron and steel from rock, culture and goop alone; salt and natron, hydrogen chloride,
---   chlorine, sodium hydroxide and burnt lime in Gleba modes.
+--   chlorine, loose and boxed sodium hydroxide and burnt lime in Gleba modes.
 local research = require("__nullius-star__/scripts/research")
 local fluid_api = require("__nullius-star__/scenarios/fluid-api")
 local CASE = "gleba-chemistry"
@@ -19,9 +20,9 @@ local GOOP = "nullius-nutrient-goop"
 local PACK = "nullius-biochemistry-pack"
 local CHEMISTRY = "nullius-biogeochemistry"
 local TECHNOLOGIES = {"nullius-nutrient-technology", "nullius-sodium-processing", "nullius-sulfur-processing-2",
-  "nullius-alkali-processing", "nullius-limestone-processing-1"}
--- Causticization, the longest batch, takes 30 seconds at crafting speed 1.
-local CASE_TICKS = 2100
+  "nullius-alkali-processing", "nullius-bulk-alkali-processing", "nullius-limestone-processing-1"}
+-- Boxed causticization, the longest batch, takes 150 seconds at crafting speed 1.
+local CASE_TICKS = 9300
 
 -- Each case: machine, Gleba mode, recipe, item and fluid inputs, expected item and fluid outputs.
 local CASES = {
@@ -66,6 +67,9 @@ local CASES = {
   {machine = "nullius-hydro-plant-1", mode = "-bioreactor", recipe = "nullius-causticization",
     items = {["nullius-soda-ash"] = 1, ["nullius-lime"] = 1}, fluids = {["nullius-water"] = 100},
     out_items = {["nullius-sodium-hydroxide"] = 2, ["nullius-crushed-limestone"] = 1}, out_fluids = {}},
+  {machine = "nullius-hydro-plant-1", mode = "-bioreactor", recipe = "nullius-boxed-causticization",
+    items = {["nullius-box-soda-ash"] = 1, ["nullius-box-lime"] = 1}, fluids = {["nullius-water"] = 500},
+    out_items = {["nullius-box-sodium-hydroxide"] = 2, ["nullius-box-crushed-limestone"] = 1}, out_fluids = {}},
   {machine = "nullius-medium-furnace-1", mode = "-nutrient", recipe = "nullius-lime",
     items = {["nullius-crushed-limestone"] = 3}, fluids = {},
     out_items = {["nullius-lime"] = 2}, out_fluids = {["nullius-carbon-dioxide"] = 40}},

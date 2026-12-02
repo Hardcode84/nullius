@@ -79,7 +79,7 @@ The nutrient filter's fixed recipe therefore selects Gleba air, and the scenario
 
 ## Gleba chemistry
 
-`gleba-chemistry`, Factorio 2.1.24 (121 assertions, tick 12,102): every Gleba-only Biogeochemistry recipe stays locked at Nutrient Technology. A nutrient Lab 1 on Gleba spends exactly the research's biochemistry packs and finishes Biogeochemistry at tick 10,002, which unlocks every listed recipe. Then, on Gleba without electricity, one batch each of sulfidation, acid liquor, neutralization, gypsum decomposition, sulfur dioxide reduction and digestate pyrolysis in chemical plant and flotation cell bioreactors, iron sulfide reduction in a nutrient furnace, and steel from local oxygen in a nutrient foundry each finish with their exact outputs. So do leach residue washing and causticization in hydro plant bioreactors, salt cake and the Deacon process in chemical plant bioreactors, hydrochloric stripping in a nutrient distillery, and lime burning in a nutrient medium furnace.
+`gleba-chemistry`, Factorio 2.1.25 (129 assertions, tick 17,874): every Gleba-only Biogeochemistry recipe stays locked at Nutrient Technology. A nutrient Lab 1 on Gleba spends exactly the research's biochemistry packs and finishes Biogeochemistry at tick 8,574, which unlocks every listed recipe. Then, on Gleba without electricity, one batch each of sulfidation, acid liquor, neutralization, gypsum decomposition, sulfur dioxide reduction and digestate pyrolysis in chemical plant and flotation cell bioreactors, iron sulfide reduction in a nutrient furnace, and steel from local oxygen in a nutrient foundry each finish with their exact outputs. So do leach residue washing, causticization and boxed causticization in hydro plant bioreactors, salt cake and the Deacon process in chemical plant bioreactors, hydrochloric stripping in a nutrient distillery, and lime burning in a nutrient medium furnace.
 
 | Contract | Result |
 |---|---|
@@ -88,6 +88,8 @@ The nutrient filter's fixed recipe therefore selects Gleba air, and the scenario
 | `gleba-chlor-alkali.args` | Chlorine and sodium hydroxide, and lime burning from the causticization limestone, close on the Gleba boundary at Biogeochemistry, Sodium Processing, Sulfur Processing 2, Alkali Processing and Limestone Processing 1 without electricity |
 | `gleba-leach-residue-washing.args` | Leach residue washing closes at Biogeochemistry and Sodium Processing on the Gleba boundary without electricity |
 | `chlorine-recovery-closure.args` | Hydrochloric stripping and the Deacon process close at Sulfur Processing 2 on the Nauvis boundary |
+| `bulk-alkali-processing.args` | Boxed sodium hydroxide from boxed causticization closes at Bulk Alkali Processing on the Nauvis boundary; at Alkali Processing or Mass Production 5 alone it fails |
+| `gleba-bulk-alkali-processing.args` | Boxed causticization from boxed natron and gypsum lime closes on the Gleba boundary at Biogeochemistry and Bulk Alkali Processing without electricity |
 
 ## Biochemistry 1
 
