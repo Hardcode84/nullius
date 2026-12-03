@@ -6,12 +6,12 @@
 
 | Line | Packs/min each | Nauvis stations | Vulcanus stations | Nauvis electric MW | Vulcanus fuel gas/min | Vulcanus heat MW |
 |---|---:|---:|---:|---:|---:|---:|
-| geology | 120 | 67 | 54 | 9.99 | 15,903 | 2.90 |
-| geology | 240 | 102 | 71 | 19.70 | 31,806 | 5.79 |
-| climatology | 120 | 41 | 35 | 12.22 | 27,592 | 0.88 |
-| climatology | 240 | 80 | 55 | 24.37 | 55,185 | 1.76 |
-| combined | 120 | 82 | 78 | 21.49 | 39,684 | 3.93 |
-| combined | 240 | 150 | 111 | 42.72 | 79,368 | 7.85 |
+| geology | 120 | 61 | 55 | 9.96 | 15,634 | 2.76 |
+| geology | 240 | 96 | 71 | 19.69 | 31,268 | 5.51 |
+| climatology | 120 | 48 | 35 | 14.93 | 27,592 | 0.88 |
+| climatology | 240 | 85 | 55 | 29.57 | 55,185 | 1.76 |
+| combined | 120 | 88 | 77 | 22.91 | 39,684 | 3.32 |
+| combined | 240 | 156 | 109 | 45.46 | 79,368 | 6.63 |
 <!-- tier2-capacity:end -->
 
 The comparison permits all pre-physics supply recipes and the declared machine
