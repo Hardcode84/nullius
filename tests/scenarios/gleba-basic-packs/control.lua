@@ -1,5 +1,5 @@
 -- given: Biogeochemistry and Thermal Storage 1 with their prerequisites, then Experimental
---   Chemistry with its prerequisites and Mass Production 7 alone; declared stone, sand, gypsum,
+--   Chemistry with its prerequisites, Mass Production 7 alone and then Bulk Biogeochemistry; declared stone, sand, gypsum,
 --   silica motors, iron gears, decider combinators, lamps, insulated wire, capacitors, glass,
 --   concrete, an ammonia barrel, sodium hydroxide, lubricant, the boxes, goop and the fluids
 --   each recipe takes, including hydrogen sulfide.
@@ -11,7 +11,7 @@
 --   with one pack of each.
 -- run: 3100 ticks of batches, then 1900 ticks of research.
 -- expect: Biogeochemistry opens the geology and climatology assays, Experimental Chemistry the
---   chemical pack and Mass Production 7 the boxed assays. Each batch makes one pack or one box
+--   chemical pack and Bulk Biogeochemistry, not Mass Production 7, the boxed assays. Each batch makes one pack or one box
 --   of packs. The lab spends the five packs on exactly one research unit.
 local research = require("__nullius-star__/scripts/research")
 local batches = require("__nullius-star__/scenarios/gleba-batches")
@@ -20,7 +20,8 @@ local GOOP = "nullius-nutrient-goop"
 local NITROGEN = "nullius-nitrogen"
 local SULFIDE = "nullius-hydrogen-sulfide"
 local CHEMICAL = "nullius-experimental-chemistry"
-local BULK = "nullius-mass-production-7"
+local MASS_PRODUCTION = "nullius-mass-production-7"
+local BULK = "nullius-bulk-biogeochemistry"
 local RESEARCHED = "nullius-metallurgy-3"
 local LOOSE = {"nullius-geology-pack-gleba", "nullius-climatology-pack-gleba"}
 local CHEMICAL_RECIPES = {"nullius-chemical-pack"}
@@ -108,12 +109,14 @@ script.on_nth_tick(1, function(event)
     check(not force.technologies[CHEMICAL].researched, "Experimental Chemistry researched with its peers")
     expect_enabled(force, LOOSE, true, "after Biogeochemistry")
     expect_enabled(force, CHEMICAL_RECIPES, false, "before Experimental Chemistry")
-    expect_enabled(force, BOXED, false, "before Mass Production 7")
+    expect_enabled(force, BOXED, false, "before Bulk Biogeochemistry")
   elseif event.tick == 2 then
     research.complete_with_prerequisites(force.technologies[CHEMICAL])
-    force.technologies[BULK].researched = true
+    force.technologies[MASS_PRODUCTION].researched = true
     expect_enabled(force, CHEMICAL_RECIPES, true, "after Experimental Chemistry")
-    expect_enabled(force, BOXED, true, "after Mass Production 7")
+    expect_enabled(force, BOXED, false, "after Mass Production 7 alone")
+    force.technologies[BULK].researched = true
+    expect_enabled(force, BOXED, true, "after Bulk Biogeochemistry")
     storage.surface = game.planets["nullius-gleba"].surface
     batches.prepare(storage.surface, 10 * #CASES + 10)
     storage.machines = {}

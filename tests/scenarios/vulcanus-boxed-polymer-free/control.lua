@@ -108,7 +108,7 @@ local specs = {
     products = { ["nullius-box-levitation-field-1"] = 1 },
   },
   ["nullius-boxed-medium-tank-2-vulcanus"] = {
-    technology = "nullius-mass-production-7",
+    technology = "nullius-bulk-polymer-free-parts-3",
     energy = 50,
     ingredients = { ["nullius-box-medium-tank-1"] = 1,
       ["nullius-box-steel-sheet"] = 2, ["nullius-box-steel-rod"] = 1,
@@ -138,7 +138,7 @@ local specs = {
     products = { ["nullius-box-solar-panel-1"] = 1 },
   },
   ["nullius-boxed-transformer-vulcanus"] = {
-    technology = "nullius-mass-production-6",
+    technology = "nullius-bulk-polymer-free-parts-2",
     energy = 30,
     ingredients = { ["nullius-box-iron-plate"] = 2,
       ["nullius-box-heat-pipe-1"] = 1,
@@ -156,7 +156,7 @@ local specs = {
   },
   ["nullius-boxed-belt-2-vulcanus"] = {
     energy = 40,
-    technology = "nullius-mass-production-6",
+    technology = "nullius-bulk-polymer-free-parts-2",
     ingredients = { ["nullius-box-belt-1"] = 10,
       ["nullius-box-motor-2"] = 1, ["nullius-box-steel-gear"] = 2,
       ["nullius-silicon-insulation"] = 20,
@@ -221,9 +221,11 @@ end
 local function run()
   script.on_nth_tick(1, nil)
   local force = game.forces.player
-  -- Each later technology's closure contains the earlier ones.
-  local order = {"nullius-mass-production-5", "nullius-mass-production-6",
-    "nullius-mass-production-7", "nullius-bulk-refractory-materials"}
+  -- No technology's closure contains a later one. Mass Production 5 alone unlocks none of
+  -- the Vulcanus recipes; each needs its Vulcanus bulk research.
+  local order = {"nullius-mass-production-5", "nullius-bulk-polymer-free-parts-1",
+    "nullius-bulk-polymer-free-parts-2", "nullius-bulk-polymer-free-parts-3",
+    "nullius-bulk-refractory-materials"}
   local position = {}
   for index, name in ipairs(order) do
     position[name] = index
@@ -232,12 +234,12 @@ local function run()
   end
   for name in pairs(specs) do
     check(force.recipes[name] and not force.recipes[name].enabled,
-      name .. " enabled before its mass production technology")
+      name .. " enabled before its bulk research")
   end
   for index, technology in ipairs(order) do
     research_closure(force.technologies[technology], {})
     for name, spec in pairs(specs) do
-      local expected = position[spec.technology or order[1]] <= index
+      local expected = position[spec.technology or order[2]] <= index
       check(force.recipes[name] and force.recipes[name].enabled == expected,
         name .. " has wrong unlock state after " .. technology)
     end
@@ -246,7 +248,7 @@ local function run()
     local recipe = force.recipes[name]
     check(recipe ~= nil, "missing recipe " .. name)
     if recipe then
-      check(recipe.enabled, name .. " not unlocked by mass production")
+      check(recipe.enabled, name .. " not unlocked by its bulk research")
       check(recipe.energy == spec.energy,
         name .. ": expected duration " .. spec.energy .. ", found " ..
           tostring(recipe.energy))

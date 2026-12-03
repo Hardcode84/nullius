@@ -96,7 +96,7 @@ The nutrient filter's fixed recipe therefore selects Gleba air, and the scenario
 
 ## Ordinary science
 
-`gleba-basic-packs`, Factorio 2.1.25 (73 assertions, tick 5,002): Biogeochemistry opens the geology and climatology assays while the chemical pack stays locked until Experimental Chemistry and the boxed assays until Mass Production 7. On Gleba without electricity, one batch each finishes with exactly one pack: geology in a nutrient crusher, climatology in a hydro plant bioreactor, the ordinary mechanical and electrical packs in nutrient small assemblers, and the ordinary chemical pack in a chemical plant bioreactor. Each boxed assay makes one box of packs in the same machines. A nutrient Lab 1 spends one pack of each of the five on exactly one Metallurgy 3 unit.
+`gleba-basic-packs`, Factorio 2.1.25 (75 assertions, tick 5,002): Biogeochemistry opens the geology and climatology assays while the chemical pack stays locked until Experimental Chemistry. The boxed assays stay locked at Mass Production 7 alone and open with Bulk Biogeochemistry. On Gleba without electricity, one batch each finishes with exactly one pack: geology in a nutrient crusher, climatology in a hydro plant bioreactor, the ordinary mechanical and electrical packs in nutrient small assemblers, and the ordinary chemical pack in a chemical plant bioreactor. Each boxed assay makes one box of packs in the same machines. A nutrient Lab 1 spends one pack of each of the five on exactly one Metallurgy 3 unit.
 
 | Contract | Result |
 |---|---|
@@ -104,11 +104,11 @@ The nutrient filter's fixed recipe therefore selects Gleba air, and the scenario
 | `gleba-aluminum.args` | Bioleached aluminum hydroxide, alumina, aluminum ingot, sheet and wire, capacitors and insulated wire close at Biogeochemistry on the Gleba boundary without electricity |
 | `gleba-basic-packs.args` | Geology and climatology packs, the ordinary electrical pack and ammonia close at Biogeochemistry on the Gleba boundary without electricity |
 | `gleba-chemical-pack.args` | The ordinary chemical pack closes at Biogeochemistry and Experimental Chemistry on the Gleba boundary without electricity, with causticized sodium hydroxide, barrelled fixed ammonia, concrete and lubricant; at Biogeochemistry alone it fails on Experimental Chemistry and its closure |
-| `gleba-boxed-packs.args` | Boxed geology and climatology assays and the ordinary boxed mechanical, electrical and chemical packs close at Mass Production 7 on the Gleba boundary without electricity, from local materials packaged in a nutrient boxer |
+| `gleba-boxed-packs.args` | Boxed geology and climatology assays and the ordinary boxed mechanical, electrical and chemical packs close at Bulk Biogeochemistry on the Gleba boundary without electricity, from local materials packaged in a nutrient boxer |
 
 Bioleaching makes 2 aluminum hydroxide from 6 leach residue, 2 goop and 1 wild culture. Before digestate dissolution was limited to other planets, digestate dissolved into sludge on Gleba and Primitive Filtration turned 5 digestate into 3 crushed bauxite plus stone, limestone, iron ore, sand and gypsum. Bauxite flotation made that 2.25 aluminum hydroxide from fuel waste and caustic, so it was cheaper than bioleaching.
 
-The boxed contract declares the boxer and medium assembler available. On the Gleba boundary at Mass Production 7 neither closes without electricity: the boxer needs bulk inserters, whose bearings need ceramic powder from a medium furnace 2, and Small Assembler 2, whose fabrication tool needs capacitors. That machine chain belongs to the Gleba industrial campaign to Physics, together with the checkpoints between Nutrient Technology and Experimental Chemistry.
+The boxed contract declares the boxer and medium assembler available. On the Gleba boundary at Bulk Biogeochemistry neither closes without electricity: the boxer needs bulk inserters, whose bearings need ceramic powder from a medium furnace 2, and Small Assembler 2, whose fabrication tool needs capacitors. That machine chain belongs to the Gleba industrial campaign to Physics, together with the checkpoints between Nutrient Technology and Experimental Chemistry.
 
 ## Biochemistry 1
 

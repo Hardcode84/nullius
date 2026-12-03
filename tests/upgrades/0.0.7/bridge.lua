@@ -8,6 +8,30 @@ local function assert_alkali(force)
   end
 end
 
+-- Boxed Vulcanus-only recipes left mass production research for Vulcanus bulk research.
+local BULK = {
+  ["nullius-bulk-water-quenching"] = {"nullius-boxed-quenched-iron-plate", "nullius-boxed-quenched-aluminum-rod"},
+  ["nullius-bulk-polymer-free-parts-1"] = {"nullius-boxed-motor-2-vulcanus", "nullius-boxed-thermite-explosive"},
+  ["nullius-bulk-polymer-free-parts-2"] = {"nullius-boxed-transformer-vulcanus", "nullius-boxed-belt-2-vulcanus"},
+  ["nullius-bulk-polymer-free-parts-3"] = {"nullius-boxed-medium-tank-2-vulcanus"},
+  ["nullius-bulk-refractory-materials-2"] = {"nullius-boxed-heat-pipe-2-vulcanus"},
+  ["nullius-bulk-vulcanus-science"] = {"nullius-boxed-geology-pack-vulcanus-2", "nullius-boxed-climatology-pack-vulcanus-2"},
+}
+local MASS_PRODUCTION = {"nullius-mass-production-4", "nullius-mass-production-5", "nullius-mass-production-6",
+  "nullius-mass-production-7"}
+local VULCANUS_RESEARCH = {"nullius-pneumatic-technology", "nullius-water-quenching",
+  "nullius-vulcanus-refractory-engineering", "nullius-bulk-refractory-materials"}
+
+local function assert_bulk(force, kept)
+  for technology, recipes in pairs(BULK) do
+    assert(force.technologies[technology].researched == kept,
+      force.name .. (kept and " lost " or " gained ") .. technology)
+    for _, recipe in ipairs(recipes) do
+      assert(force.recipes[recipe].enabled == kept, force.name .. (kept and " lost " or " kept ") .. recipe)
+    end
+  end
+end
+
 local function assert_control()
   local control = game.forces["alkali-control"]
   assert(not control.technologies["nullius-alkali-processing"].researched, "migration researched Alkali Processing")
@@ -51,6 +75,15 @@ remote.add_interface("release-upgrade", {
     inherited.force = force
     game.merge_forces(source, force)
     game.create_force("alkali-control")
+    -- Both forces had every boxed Vulcanus recipe from mass production; only one has the
+    -- Vulcanus research the bulk research now follows.
+    local bulk_control = game.create_force("bulk-control")
+    for _, name in ipairs(MASS_PRODUCTION) do
+      force.technologies[name].researched = true
+      bulk_control.technologies[name].researched = true
+    end
+    for _, name in ipairs(VULCANUS_RESEARCH) do force.technologies[name].researched = true end
+    assert(bulk_control.recipes["nullius-boxed-motor-2-vulcanus"].enabled, "released mass production lacks Vulcanus boxes")
   end,
   verify = function()
     assert(script.active_mods["nullius-star"] == candidate_version, "candidate was not loaded")
@@ -76,10 +109,15 @@ remote.add_interface("release-upgrade", {
       assert(recipe and recipe.name == seeded.recipe, seeded.entity.name .. " lost its recipe " .. seeded.recipe)
     end
     assert_control()
+    assert_bulk(force, true)
+    assert_bulk(game.forces["bulk-control"], false)
     force.reset_technology_effects()
+    game.forces["bulk-control"].reset_technology_effects()
     assert_alkali(force)
     assert_control()
+    assert_bulk(force, true)
+    assert_bulk(game.forces["bulk-control"], false)
     helpers.write_file("upgrade-result.json", helpers.table_to_json{status = "pass", alkali_research = true,
-      machine_recipe = true, control_force = true}, false)
+      machine_recipe = true, control_force = true, vulcanus_bulk = true}, false)
   end,
 })

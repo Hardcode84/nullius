@@ -244,13 +244,25 @@ for _, name in ipairs({"nullius-leach-residue-washing", "nullius-sodium-sulfate"
 end
 
 -- Gleba geology samples the rock fractions and climatology the separated air; the
--- ordinary recipes need ores, seawater or volcanic gas that Gleba lacks. Mass Production 7
--- unlocks each boxed recipe, as for the ordinary packs.
+-- ordinary recipes need ores, seawater or volcanic gas that Gleba lacks. Bulk
+-- Biogeochemistry, after Mass Production 7, unlocks each boxed recipe.
+local bulk_chemistry = {
+  type = "technology", name = "nullius-bulk-biogeochemistry", order = "nullius-dgab-bulk",
+  icon = icon_dir .. "biosulfur.png", icon_size = 64,
+  prerequisites = {chemistry.name, "nullius-mass-production-7"}, effects = {},
+  unit = {count = 10, time = 45, ingredients = {
+    {"nullius-biochemistry-pack", 40}, {"nullius-geology-pack", 4}, {"nullius-climatology-pack", 4},
+    {"nullius-mechanical-pack", 4}, {"nullius-electrical-pack", 4}, {"nullius-chemical-pack", 4},
+  }},
+}
+data:extend({bulk_chemistry})
 local make_boxed = require("prototypes.boxed_recipes").make_boxed
 local function pack(name, category, time, ingredients)
   local pack_name = name:match("^(.-)%-gleba$")
   local loose = recipe(chemistry, name, category, time, ingredients, {{pack_name, 1}})
-  data:extend({make_boxed(loose, {category = category, subgroup = "boxed-science"})})
+  local boxed = make_boxed(loose, {category = category, subgroup = "boxed-science"})
+  data:extend({boxed})
+  unlock(bulk_chemistry, boxed.name)
 end
 pack("geology-pack-gleba", "gleba-crushing", 8, {{"stone", 2}, {"sand", 2}, {"gypsum", 1}})
 pack("climatology-pack-gleba", "nullius-water-treatment", 10, {{"nitrogen", 180}, {"hydrogen-sulfide", 60}})

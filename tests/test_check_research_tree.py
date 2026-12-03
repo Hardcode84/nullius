@@ -34,6 +34,9 @@ def violations(*technologies, recipes=()):
     unlocked = {e['recipe'] for t in all_technologies for e in t['effects'] if e['type'] == 'unlock-recipe'}
     data = {'planet': {'nauvis': {}, 'nullius-hot': {'surface_properties': {'heat': 200}}},
             'surface-property': {'heat': {'default_value': 15}},
+            'character': {'character': {'crafting_categories': ['crafting']}},
+            'assembling-machine': {'hot-press': {'crafting_categories': ['hot-pressing'],
+                                                'surface_conditions': [{'property': 'heat', 'min': 100}]}},
             'technology': {t['name']: t for t in all_technologies},
             'recipe': {r['name']: r for r in [*(recipe(name) for name in sorted(unlocked)), *recipes]}}
     return {kind: rows for kind, rows in tree_check.violations(data).items() if rows}
@@ -57,6 +60,38 @@ class ResearchTreeCheckTest(unittest.TestCase):
             technology('nullius-later', ['nullius-hot-science', 'nullius-hot-probe'], ['nullius-hot-pack']),
             recipes=[recipe('nullius-hot-pack', surface_conditions=hot)])
         self.assertEqual(found, {'unavailable_packs': [{'technology': 'nullius-early', 'pack': 'nullius-hot-pack'}]})
+
+    def test_planet_boxed_recipe_needs_research_that_opens_its_planet(self):
+        hot = [{'property': 'heat', 'min': 100}]
+        reach = [{'type': 'unlock-space-location', 'space_location': 'nullius-hot'}]
+
+        def boxed(name, **fields):
+            return recipe(name, results=[{'type': 'item', 'name': 'nullius-box-plate', 'amount': 1}], **fields)
+        found = violations(
+            technology('nullius-hot-probe', ['nullius-low-science'], effects=reach),
+            technology('nullius-mass-production', ['nullius-low-science'], effects=[
+                *unlock('nullius-boxed-hot-plate'), *unlock('nullius-boxed-pressed-plate'),
+                *unlock('nullius-boxed-gas-plate'), *unlock('nullius-sealed-plate'),
+                *unlock('nullius-boxed-plate'), *unlock('nullius-boxed-void-plate')]),
+            technology('nullius-bulk-hot', ['nullius-mass-production', 'nullius-hot-probe'],
+                       effects=unlock('nullius-boxed-hot-rod')),
+            recipes=[boxed('nullius-boxed-hot-plate', surface_conditions=hot),
+                     boxed('nullius-boxed-gas-plate', ingredients=[{'type': 'fluid', 'name': 'hot-gas', 'amount': 5}]),
+                     recipe('nullius-hot-gas', enabled=True, surface_conditions=hot,
+                            results=[{'type': 'fluid', 'name': 'hot-gas', 'amount': 5}]),
+                     recipe('nullius-sealed-plate', surface_conditions=hot, results=[{'type': 'item', 'name': 'plate', 'amount': 5}],
+                            ingredients=[{'type': 'item', 'name': 'nullius-box-plate', 'amount': 1}]),
+                     boxed('nullius-boxed-pressed-plate', category='hot-pressing'),
+                     boxed('nullius-boxed-plate'), boxed('nullius-boxed-void-plate', category='void'),
+                     boxed('nullius-boxed-hot-rod', surface_conditions=hot)])
+        self.assertEqual(found, {'planet_boxed_unlocks': [
+            {'recipe': 'nullius-boxed-gas-plate', 'technology': 'nullius-mass-production', 'planets': ['nullius-hot']},
+            {'recipe': 'nullius-boxed-hot-plate', 'technology': 'nullius-mass-production', 'planets': ['nullius-hot']},
+            {'recipe': 'nullius-boxed-pressed-plate', 'technology': 'nullius-mass-production',
+             'planets': ['nullius-hot']},
+            {'recipe': 'nullius-boxed-void-plate', 'technology': 'nullius-mass-production', 'planets': []},
+            {'recipe': 'nullius-sealed-plate', 'technology': 'nullius-mass-production', 'planets': ['nullius-hot']},
+        ]})
 
     def test_checkpoint_marker_needs_its_pack_in_the_closure(self):
         self.assertEqual(violations(

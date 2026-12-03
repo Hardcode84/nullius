@@ -74,12 +74,12 @@
     },
     {
       "boundary": "tests/progression/vulcanus-basic-science.args",
-      "technology": "nullius-mass-production-7",
+      "technology": "nullius-bulk-polymer-free-parts-3",
       "recipe": "nullius-boxed-medium-tank-2-vulcanus"
     },
     {
       "boundary": "tests/progression/vulcanus-basic-science.args",
-      "technology": "nullius-mass-production-6",
+      "technology": "nullius-bulk-polymer-free-parts-2",
       "recipe": "nullius-boxed-transformer-vulcanus"
     }
   ],

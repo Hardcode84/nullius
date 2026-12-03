@@ -1,7 +1,5 @@
 --technology
-nullius-water-quenching
---technology
-nullius-mass-production-4
+nullius-bulk-water-quenching
 --require-no-additional-technologies
 --surface-property
 nullius-ambient-temperature=200

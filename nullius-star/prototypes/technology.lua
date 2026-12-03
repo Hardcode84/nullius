@@ -7316,10 +7316,6 @@ data:extend({
         type = "unlock-recipe",
         recipe = "nullius-boxed-canister-emptying"
       },
-      {type = "unlock-recipe", recipe = "nullius-boxed-quenched-iron-plate"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-quenched-iron-rod"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-quenched-aluminum-plate"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-quenched-aluminum-rod"},
       {type = "unlock-recipe", recipe = "nullius-salt-disposal"},
       {type = "unlock-recipe", recipe = "nullius-boxed-salt-disposal"},
     },
@@ -8285,26 +8281,6 @@ data:extend({
         type = "unlock-recipe",
         recipe = "nullius-boxed-splitter-1"
       },
-      {type = "unlock-recipe", recipe = "nullius-boxed-motor-2-vulcanus"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-barrel-vulcanus"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-thermite-explosive"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-logic-circuit-vulcanus"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-capacitor-vulcanus"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-filter-1-vulcanus"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-splitter-1-vulcanus"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-insulated-wire-vulcanus"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-one-way-valve-vulcanus"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-pump-2-vulcanus"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-display-panel-vulcanus"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-battery-1-vulcanus"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-repair-pack-vulcanus"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-levitation-field-1-vulcanus"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-optical-cable-vulcanus"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-rail-vulcanus"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-solar-panel-1-vulcanus"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-antenna-vulcanus"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-inserter-3-vulcanus"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-power-switch-vulcanus"},
       {type = "unlock-recipe", recipe = "nullius-box-clockwork-logistic-robot"},
       {type = "unlock-recipe", recipe = "nullius-unbox-clockwork-logistic-robot"},
     },
@@ -8705,7 +8681,6 @@ data:extend({
     icon_size = 256,
     
     effects = {
-      {type = "unlock-recipe", recipe = "nullius-boxed-transformer-vulcanus"},
       {
         type = "unlock-recipe",
         recipe = "nullius-boxed-eutectic-salt"
@@ -8975,8 +8950,6 @@ data:extend({
         recipe = "nullius-boxed-relay-2"
       },
       {type = "unlock-recipe", recipe = "nullius-boxed-anfo-explosive"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-belt-2-vulcanus"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-heat-pipe-2-vulcanus"},
     },
     unit = {
       count = 950,
@@ -9198,7 +9171,6 @@ data:extend({
     icon_size = 256,
     
     effects = {
-      {type = "unlock-recipe", recipe = "nullius-boxed-medium-tank-2-vulcanus"},
       {
         type = "unlock-recipe",
         recipe = "nullius-boxed-pressure-graphite"
@@ -9451,10 +9423,6 @@ data:extend({
         type = "unlock-recipe",
         recipe = "nullius-boxed-charger-2"
       },
-      {type = "unlock-recipe", recipe = "nullius-boxed-geology-pack-vulcanus-2"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-climatology-pack-vulcanus-2"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-geology-pack-gleba"},
-      {type = "unlock-recipe", recipe = "nullius-boxed-climatology-pack-gleba"},
     },
     unit = {
       count = 1000,

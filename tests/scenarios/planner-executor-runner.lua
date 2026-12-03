@@ -90,8 +90,10 @@ script.on_nth_tick(30, function()
     local force = game.forces.player
     for _, name in ipairs(fixture.boundary_technologies) do
       check(force.technologies[name] ~= nil, "unknown declared research " .. name)
+      -- Checkpoints complete by script; their packs mark a tier and are never consumed.
+      local consumes = not name:find("^nullius%-checkpoint%-")
       for _, pack in pairs(force.technologies[name].research_unit_ingredients) do
-        check(pack.name ~= "nullius-physics-pack", "physics-consuming fixture research: " .. name)
+        check(not consumes or pack.name ~= "nullius-physics-pack", "physics-consuming fixture research: " .. name)
       end
       force.technologies[name].researched = true
     end

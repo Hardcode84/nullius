@@ -136,6 +136,28 @@ whole factory. Construction flow is a fractional batch bound, not a build schedu
 | Temperature sensing | `temperature-sensor` |
 | Pneumatic heat ownership and geometry | `vulcanus-pneumatic-heat` |
 
+## Planet bulk research
+
+`tools/check_research_tree.py` reports `planet_boxed_unlocks`: research that unlocks a recipe using or making a box which runs only off Nauvis, without opening any planet it runs on. A recipe runs on a planet when its surface conditions and a machine allow it there and every fluid ingredient is made there; hydrogen sulfide therefore binds the boxed Gleba climatology assay to Gleba. Before the planet bulk research the check reported 32 unlocks: 30 Vulcanus recipes from Mass Production 4 to 7 and 2 Gleba assays from Mass Production 7. It now reports none, and its unit test covers surface, machine, fluid, box-ingredient and no-planet cases.
+
+| Research | Prerequisites | Boxed recipes |
+|---|---|---|
+| Bulk Water Quenching | Water Quenching, Mass Production 4 | Quenched iron and aluminum plates and rods |
+| Bulk Polymer-Free Parts 1 | Pneumatic Technology, Mass Production 5 | The 20 substitutes Mass Production 5 unlocked, including thermite explosive |
+| Bulk Polymer-Free Parts 2 | Bulk Polymer-Free Parts 1, Mass Production 6 | Transformer, belt 2 |
+| Bulk Polymer-Free Parts 3 | Bulk Polymer-Free Parts 2, Mass Production 7 | Medium tank 2 |
+| Bulk Refractory Materials 2 | Bulk Refractory Materials, Mass Production 6 | Refractory heat pipe 2 |
+| Bulk Vulcanus Science | Pneumatic Technology, Mass Production 7 | Tier 2 geology and climatology |
+
+| Witness | Result |
+|---|---|
+| `vulcanus-boxed-polymer-free` (546 assertions) | Mass Production 5 alone unlocks none of the boxed substitutes; each opens with its bulk research |
+| `vulcanus-science-tier2`, `vulcanus-water-quenching*` | The boxed recipes stay locked at their mass production tier and open with Bulk Vulcanus Science or Bulk Water Quenching |
+| `vulcanus-water-quenching.args`, `vulcanus-bulk-transformer-closure.args`, `vulcanus-bulk-medium-tank-closure.args` | Close at the bulk research |
+| 0.0.7 upgrade bridge | A force with Mass Production 4 to 7 and Pneumatic Technology, Water Quenching, refractory engineering and Bulk Refractory Materials gains all six bulk research and keeps every moved recipe; a force with only the mass production tiers gains none and loses them; both hold after `reset_technology_effects`. Without the migration the check fails on `nullius-bulk-water-quenching` |
+
+The regenerated `planner-chemical-executors` and `planner-physics-executors` fixtures select the same recipes as before; their research boundary adds the bulk research. Physics-tier checkpoints such as `nullius-checkpoint-large-miner` are in the pre-physics boundary because checkpoints consume no packs; the executor runner accepts them.
+
 ## Reproduce the balance checks
 
 The factory-planner skill contains query and fixture-export commands. Keep full

@@ -15,6 +15,7 @@
   the generated fixture deadline and the `test.json` runner deadline.
 
 The shared runner also rejects every physics-consuming technology in the fixture.
+Checkpoints consume no packs; a physics-tier checkpoint marker is allowed.
 
 Regenerate `fixture.lua` with `tools/plan_factorio_factory.py --executor-fixture`.
 The test proves executor compatibility and output quantities. A connected

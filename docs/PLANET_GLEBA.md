@@ -47,7 +47,7 @@ imports: carbon-rich materials, copper, aluminum
 | Random breeding | Probabilistic recipes never carry a closure; see [Randomness rule](#randomness-rule) |
 | Radio array | Gleba joins; see [Radio astronomy](#radio-astronomy) |
 | First research | Probe research only opens the destination. Nutrient Technology, researched on Nauvis after the probe, Geology 2 and Alkali Processing, unlocks the landing recipes, nutrient mode and bioreactor tier 1, as Pneumatic Technology and Primitive Filtration do. Biogeochemistry, researched on Gleba from the first biochemistry packs, unlocks the local water, acid, gas and polymer chemistry |
-| Boxed recipes | None at landing. Mass Production 7, which boxes the ordinary packs, also unlocks boxed geology and climatology assays from boxed local materials |
+| Boxed recipes | None at landing. Bulk Biogeochemistry, after Biogeochemistry and Mass Production 7, unlocks boxed geology and climatology assays from boxed local materials; the other packs use their ordinary boxed recipes |
 | Escaped organisms | Not part of the planet slice |
 | Bioreactors | Tier 1 arrives with Nutrient Technology, as the other planets' first improved tier arrives with their access research. For chemical plants, hydro plants and flotation cells the bioreactor is also the Gleba mode, so every machine has two modes on Gleba. Tier 1 burns no more goop than a nutrient machine, so the bootstrap runs in bioreactors; higher tiers trade steep goop use for productivity |
 

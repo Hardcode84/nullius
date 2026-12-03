@@ -324,3 +324,52 @@ data:extend({{
   },
   unit = launch_research("nullius-metallurgic-pack"),
 }})
+
+-- Boxed Vulcanus-only recipes unlock with Vulcanus research after the mass production
+-- tier that boxes their ordinary counterparts, never with the Nauvis tier itself.
+local function vulcanus_bulk(name, order, icon, prerequisites, recipes)
+  local effects = {}
+  for _, recipe in ipairs(recipes) do effects[#effects + 1] = {type = "unlock-recipe", recipe = recipe} end
+  return {
+    type = "technology", name = name, order = order, icon = icon, icon_size = icon:find("brick%-clay") and 32 or 256,
+    effects = effects, prerequisites = prerequisites,
+    unit = {count = 10, time = 45, ingredients = {
+      {"nullius-metallurgic-pack", 40}, {"nullius-geology-pack", 4}, {"nullius-climatology-pack", 4},
+      {"nullius-mechanical-pack", 4}, {"nullius-electrical-pack", 4}, {"nullius-chemical-pack", 4},
+    }},
+  }
+end
+local parts_icon = "__base__/graphics/technology/automation-2.png"
+data:extend({
+  vulcanus_bulk("nullius-bulk-water-quenching", "nullius-df-zab-bulk",
+    "__base__/graphics/technology/advanced-material-processing-2.png",
+    {"nullius-water-quenching", "nullius-mass-production-4"}, {
+      "nullius-boxed-quenched-iron-plate", "nullius-boxed-quenched-iron-rod",
+      "nullius-boxed-quenched-aluminum-plate", "nullius-boxed-quenched-aluminum-rod",
+    }),
+  vulcanus_bulk("nullius-bulk-polymer-free-parts-1", "nullius-df-zp-bulk-1", parts_icon,
+    {"nullius-pneumatic-technology", "nullius-mass-production-5"}, {
+      "nullius-boxed-motor-2-vulcanus", "nullius-boxed-barrel-vulcanus", "nullius-boxed-thermite-explosive",
+      "nullius-boxed-logic-circuit-vulcanus", "nullius-boxed-capacitor-vulcanus", "nullius-boxed-filter-1-vulcanus",
+      "nullius-boxed-splitter-1-vulcanus", "nullius-boxed-insulated-wire-vulcanus",
+      "nullius-boxed-one-way-valve-vulcanus", "nullius-boxed-pump-2-vulcanus", "nullius-boxed-display-panel-vulcanus",
+      "nullius-boxed-battery-1-vulcanus", "nullius-boxed-repair-pack-vulcanus",
+      "nullius-boxed-levitation-field-1-vulcanus", "nullius-boxed-optical-cable-vulcanus", "nullius-boxed-rail-vulcanus",
+      "nullius-boxed-solar-panel-1-vulcanus", "nullius-boxed-antenna-vulcanus", "nullius-boxed-inserter-3-vulcanus",
+      "nullius-boxed-power-switch-vulcanus",
+    }),
+  vulcanus_bulk("nullius-bulk-polymer-free-parts-2", "nullius-df-zp-bulk-2", parts_icon,
+    {"nullius-bulk-polymer-free-parts-1", "nullius-mass-production-6"}, {
+      "nullius-boxed-transformer-vulcanus", "nullius-boxed-belt-2-vulcanus",
+    }),
+  vulcanus_bulk("nullius-bulk-polymer-free-parts-3", "nullius-df-zp-bulk-3", parts_icon,
+    {"nullius-bulk-polymer-free-parts-2", "nullius-mass-production-7"}, {"nullius-boxed-medium-tank-2-vulcanus"}),
+  vulcanus_bulk("nullius-bulk-refractory-materials-2", "nullius-df-zb-bulk-2",
+    "__angelssmeltinggraphics__/graphics/icons/brick-clay.png",
+    {"nullius-bulk-refractory-materials", "nullius-mass-production-6"}, {"nullius-boxed-heat-pipe-2-vulcanus"}),
+  vulcanus_bulk("nullius-bulk-vulcanus-science", "nullius-df-zs-bulk",
+    "__base__/graphics/technology/research-speed.png",
+    {"nullius-pneumatic-technology", "nullius-mass-production-7"}, {
+      "nullius-boxed-geology-pack-vulcanus-2", "nullius-boxed-climatology-pack-vulcanus-2",
+    }),
+})

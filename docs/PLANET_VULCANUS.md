@@ -99,7 +99,7 @@ rate and productivity eligibility. Water is consumed. There is no steam output
 or recovery loop. Water quenching unlocks all four ordinary recipes after hot
 metalworking and experimental chemistry. Its ten units each cost ten metallurgic,
 one mechanical, and one chemical pack, with a unit time of 30 seconds.
-Mass production 4 unlocks all four bulk recipes.
+Bulk Water Quenching, after water quenching and Mass Production 4, unlocks all four bulk recipes.
 
 The foundry needs output space for the cast product and for blooms that cool during a water outage.
 
@@ -206,7 +206,13 @@ their boxed production families.
 Vulcanus tier 2 geology unlocks with Limestone Processing 1, which supplies lime;
 tier 2 climatology unlocks with Pressure Containment, which supplies compressed
 gases. Boxed refractory insulation unlocks with Bulk Refractory Materials, after
-Mass Production 5 and Vulcanus refractory engineering.
+Mass Production 5 and Vulcanus refractory engineering; boxed refractory heat pipes
+unlock with Bulk Refractory Materials 2, after it and Mass Production 6.
+
+Vulcanus bulk research unlocks every boxed Vulcanus-only recipe; Nauvis mass
+production research unlocks none. Bulk Polymer-Free Parts 1, 2 and 3 follow
+Pneumatic Technology and Mass Production 5, 6 and 7 in turn, and unlock the boxed
+substitutes that the same mass production tier opened before.
 
 Rocket fuel uses the polymer-free route in
 [Aluminum-CO2 rocket fuel](#aluminum-co2-rocket-fuel).
@@ -430,9 +436,9 @@ continue in parallel.
 ### Local science upgrades
 
 Tier 2 recipes require additional processing of local materials. The ordinary
-recipes unlock with `nullius-geology-2` and `nullius-climatology-2`. The boxed
-recipes unlock with `nullius-mass-production-7`, as do the ordinary bulk science
-recipes. All four local recipes require ambient temperature of at least 100.
+recipes unlock with Limestone Processing 1 and Pressure Containment. The boxed
+recipes unlock with Bulk Vulcanus Science, after Pneumatic Technology and Mass
+Production 7, which boxes the ordinary science packs. All four local recipes require ambient temperature of at least 100.
 They allow productivity and preserve the existing science-pack items.
 
 | Recipe | Inputs per craft | Output | Time |

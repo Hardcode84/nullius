@@ -87,7 +87,9 @@ script.on_nth_tick(1, function()
   check(not force.recipes[BULK].enabled, "Bulk quenching unlocked before mass production")
   -- Do not research later productivity bonuses in this exact-yield fixture.
   force.technologies["nullius-mass-production-4"].researched = true
-  check(force.recipes[BULK].enabled, "Mass production did not unlock bulk quenching")
+  check(not force.recipes[BULK].enabled, "Mass production unlocked Vulcanus bulk quenching")
+  force.technologies["nullius-bulk-water-quenching"].researched = true
+  check(force.recipes[BULK].enabled, "Bulk water quenching did not unlock bulk quenching")
   local dry = force.recipes["nullius-hot-" .. spec.metal .. "-" .. spec.shape]
   local wet = force.recipes[WET]
   check(dry.energy == wet.energy and wet.energy == spec.seconds, "Dry and wet cycle times differ")
