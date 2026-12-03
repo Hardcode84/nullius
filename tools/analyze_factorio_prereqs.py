@@ -1258,6 +1258,37 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
     # repeats that failure. A newly settled product can open a producer.
     failures: dict[str, tuple[frozenset[str], int]] = {}
 
+    # The least fixed point of products some acyclic route can settle: the
+    # boundary, products without producers (settled as unresolved), and every
+    # product with a producer whose inputs are all derivable. A product outside
+    # it fails without a search; otherwise the search retries it under every
+    # new set of resolving products, which grows exponentially when a boundary
+    # leaves a large cyclic region of the recipe graph without a source.
+    def derivable_products() -> set[str]:
+        options_by_product: dict[str, list[tuple]] = {}
+        pending = list(targets)
+        while pending:
+            product = pending.pop()
+            if product in options_by_product or product in settled or product in raw:
+                continue
+            options_by_product[product] = producer_options(product)[1]
+            pending.extend(name for _, inputs, _ in options_by_product[product] for name in inputs)
+        derivable = settled | raw | {
+            product for product, options in options_by_product.items() if not options
+        }
+        changed = True
+        while changed:
+            changed = False
+            for product, options in options_by_product.items():
+                if product not in derivable and any(
+                    all(name in derivable for name in inputs) for _, inputs, _ in options
+                ):
+                    derivable.add(product)
+                    changed = True
+        return derivable
+
+    derivable = derivable_products()
+
     # Returns None on success, or the products still being resolved that
     # every producer waited on. An unreachable product is settled as
     # unresolved and reported.
@@ -1266,6 +1297,22 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
             return None
         if product in resolving:
             return frozenset({product})
+        if product not in derivable:
+            # Each rejection names an underivable input; record those too, so
+            # the report reaches the products that lack a source.
+            pending = [product]
+            while pending:
+                name = pending.pop()
+                if name in cyclic_rejections:
+                    continue
+                rejected = []
+                for producer, inputs, _ in producer_options(name)[1]:
+                    entry = {"producer": producer, "input": next(item for item in inputs if item not in derivable)}
+                    if entry not in rejected:
+                        rejected.append(entry)
+                        pending.append(entry["input"])
+                cyclic_rejections[name] = rejected
+            return frozenset()
         if product in failures:
             waited, settled_count = failures[product]
             if settled_count == len(settled) and waited <= resolving:

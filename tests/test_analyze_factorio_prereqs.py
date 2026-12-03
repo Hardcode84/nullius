@@ -878,6 +878,29 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
             {"machine_items": ["machine-item"], "characters": ["character"]},
         )
 
+    def test_pinned_cycle_reports_every_underivable_product(self) -> None:
+        # Ore reaches every part, but the pins route each part through two
+        # others, so no acyclic route exists and the report follows the cycle.
+        def make(inputs, product):
+            return {"enabled": True, "category": "crafting",
+                    "ingredients": [{"type": "item", "name": name, "amount": 1} for name in inputs],
+                    "results": [{"type": "item", "name": product, "amount": 1}]}
+        names = [f"part-{index}" for index in range(12)]
+        recipes = {"make-target": make(["part-0"], "target")}
+        for index, name in enumerate(names):
+            recipes[f"dig-{name}"] = make(["ore"], name)
+            recipes[f"loop-{name}"] = make([names[(index + 1) % 12], names[(index + 2) % 12]], name)
+        data = {"recipe": recipes, "technology": {},
+                "simple-entity": {"rock": {"name": "rock", "minable": {"result": "ore"}}},
+                "character": {"character": {"crafting_categories": ["crafting"]}}}
+        args = SimpleNamespace(targets=["target"], technology=[], surface_property=[], available=[],
+                               raw=["ore"], recipe=[(name, f"loop-{name}") for name in names])
+        report = analyze(data, args)
+        self.assertEqual(report["unresolved"], ["target"])
+        self.assertEqual(report["cyclic_producers"]["target"], [{"producer": "make-target", "input": "part-0"}])
+        self.assertEqual(report["cyclic_producers"]["part-0"], [{"producer": "loop-part-0", "input": "part-1"}])
+        self.assertEqual(set(report["cyclic_producers"]), set(names) | {"target"})
+
     def test_hidden_technology_never_supplies_a_recipe_unlock(self) -> None:
         recipe = {"enabled": False, "category": "crafting",
                   "ingredients": [{"type": "item", "name": "ore", "amount": 1}],
