@@ -1,5 +1,6 @@
 local assemblers = require("scripts.overcharged_assemblers")
 local burner_fuel = require("scripts.burner_fuel")
+local silo_modes = require("scripts.silo_modes")
 local transitions = require("scripts.transitions")
 
 local gleba_transitions = {}
@@ -10,7 +11,7 @@ local function is_pump(entity)
   return entity_type == "pump"
 end
 
-local function replace(entity, name, force)
+local function replace_machine(entity, name, force)
   if is_pump(entity) then
     local health = entity.type ~= "entity-ghost" and entity.health or nil
     local replacement = assert(replace_pump_valve(entity, name, force), "Could not switch to " .. name)
@@ -30,6 +31,12 @@ local function replace(entity, name, force)
   return replacement
 end
 
+local function replace(entity, name, force)
+  local entity_type = entity.type == "entity-ghost" and entity.ghost_type or entity.type
+  if entity_type ~= "rocket-silo" then return replace_machine(entity, name, force) end
+  return silo_modes.replace(entity, function() return replace_machine(entity, name, force) end)
+end
+
 local function unlocked(entity, force)
   return entity.surface.name == "nullius-gleba" and force.technologies["nullius-nutrient-technology"].researched
 end
@@ -47,12 +54,14 @@ end
 
 for _, spec in ipairs(require("shared.gleba-machines")) do
   local ordinary, nutrient = spec.name, spec.name .. "-nutrient"
+  local gate = spec.type == "rocket-silo" and silo_modes.gate or nil
   by_variant[nutrient] = ordinary
   transitions.register(ordinary, nutrient, {
     replace_fn = replace,
     condition = unlocked,
+    gate = gate,
   })
-  transitions.register(nutrient, ordinary, {on_leave = burner_fuel.release, replace_fn = replace})
+  transitions.register(nutrient, ordinary, {on_leave = burner_fuel.release, replace_fn = replace, gate = gate})
 end
 
 return gleba_transitions

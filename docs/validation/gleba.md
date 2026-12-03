@@ -150,7 +150,15 @@ Executors run on burner or void energy; a burner runs once a fuel it accepts is 
 |---|---|
 | `gleba-rocket-science.args` | Five rocket fuel, boxed rocket fuel, loose and boxed carbon composite and five Car 1s close in 130 steps on the Gleba boundary at Rocket Science 1 and Composites 2 without electricity; without either research the contract requires it |
 
-`gleba-physics-production.args` and `gleba-rocket-science.args` share the Gleba executors and route pins in `gleba-industry-routes.args`.
+`gleba-physics-production.args`, `gleba-rocket-science.args` and `gleba-rocket-silo.args` share the Gleba executors and route pins in `gleba-industry-routes.args`.
+
+## Rocket silo
+
+`gleba-rocket-silo`, Factorio 2.1.25 (15 assertions, tick 5,880): on Gleba without electricity, a silo switched to its nutrient mode burns goop to build one rocket from a rocket stage. While the rocket stands the mode switch is blocked. The silo launches it, and after the launch the switch back to the ordinary silo keeps the finished rocket count and automatic orbit sending and spills the remaining goop.
+
+| Contract | Result |
+|---|---|
+| `gleba-rocket-silo.args` | The silo, the cargo landing pad and one rocket, built from a rocket stage in the nutrient silo, close in 250 steps on the Gleba boundary at Rocket Science 2 without electricity; at Rocket Science 1 and Composites 2 the contract requires Rocket Science 2 and the rocket fuel checkpoint |
 
 ## Biochemistry 1
 

@@ -141,7 +141,8 @@
     "gleba-bulk-alkali-processing.args",
     "gleba-boxed-sodium.args",
     "gleba-physics-production.args",
-    "gleba-rocket-science.args"
+    "gleba-rocket-science.args",
+    "gleba-rocket-silo.args"
   ],
   "bootstrap": [
     {

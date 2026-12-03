@@ -6,6 +6,7 @@
 
 local pneumatic_families = require("shared.pneumatic-machine-families")
 local mode_variant = require("prototypes.mode-variant")
+local silo_mode = require("prototypes.silo-mode")
 
 -- Compressed volcanic gas fluid.
 data:extend({
@@ -233,10 +234,7 @@ for _, entry in pairs(pneumatic_machines) do
   }
 
   if entry.type == "rocket-silo" then
-    local drain = util.parse_energy(original.energy_source.drain)
-    for _, field in ipairs({"energy_usage", "active_energy_usage"}) do
-      pneumatic[field] = tostring((util.parse_energy(original[field]) + drain) * 60) .. "W"
-    end
+    silo_mode(pneumatic, original)
     pneumatic.energy_source.fluid_usage_per_tick = nil
     pneumatic.energy_source.fluid_box.filter = "nullius-compressed-volcanic-gas"
   end

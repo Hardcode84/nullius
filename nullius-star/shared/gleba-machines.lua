@@ -34,6 +34,7 @@ add_tiers("assembling-machine", "nullius-surge-compressor-", 3)
 add_tiers("assembling-machine", "nullius-nanofabricator-", 2)
 
 add("furnace", "nullius-boxer")
+add("rocket-silo", "nullius-silo")
 add("furnace", "nullius-chimney-3")
 
 add_tiers("lab", "nullius-lab-", 3)

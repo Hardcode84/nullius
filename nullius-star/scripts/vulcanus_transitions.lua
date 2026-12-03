@@ -6,6 +6,7 @@ local pneumatic_families = require("shared.pneumatic-machine-families")
 local thermal_nanofabricators = require("thermal-nanofabricator-specs")
 local overcharged_assemblers = require("scripts.overcharged_assemblers")
 local bioreactors = require("scripts.bioreactors")
+local silo_modes = require("scripts.silo_modes")
 
 -- Condition: entity is on Vulcanus and pneumatic tech is researched.
 local function is_vulcanus_pneumatic(entity, force)
@@ -62,37 +63,14 @@ local function register_pneumatic_pair(electric, pneumatic, gate, replace_fn)
   })
 end
 
--- A ghost has no silo state. A built silo switches only between rockets: the
--- rocket needs one part, so building_rocket means no part and no rocket yet.
-local function silo_gate(entity)
-  if entity.type == "entity-ghost" then return true end
-  local allowed =
-    entity.rocket_silo_status == defines.rocket_silo_status.building_rocket and
-    entity.rocket == nil
-  if not allowed then
-    rendering.draw_text{surface=entity.surface, target=entity.position,
-      text={"nullius-pneumatic.silo-switch-blocked"},
-      color={1, 0.6, 0.2}, time_to_live=120, alignment="center"}
-  end
-  return allowed
-end
-
 local function replace_silo(entity, name, force)
-  if entity.type == "entity-ghost" then
-    return assert(replace_fluid_entity(entity, name, force), "Pneumatic silo ghost replacement failed")
-  end
-  -- Fast replacement drops automatic orbit sending; experiment-pneumatic-silo measures it.
-  local automatic = entity.send_to_orbit_automatically
-  local finished = entity.products_finished
-  local replacement = assert(replace_fluid_entity(entity, name, force),
-    "Pneumatic silo replacement failed")
-  replacement.send_to_orbit_automatically = automatic
-  replacement.products_finished = finished
-  return replacement
+  return silo_modes.replace(entity, function()
+    return assert(replace_fluid_entity(entity, name, force), "Pneumatic silo replacement failed")
+  end)
 end
 
 register_pneumatic_pair("nullius-silo", "nullius-silo-pneumatic",
-  silo_gate, replace_silo)
+  silo_modes.gate, replace_silo)
 
 -- Four-state cycle for machines that already have priority/surge modes:
 -- priority electric -> surge electric -> surge pneumatic ->

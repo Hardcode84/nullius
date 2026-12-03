@@ -433,7 +433,7 @@ biology for fuel and materials while Nauvis keeps its ordinary industrial route.
 |---|---|
 | Experimental Chemistry → Physics | Supply the first four packs, then add chemical science. Meet the ordinary industrial checkpoints. For the Lab 2 checkpoint place ten locally built Lab 2s. Count nutrient variants as the same building. |
 | Physics → Rocket Science 1 and Composites 2 | Supply all six ordinary packs in one lab. Rocket fuel is vehicle fuel: burn locally made rocket fuel in locally built cars for the fuel checkpoint, as on other planets. Supply carbon composite from the standard process or from Bio-composites. |
-| Fuel checkpoint and Composites 2 → Rocket Science 2 | Make the default stage, nutrient silo, rocket and cargo landing pad on Gleba. Build clockwork logistics for silo loading. |
+| Fuel checkpoint and Composites 2 → Rocket Science 2 | Make the default stage, silo, rocket and cargo landing pad on Gleba. The silo builds and launches rockets in its nutrient mode and, like the pneumatic silo, switches mode only between rockets. |
 | Rocket Science 2 → Orbital Construction | Build the starter pack, foundation, cargo bay, thruster and flight equipment on Gleba. Have clockwork robots fill a platform request through the nutrient silo. Load local propellant for both legs. Fly to Nauvis, deliver a Gleba product, then return to Gleba. |
 
 At the launch-fuel boundary use the ordinary fuel recipe with local metals,
