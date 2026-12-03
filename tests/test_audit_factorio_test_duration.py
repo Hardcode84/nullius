@@ -13,15 +13,18 @@ class DurationAuditTest(unittest.TestCase):
             root = Path(temporary)
             metadata = {'slow': {'until_tick': 20000},
                         'slack': {'until_tick': 120000},
-                        'missing': {'until_tick': 1, 'timeout_seconds': 900}}
+                        'missing': {'until_tick': 1, 'timeout_seconds': 900},
+                        'client': {'until_tick': 500, 'multiplayer': True}}
             for name, value in metadata.items():
                 (root / name).mkdir()
                 (root / name / 'test.json').write_text(json.dumps(value))
-            result = {'wall_time_seconds': 301, 'results': [
+            result = {'suite': 'headless', 'wall_time_seconds': 301, 'results': [
                 {'case': 'slow', 'status': 'pass', 'tick': 15000, 'duration_seconds': 200},
                 {'case': 'slack', 'status': 'pass', 'tick': 300, 'duration_seconds': 5}]}
             with patch('tools.audit_factorio_test_duration.SCENARIOS', root):
                 report = audit(result, 9000, 300)
+                self.assertEqual(audit(dict(result, suite='all'), 9000, 300)['missing'],
+                                 ['client', 'missing'])
             self.assertFalse(report['suite_within_budget'])
             self.assertEqual([row['case'] for row in report['long_runs']], ['slow'])
             self.assertEqual(len(report['long_deadlines']), 2)

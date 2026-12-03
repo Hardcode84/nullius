@@ -6,9 +6,9 @@ import json
 from pathlib import Path
 
 if __package__:
-    from .run_factorio_tests import SCENARIOS, MAX_UNTIL_TICK
+    from .run_factorio_tests import SCENARIOS, MAX_UNTIL_TICK, in_suite
 else:
-    from run_factorio_tests import SCENARIOS, MAX_UNTIL_TICK
+    from run_factorio_tests import SCENARIOS, MAX_UNTIL_TICK, in_suite
 
 
 def audit(result, max_ticks, max_seconds):
@@ -19,9 +19,15 @@ def audit(result, max_ticks, max_seconds):
         measured[run['case']].append(run)
     rows = []
     runs = []
+    suite = result.get('suite', 'all')
     for path in sorted(SCENARIOS.glob('*/test.json')):
         name = path.parent.name
         metadata = json.loads(path.read_text())
+        if suite == 'named':
+            if name not in measured:
+                continue
+        elif not in_suite(metadata, suite):
+            continue
         case = dict(case=name, deadline=metadata['until_tick'],
                     timeout_seconds=metadata.get('timeout_seconds', 300),
                     multiplayer=metadata.get('multiplayer', False))

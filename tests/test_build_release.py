@@ -36,6 +36,30 @@ class ValidationWorkersTests(unittest.TestCase):
         self.assertEqual(build_release.validation_workers(1), (1, 1, ["-n", "1"]))
 
 
+class GraphicalReleaseTests(unittest.TestCase):
+    def test_candidate_runs_all_scenarios_and_native_simulations(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            candidate = root / "extracted"
+            args = SimpleNamespace(factorio=Path(sys.executable), dependency_mod_directory=root,
+                                   timeout_seconds=30, workers=1, upgrade_factorio=None,
+                                   upgrade_dependency_mod_directory=None, upgrade_factorio_2_1=None)
+
+            with (patch.object(build_release, "validate_factorio_archive"),
+                  patch.object(build_release, "extract_release", return_value=candidate),
+                  patch.object(build_release, "run_jobs", side_effect=TestFailure("stop before execution")) as jobs):
+                with self.assertRaisesRegex(TestFailure, "stop before execution"):
+                    build_release.run_validation(args, root / "candidate.zip")
+
+            phases = jobs.call_args.args[0]
+            scenarios = phases["Factorio scenario suite"].args[0]
+            simulations = phases["release checks"].args[0]["menu and tip simulations"].args[0]
+            self.assertEqual(Path(simulations[1]).name, "check_factorio_simulations.py")
+            self.assertEqual(scenarios[scenarios.index("--suite") + 1], "all")
+            for command in (scenarios, simulations):
+                self.assertEqual(Path(command[command.index("--mod-under-test") + 1]), candidate)
+
+
 class HistoricalEngineTests(unittest.TestCase):
     def test_archive_unpacks_once_into_the_cache(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -231,6 +255,7 @@ class ReleaseBuilderTests(unittest.TestCase):
             self.assertEqual({name for name in names if "/migrations/" in name}, {
                 "nullius-star/migrations/alkali-processing.json",
                 "nullius-star/migrations/antiproton-capture.lua",
+                "nullius-star/migrations/beacon-fields.lua",
                 "nullius-star/migrations/nuclear-reactor.lua",
                 "nullius-star/migrations/radio-astronomy.lua",
                 "nullius-star/migrations/upstream-progression.json",

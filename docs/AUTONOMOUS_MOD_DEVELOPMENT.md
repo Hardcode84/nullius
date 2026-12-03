@@ -76,9 +76,9 @@ result: achieved boundary and completion tick
 
 ## Multiplayer-sensitive behavior
 
-Run the relevant feature or campaign scenario on a dedicated server with the
-required clients. Multiplayer validation does not require replaying the entire
-campaign.
+The default scenario suite runs headless cases. To run a case that needs a
+graphical client, name the case or select the optional suite. Release validation
+runs both suites and the graphical menu and tip simulations on the packaged mod.
 
 Declare startup-setting changes in the scenario `settings-updates.lua`.
 The runner applies that file only in the temporary support mod for that case.
@@ -107,8 +107,9 @@ graphics code. The dedicated headless executable in Factorio 2.0.77 rejects
 `--mp-connect`, so it cannot replace these clients.
 
 ```bash
-env -u DISPLAY -u WAYLAND_DISPLAY -u XAUTHORITY -u FACTORIO_CLIENT_DISPLAY python tools/run_factorio_tests.py vulcanus-shared-body --keep-run-directory
 python tools/run_factorio_tests.py -n auto
+python tools/run_factorio_tests.py --suite optional -n auto
+python tools/run_factorio_tests.py vulcanus-shared-body --keep-run-directory
 ```
 
 ## Bounded campaign fixtures

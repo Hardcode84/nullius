@@ -18,6 +18,7 @@ import run_directories
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--factorio', type=Path, default=default_factorio())
+    parser.add_argument('--mod-under-test', type=Path, default=MOD_UNDER_TEST)
     parser.add_argument('--dependency-mod-directory', type=Path, default=default_dependency_mods())
     parser.add_argument('--group', choices=['tips', 'menu', 'all'], default='all')
     args = parser.parse_args()
@@ -26,10 +27,10 @@ def main():
     for name in ('saves', 'script-output', 'temp'):
         (work / name).mkdir()
     config = prepare_config(work, args.factorio)
-    prepare_mods(work / 'mods', args.dependency_mod_directory, MOD_UNDER_TEST)
+    prepare_mods(work / 'mods', args.dependency_mod_directory, args.mod_under_test)
     mod = work / 'mods/nullius-star'
     mod.unlink(); mod.mkdir()
-    for source in MOD_UNDER_TEST.iterdir():
+    for source in args.mod_under_test.iterdir():
         if source.name != 'data-final-fixes.lua':
             (mod / source.name).symlink_to(source.resolve(), target_is_directory=source.is_dir())
     injection = '''
@@ -58,7 +59,7 @@ for name, definition in pairs(simulations) do
 end
 data.raw["utility-constants"].default.main_menu_simulations = simulations
 '''.replace('GROUP', '"'+args.group+'"')
-    (mod / 'data-final-fixes.lua').write_text((MOD_UNDER_TEST / 'data-final-fixes.lua').read_text()+injection)
+    (mod / 'data-final-fixes.lua').write_text((args.mod_under_test / 'data-final-fixes.lua').read_text()+injection)
     log = work / 'client.log'
     with virtual_display(work, 10) as (_, environment), log.open('w') as output:
         process = subprocess.Popen([str(args.factorio), '--config', str(config),

@@ -76,7 +76,8 @@ The command must pass every gate and produce a ZIP plus JSON manifest.
 | Save/load | New map reloads and advances ticks |
 | Progression | Every declared progression contract passes against packaged prototypes |
 | Locale | Resolved prototype locale audit has zero findings |
-| Scenarios | Every independent Factorio scenario passes against packaged payload |
+| Scenarios | Headless and optional graphical scenarios pass against the packaged mod |
+| Simulations | The graphical client runs the packaged menu and tip scenes |
 | Output | ZIP and JSON manifest contain matching name, version, commit, size, and SHA-256 |
 
 A failed gate blocks tagging. Investigate the exact failure, fix the cause,

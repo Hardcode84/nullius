@@ -242,6 +242,11 @@ def discover_cases() -> list[str]:
     )
 
 
+def in_suite(metadata: dict, suite: str) -> bool:
+    group = "optional" if metadata.get("multiplayer") else "headless"
+    return suite in (group, "all")
+
+
 def metadata_for(case: str) -> dict:
     scenario = SCENARIOS / case
     if not scenario.is_dir() or not (scenario / "control.lua").is_file():
@@ -398,8 +403,10 @@ def parse_arguments() -> argparse.Namespace:
         "cases",
         nargs="*",
         metavar="CASE",
-        help="scenario test(s) to run; the default is every discovered test",
+        help="run the named scenarios, including any that require a graphical client",
     )
+    parser.add_argument("--suite", choices=("headless", "optional", "all"),
+                        help="run a group of scenarios (default: headless; optional: graphical client)")
     parser.add_argument("--read-result", type=Path,
                         help="show failures and counts from a saved suite result without running tests")
     parser.add_argument("--factorio", type=Path, default=default_factorio())
@@ -445,7 +452,10 @@ def parse_arguments() -> argparse.Namespace:
         type=Path,
         help="write the machine-readable suite result while retaining progress output",
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.cases and args.suite:
+        parser.error("choose either named scenarios or --suite")
+    return args
 
 
 def format_failure(error: str) -> str:
@@ -572,18 +582,22 @@ def main() -> int:
             print(f"Result: {suite['passed']} passed, {suite['failed']} failed")
         return 0 if suite["status"] == "pass" else 1
     try:
-        cases = args.cases or discover_cases()
-        if not cases:
-            raise TestFailure("no scenario tests discovered")
+        suite_name = args.suite or "headless"
+        cases = []
         automatic = args.workers == "auto" or args.worker_slots is not None
         budget = args.worker_slots or (auto_worker_budget() if automatic else args.workers)
         deadlines = []
         costs = []
-        for case in cases:
+        for case in args.cases or discover_cases():
             metadata = metadata_for(case)
+            if not args.cases and not in_suite(metadata, suite_name):
+                continue
+            cases.append(case)
             deadlines.append(deadline_for(args, metadata))
             multiplayer = automatic and metadata.get("multiplayer")
             costs.append(min(MULTIPLAYER_SLOTS, budget) if multiplayer else 1)
+        if not cases:
+            raise TestFailure(f"no scenario tests discovered for suite {suite_name}")
     except (TestFailure, OSError) as error:
         failure = {"status": "fail", "error": str(error), "results": [], "passed": 0, "failed": 0,
                    "wall_time_seconds": time.perf_counter() - suite_started}
@@ -635,6 +649,7 @@ def main() -> int:
     passed = sum(result.get("status") == "pass" for result in completed_results)
     failed = total - passed
     suite = {
+        "suite": "named" if args.cases else suite_name,
         "status": "pass" if failed == 0 else "fail",
         "passed": passed,
         "failed": failed,

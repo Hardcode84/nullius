@@ -115,6 +115,26 @@ class FactorioTestRunnerTests(unittest.TestCase):
                 with self.assertRaisesRegex(TestFailure, "timeout_seconds"):
                     metadata_for("shared-body")
 
+    def test_graphical_scenarios_require_explicit_selection(self):
+        from tools.run_factorio_tests import main
+
+        headless = "fulgora-terrain"
+        graphical = "astronomy-connectors"
+        for flags, suite, expected in (
+                ([], "headless", [headless]),
+                (["--suite", "optional"], "optional", [graphical]),
+                (["--suite", "all"], "all", [headless, graphical]),
+                ([graphical], "named", [graphical])):
+            with (self.subTest(flags=flags),
+                  patch.object(sys, "argv", ["runner", "--json", *flags]),
+                  patch("tools.run_factorio_tests.discover_cases", return_value=[headless, graphical]),
+                  patch("tools.run_factorio_tests.run_case",
+                        side_effect=lambda args, case: {"case": case, "status": "pass"}) as run,
+                  redirect_stdout(StringIO()) as output):
+                self.assertEqual(main(), 0)
+                self.assertEqual([call.args[1] for call in run.call_args_list], expected)
+                self.assertEqual(json.loads(output.getvalue())["suite"], suite)
+
     def test_auto_reserves_slots_through_multiplayer_completion(self):
         from tools.run_factorio_tests import main
 

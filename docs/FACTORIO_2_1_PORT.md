@@ -354,7 +354,7 @@ git clone https://github.com/heinwessels/factorio-configurable-valves.git "$VALV
 git -C "$VALVES_SOURCE" checkout --detach af08520b8f4e887517799b15751d92673b656e03
 python tools/assess_factorio_port.py --factorio-version 2.1 --dependency-mod-directory "$STAGED_DEPS" --dependency-source "configurable-valves=$VALVES_SOURCE" --destination "$VALVE_ASSESSMENT"
 
-python tools/run_factorio_tests.py --factorio "$FACTORIO_2_1" --mod-under-test "$STAGED_MOD" --dependency-mod-directory "$STAGED_DEPS" --keep-run-directory --result-json "$AUDIT_DIR/scenarios.json" -n auto > "$AUDIT_DIR/scenarios.log" 2>&1
+python tools/run_factorio_tests.py --suite all --factorio "$FACTORIO_2_1" --mod-under-test "$STAGED_MOD" --dependency-mod-directory "$STAGED_DEPS" --keep-run-directory --result-json "$AUDIT_DIR/scenarios.json" -n auto > "$AUDIT_DIR/scenarios.log" 2>&1
 python tools/run_factorio_tests.py flow-statistics-timing --factorio "$FACTORIO_2_1" --mod-under-test "$STAGED_MOD" --dependency-mod-directory "$STAGED_DEPS" --json
 python tools/summarize_factorio_test_log.py "$AUDIT_DIR/scenarios.log" --groups-only
 "$FACTORIO_2_1" --config "$STAGED_CONFIG" --mod-directory "$STAGED_MODS" --dump-data --check-unused-prototype-data > "$AUDIT_DIR/unused.log" 2>&1

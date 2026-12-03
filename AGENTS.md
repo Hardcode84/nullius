@@ -154,6 +154,8 @@ independence:
   `if event.tick == 0 then return end`.
 - Stage duration is a test contract, not shared orchestration machinery.
 - Encode each default deadline in the scenario's `test.json`.
+- Use the headless suite for routine tests. Run graphical clients only on
+  explicit request or during release validation.
 - Run independent scenarios in parallel with `-n auto` unless debugging one
   case.
 

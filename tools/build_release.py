@@ -490,6 +490,10 @@ def run_validation(args: argparse.Namespace, archive: Path) -> dict[str, object]
 
         # Every job below reads only the archive, the dump, or its own files.
         jobs = {
+            "menu and tip simulations": functools.partial(run_checked, tool(
+                "check_factorio_simulations.py", "--mod-under-test", str(extracted_mod),
+                "--factorio", str(factorio), "--dependency-mod-directory", str(dependencies)),
+                "menu and tip simulations", timeout),
             "progression contracts": functools.partial(run_progression_contracts, data_raw, timeout),
             "launch vehicle cost bounds": functools.partial(run_checked, tool(
                 "check_launch_vehicle.py", "--data-raw", str(data_raw), "--output", str(root / "launch-cost.json")),
@@ -529,7 +533,7 @@ def run_validation(args: argparse.Namespace, archive: Path) -> dict[str, object]
         phases = {
             "release checks": functools.partial(run_jobs, jobs, check_workers),
             "Factorio scenario suite": functools.partial(
-                run_streaming, tool("run_factorio_tests.py", "--mod-under-test", str(extracted_mod),
+                run_streaming, tool("run_factorio_tests.py", "--suite", "all", "--mod-under-test", str(extracted_mod),
                                     "--factorio", str(factorio), "--dependency-mod-directory", str(dependencies),
                                     *scenario_workers, "--result-json", str(scenario_result)),
                 "Factorio scenario suite", None),
