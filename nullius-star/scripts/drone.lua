@@ -1,4 +1,5 @@
 local drone_surface = require('__nullius-star__/drone-surface')
+local contaminants = require('scripts.contaminants')
 
 function scout_effect(event, range, halt)
   local source = event.source_entity
@@ -981,6 +982,7 @@ end
 
 function trigger_effect(event)
   if event.effect_id == antiproton.ANNIHILATION then return antiproton.annihilation(event) end
+  if event.effect_id == contaminants.effect then return contaminants.spoiled(event) end
   if (string.sub(event.effect_id, 1, 8) ~= "nullius-") then return end
   local drone = string.match(event.effect_id, '^nullius%-([%a%-]+)%-drone%-effect')
   if drone_surface.nauvis_only[drone] and

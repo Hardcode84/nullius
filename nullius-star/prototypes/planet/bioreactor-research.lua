@@ -13,7 +13,7 @@ local function route(name, time, ingredients, results)
   local id = "nullius-" .. name
   data:extend({{
     type = "recipe", name = id, localised_name = {"recipe-name." .. id},
-    icon = goop.icon, icon_size = goop.icon_size,
+    icons = table.deepcopy(goop.icons),
     categories = {"basic-chemistry"}, subgroup = "biology-material", order = "nullius-gz-" .. name,
     enabled = false, energy_required = time, ingredients = ingredients, results = results,
     main_product = results[1].name,
@@ -33,7 +33,7 @@ local hydrocarbon = route("hydrocarbon-protein", 30,
   {fluid("filtered-hydrocarbons", 40), fluid("ammonia", 30)},
   {item("nutrient-goop", 1), fluid("water", 10)})
 data:extend({{
-  type = "technology", name = hydrocarbon, icon = goop.icon, icon_size = goop.icon_size,
+  type = "technology", name = hydrocarbon, icons = table.deepcopy(goop.icons),
   order = "nullius-dga-hydrocarbon-protein",
   prerequisites = {"nullius-nutrient-technology", "nullius-primitive-filtration"},
   effects = {{type = "unlock-recipe", recipe = hydrocarbon}},

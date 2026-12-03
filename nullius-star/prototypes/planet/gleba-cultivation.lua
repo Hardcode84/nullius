@@ -65,10 +65,11 @@ data:extend({
   {type = "recipe-category", name = "gleba-roasting"},
 })
 
-local function item(name, image, spoil, lifetime)
+local function item(name, image, spoil, lifetime, tint)
   local prototype = {
-    type = "item", name = "nullius-" .. name, icon = icon_dir .. image .. ".png",
-    icon_size = 64, subgroup = "biology-material", order = "nullius-g-" .. name, stack_size = 100,
+    type = "item", name = "nullius-" .. name,
+    icons = {{icon = icon_dir .. image .. ".png", icon_size = 64, tint = tint}},
+    subgroup = "biology-material", order = "nullius-g-" .. name, stack_size = 100,
     spoil_result = spoil, spoil_ticks = lifetime,
   }
   data:extend({prototype})
@@ -128,7 +129,7 @@ local function recipe(tech, name, category, time, ingredients, products, conditi
   local results = stacks(products)
   local prototype = {
     type = "recipe", name = id, categories = {category}, enabled = false, energy_required = time,
-    ingredients = stacks(ingredients), results = results, main_product = results[1].name,
+    ingredients = stacks(ingredients), results = results, main_product = results[1] and results[1].name,
     localised_name = {"recipe-name." .. id}, allow_productivity = false, allow_decomposition = false,
     surface_conditions = conditions and table.deepcopy(conditions) or nil,
   }
@@ -337,3 +338,97 @@ for _, substituted in ipairs(require("prototypes.planet.silica-substitutions")("
   data:extend({substituted})
   unlock(assert(silica_tech[substituted.name], "no Gleba research for " .. substituted.name), substituted.name)
 end
+
+-- Strain Isolation enriches the native strains out of wild culture on selective inputs.
+-- Every enrichment leaves the out-competed rest of the wild community as an overgrowth
+-- strain, which only sterilization removes.
+local gleba_strains = require("shared.gleba-strains")
+local strain_isolation = {
+  type = "technology", name = "nullius-strain-isolation", order = "nullius-gca",
+  icon = icon_dir .. "copper-bacteria-cultivation.png", icon_size = 64,
+  prerequisites = {biochemistry.name}, effects = {},
+  unit = {count = 10, time = 30, ingredients = {
+    {"nullius-biochemistry-pack", 1}, {"nullius-microbiology-pack", 1},
+  }},
+}
+data:extend({strain_isolation})
+
+local strain_icons = {
+  ["sulfur-oxidizer"] = {"iron-bacteria-3", {r = 1, g = 0.95, b = 0.45}},
+  ["iron-reducer"] = {"iron-bacteria-1", {r = 1, g = 0.7, b = 0.55}},
+  ["sulfate-reducer"] = {"copper-bacteria-1", {r = 0.7, g = 0.85, b = 1}},
+  ["purple-phototroph"] = {"copper-bacteria-2", {r = 0.85, g = 0.55, b = 1}},
+  ["methanogen"] = {"copper-bacteria-3", {r = 0.75, g = 1, b = 0.75}},
+}
+for _, strain in ipairs(gleba_strains.strains) do
+  local look = assert(strain_icons[strain], "no icon for strain " .. strain)
+  item(strain, look[1], "nullius-culture-sludge", 20 * minute, look[2])
+end
+-- Spoiling into itself, the overgrowth strain never leaves on its own; its spoil trigger
+-- grows and spreads it in chests and on belts.
+local overgrowth = item("overgrowth-strain", "copper-bacteria", gleba_strains.overgrowth, 10 * minute,
+  {r = 1, g = 0.35, b = 0.3})
+overgrowth.spoil_to_trigger_result = {items_per_trigger = 1, trigger = {type = "direct",
+  action_delivery = {type = "instant", source_effects = {
+    {type = "script", effect_id = gleba_strains.overgrowth_effect},
+  }}}}
+assert(overgrowth.name == gleba_strains.overgrowth)
+
+local function enrich(strain, category, ingredients)
+  table.insert(ingredients, 1, {"wild-culture", 4})
+  recipe(strain_isolation, strain .. "-enrichment", category, 12, ingredients,
+    {{strain, 2}, {"overgrowth-strain", 1}})
+end
+local function propagate(strain, category, time, feed)
+  table.insert(feed, 1, {strain, 1})
+  recipe(strain_isolation, strain .. "-propagation", category, time, feed, {{strain, 3}})
+end
+-- Acidithiobacillus grows on the iron sulfide that sulfidation leaves.
+enrich("sulfur-oxidizer", "gleba-culture", {{"iron-sulfide", 2}, {"water", 20}})
+propagate("sulfur-oxidizer", "gleba-culture", 8, {{"iron-sulfide", 1}, {"water", 10}})
+-- Geobacter respires ferric iron on goop.
+enrich("iron-reducer", "gleba-culture", {{"ferric-concentrate", 2}, {"nutrient-goop", 1}})
+propagate("iron-reducer", "gleba-culture", 8, {{"ferric-concentrate", 1}, {"nutrient-goop", 1}})
+-- Desulfovibrio respires gypsum sulfate on goop.
+enrich("sulfate-reducer", "gleba-culture", {{"gypsum", 2}, {"nutrient-goop", 1}})
+propagate("sulfate-reducer", "gleba-culture", 8, {{"gypsum", 1}, {"nutrient-goop", 1}})
+-- Purple bacteria fix carbon dioxide with light and hydrogen sulfide, so they grow in
+-- hydro plants and make sulfur instead of oxygen.
+enrich("purple-phototroph", "nullius-water-treatment", {{"hydrogen-sulfide", 20}, {"carbon-dioxide", 20}})
+propagate("purple-phototroph", "nullius-water-treatment", 16, {{"hydrogen-sulfide", 10}, {"carbon-dioxide", 10}})
+-- Methanogens live on hydrogen and carbon dioxide.
+enrich("methanogen", "gleba-culture", {{"hydrogen", 40}, {"carbon-dioxide", 10}})
+propagate("methanogen", "gleba-culture", 8, {{"hydrogen", 40}, {"carbon-dioxide", 10}})
+
+-- The sulfur oxidizer fixes more goop per rock than wild culture.
+recipe(strain_isolation, "enriched-chemosynthesis", "gleba-chemosynthesis", 10,
+  {{"crushed-gleba-rock", 4}, {"sulfur-oxidizer", 1}}, {{"nutrient-goop", 3}})
+-- Oxygen from gypsum decomposition and phototrophs has no void on Gleba; oxidizing
+-- the sulfur from hydrogen sulfide splitting consumes any amount of it.
+recipe(strain_isolation, "aerobic-sulfur-oxidation", "gleba-culture", 8,
+  {{"sulfur", 1}, {"oxygen", 30}, {"water", 20}, {"sulfur-oxidizer", 1}}, {{"acid-sulfuric", 40}})
+-- Iron reducers turn ferric oxide into magnetite, Gleba's iron oxide.
+recipe(strain_isolation, "iron-biomineralization", "gleba-culture", 8,
+  {{"ferric-concentrate", 4}, {"nutrient-goop", 1}, {"iron-reducer", 1}},
+  {{"iron-oxide", 3}, {"carbon-dioxide", 10}})
+-- Sulfate reduction returns gypsum to hydrogen sulfide and leaves its carbon as limestone.
+recipe(strain_isolation, "sulfate-reduction", "gleba-chemosynthesis", 8,
+  {{"gypsum", 4}, {"nutrient-goop", 2}, {"sulfate-reducer", 1}},
+  {{"limestone", 4}, {"hydrogen-sulfide", 40}, {"water", 20}})
+-- Light-limited goop from carbon dioxide, without ferric rock.
+recipe(strain_isolation, "phototroph-goop", "nullius-water-treatment", 20,
+  {{"carbon-dioxide", 40}, {"hydrogen-sulfide", 40}, {"purple-phototroph", 1}},
+  {{"nutrient-goop", 3}, {"sulfur", 1}})
+recipe(strain_isolation, "methanogenesis", "gleba-chemosynthesis", 8,
+  {{"hydrogen", 80}, {"carbon-dioxide", 20}, {"methanogen", 1}}, {{"methane", 20}, {"water", 40}})
+-- A panel of every strain gives more microbiology packs per machine second than the assay.
+local panel = {{"glass", 1}}
+for _, strain in ipairs(gleba_strains.strains) do panel[#panel + 1] = {strain, 1} end
+recipe(strain_isolation, "strain-microbiology", "gleba-culture", 30, panel, {{"microbiology-pack", 3}})
+-- Heat kills the overgrowth strain. Dead culture would digest back into goop and turn
+-- growth into a carbon source, so nothing remains. Ordinary furnaces and their nutrient
+-- mode both run it.
+local sterilization = recipe(strain_isolation, "overgrowth-sterilization", "dry-smelting", 2,
+  {{"overgrowth-strain", 1}}, {})
+sterilization.icons = table.deepcopy(overgrowth.icons)
+sterilization.subgroup, sterilization.order = "biology-material", "nullius-g-overgrowth-sterilization"
