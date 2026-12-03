@@ -2,8 +2,6 @@
 @tests/progression/gleba-chemistry-routes.args
 --technology
 nullius-biogeochemistry
---technology
-nullius-sodium-processing
 --available-machine
 nullius-hydro-plant-1
 --executor

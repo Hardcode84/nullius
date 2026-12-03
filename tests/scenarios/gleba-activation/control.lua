@@ -229,7 +229,7 @@ script.on_nth_tick(1, function(event)
       "probe research unlocks more than Gleba")
     local nutrient = force.technologies["nullius-nutrient-technology"]
     check(table_size(nutrient.prerequisites) == 3 and nutrient.prerequisites["nullius-probe-gleba"]
-      and nutrient.prerequisites["nullius-geology-2"] and nutrient.prerequisites["nullius-nitrogen-chemistry-1"],
+      and nutrient.prerequisites["nullius-geology-2"] and nutrient.prerequisites["nullius-alkali-processing"],
       "unexpected nutrient research gate")
     check(nutrient.research_unit_count == 20 and nutrient.research_unit_energy == 15 * 60,
       "unexpected nutrient research cost")

@@ -1,7 +1,6 @@
 -- One Gleba-mode batch per case on cleared Gleba ground, without electricity.
 -- A case names its machine, Gleba mode, recipe, item and fluid inputs, and expected item
--- and fluid outputs. A blueprint case builds the Gleba mode from a ghost that carries
--- its recipe, as a player would; script set_recipe skips recipe surface conditions.
+-- and fluid outputs.
 local fluid_api = require("__nullius-star__/scenarios/fluid-api")
 local inventory_api = require("__nullius-star__/scenarios/inventory-api")
 
@@ -9,8 +8,8 @@ local batches = {}
 local GOOP = "nullius-nutrient-goop"
 local ROW_HEIGHT = 30
 
--- Clears a row of ground from x 0 to width, Gleba rock unless another tile is named.
-function batches.prepare(surface, width, tile)
+-- Clears a row of Gleba ground from x 0 to width.
+function batches.prepare(surface, width)
   surface.request_to_generate_chunks({width / 2, ROW_HEIGHT / 2}, math.ceil(width / 64) + 1)
   surface.force_generate_chunk_requests()
   for _, e in pairs(surface.find_entities_filtered{area = {{0, 0}, {width, ROW_HEIGHT}}}) do
@@ -18,7 +17,7 @@ function batches.prepare(surface, width, tile)
   end
   local tiles = {}
   for x = 0, width do
-    for y = 0, ROW_HEIGHT do tiles[#tiles + 1] = {name = tile or "highland-dark-rock", position = {x, y}} end
+    for y = 0, ROW_HEIGHT do tiles[#tiles + 1] = {name = "highland-dark-rock", position = {x, y}} end
   end
   surface.set_tiles(tiles)
 end
@@ -37,12 +36,6 @@ local function fill(check, machine, name, amount)
 end
 
 local function build(check, surface, case, position)
-  if case.blueprint then
-    local ghost = assert(surface.create_entity{name = "entity-ghost", inner_name = case.machine .. case.mode,
-      position = position, force = "player", recipe = case.recipe})
-    local _, built = ghost.revive()
-    return assert(built, "could not build " .. case.machine .. case.mode)
-  end
   local entity = assert(surface.create_entity{name = case.machine, position = position, force = "player"})
   local placed = entity.position
   check(remote.call("nullius-test-transitions", "execute", entity), "no Gleba mode for " .. case.machine)

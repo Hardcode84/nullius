@@ -1,6 +1,4 @@
 @tests/progression/gleba-pack-routes.args
 --technology
 nullius-experimental-chemistry
---recipe
-nullius-chemical-pack=nullius-chemical-pack-gleba
 nullius-chemical-pack

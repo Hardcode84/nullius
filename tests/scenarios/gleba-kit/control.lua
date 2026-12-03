@@ -1,5 +1,5 @@
 -- given: Biogeochemistry and Nutrient Technology; declared goop, carbon dioxide, wild culture, leach residue,
---   graphite and locally made iron, glass, silica, silicon, stone brick and steel parts on
+--   graphite and locally made iron, glass, silica, polysilicon, aluminum, stone brick and steel parts on
 --   the probe android; gleba-kit.args proves every declared part closes locally.
 -- place: chemical plant bioreactors for silica filters, flotation cell bioreactors for
 --   culture plastic and rubber, nutrient crushers for sand and a nutrient assembler for decider
@@ -13,9 +13,9 @@ local research = require("__nullius-star__/scripts/research")
 local fluid_api = require("__nullius-star__/scenarios/fluid-api")
 local CASE = "gleba-kit"
 local GOOP = "nullius-nutrient-goop"
--- Filters: chemical plant 1, two distilleries and two seawater intakes. Culture plastic: Lab 1
--- and two batches of decider combinators. Culture rubber: the iron chest.
-local FILTERS, BIOPLASTIC_BATCHES, SAND_BATCHES, COMBINATOR_BATCHES = 7, 5, 2, 2
+-- Filters: chemical plant 1, two distilleries and two seawater intakes. Culture plastic: two
+-- batches of decider combinators. Culture rubber: the iron chest.
+local FILTERS, BIOPLASTIC_BATCHES, SAND_BATCHES, COMBINATOR_BATCHES = 7, 3, 2, 2
 -- The culture rubber batch, the longest, takes 20 seconds at crafting speed 1.
 local COLLECT_TICK = 1300
 
@@ -24,7 +24,7 @@ local COLLECT_TICK = 1300
 local STAGES = {
   {["nullius-small-furnace-1"] = 2, ["nullius-chimney-1"] = 2, ["nullius-motor-1-gleba"] = 2,
     ["small-lamp"] = 2, ["pipe-to-ground"] = 2},
-  {["iron-chest"] = 1, ["nullius-lab-1-gleba"] = 1, ["nullius-chemical-plant-1"] = 1,
+  {["iron-chest"] = 1, ["nullius-lab-1"] = 1, ["nullius-chemical-plant-1"] = 1,
     ["nullius-pump-1"] = 2, ["nullius-outfall-1"] = 2},
   {["nullius-distillery-1"] = 2, ["nullius-seawater-intake-1"] = 2},
   {["nullius-hydro-plant-1"] = 1},
@@ -46,7 +46,8 @@ local STOCK = {
   ["nullius-iron-sheet"] = 60, ["nullius-iron-wire"] = 30, ["pipe"] = 40,
   ["nullius-one-way-valve"] = 8, ["storage-tank"] = 3, ["nullius-steel-sheet"] = 8,
   ["nullius-steel-rod"] = 4, ["nullius-glass"] = 40, ["nullius-silica"] = 40, ["nullius-graphite"] = 10,
-  ["nullius-silicon-ingot"] = 2 * COMBINATOR_BATCHES,
+  ["nullius-polycrystalline-silicon"] = 2 * COMBINATOR_BATCHES,
+  ["nullius-aluminum-wire"] = 4 * COMBINATOR_BATCHES, ["nullius-aluminum-sheet"] = 4,
   ["stone-brick"] = 20, ["inserter"] = 10, ["transport-belt"] = 10, ["nullius-crusher-1"] = 1,
 }
 
@@ -129,9 +130,9 @@ end
 -- Decider combinators take the culture plastic, so they start once it is collected.
 local function start_combinators()
   local assembler = gleba_machine("nullius-small-assembler-1", "-nutrient", 100, 34)
-  assembler.set_recipe("nullius-logic-circuit-gleba")
-  check(assembler.get_recipe() and assembler.get_recipe().name == "nullius-logic-circuit-gleba",
-    "nutrient assembler refused Gleba decider combinators")
+  assembler.set_recipe("decider-combinator")
+  check(assembler.get_recipe() and assembler.get_recipe().name == "decider-combinator",
+    "nutrient assembler refused decider combinators")
   assembler.get_fuel_inventory().insert{name = GOOP, count = 5}
   for _, ingredient in ipairs(assembler.get_recipe().ingredients) do
     local count = ingredient.amount * COMBINATOR_BATCHES
@@ -162,7 +163,7 @@ local function next_stage()
   -- Lab 1 in the second stage takes the decider combinators.
   if storage.stage == 2 then
     local made = storage.combinators.get_output_inventory().get_item_count("decider-combinator")
-    check(storage.combinators.products_finished == COMBINATOR_BATCHES, "Gleba decider combinators unfinished")
+    check(storage.combinators.products_finished == COMBINATOR_BATCHES, "decider combinators unfinished")
     check(made > 0 and storage.body.insert{name = "decider-combinator", count = made} == made, "no decider combinators")
   end
   for recipe, count in pairs(STAGES[storage.stage]) do

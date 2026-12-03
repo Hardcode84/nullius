@@ -1,38 +1,36 @@
 -- given: Biogeochemistry and Thermal Storage 1 with their prerequisites, then Experimental
 --   Chemistry with its prerequisites and Mass Production 7 alone; declared stone, sand, gypsum,
---   silica motors, iron gears and plates, decider combinators, graphite, glass, their boxes,
---   goop and the fluids each recipe takes, including hydrogen sulfide.
--- place: nutrient crushers, a nutrient small assembler, and hydro plant and chemical plant
---   bioreactors on cleared Gleba ground without electricity; the electrical and chemical
---   assays and their boxed recipes arrive through blueprint ghosts. The same ghosts on Nauvis.
---   A nutrient Lab 1 once the batches finish.
--- act: run one batch of each Gleba pack recipe, loose and boxed, and of the ordinary
---   mechanical pack; then research Metallurgy 3 in the lab with one pack of each.
--- run: 4600 ticks of batches, then 1900 ticks of research.
--- expect: Biogeochemistry opens the geology, climatology and electrical assays;
---   Experimental Chemistry opens the chemical assay and Mass Production 7 the boxed assays.
---   Each batch makes one pack or one box of packs. Nauvis ghosts lose the Gleba-only assays.
---   The lab spends the five packs on exactly one research unit.
+--   silica motors, iron gears, decider combinators, lamps, insulated wire, capacitors, glass,
+--   concrete, an ammonia barrel, sodium hydroxide, lubricant, the boxes, goop and the fluids
+--   each recipe takes, including hydrogen sulfide.
+-- place: a nutrient crusher, nutrient small assemblers, and hydro plant and chemical plant
+--   bioreactors on cleared Gleba ground without electricity; a nutrient Lab 1 once the batches
+--   finish.
+-- act: run one batch of the Gleba geology and climatology assays, loose and boxed, and of the
+--   ordinary mechanical, electrical and chemical packs; then research Metallurgy 3 in the lab
+--   with one pack of each.
+-- run: 3100 ticks of batches, then 1900 ticks of research.
+-- expect: Biogeochemistry opens the geology and climatology assays, Experimental Chemistry the
+--   chemical pack and Mass Production 7 the boxed assays. Each batch makes one pack or one box
+--   of packs. The lab spends the five packs on exactly one research unit.
 local research = require("__nullius-star__/scripts/research")
 local batches = require("__nullius-star__/scenarios/gleba-batches")
 local CASE = "gleba-basic-packs"
 local GOOP = "nullius-nutrient-goop"
-local ACID = "nullius-acid-sulfuric"
 local NITROGEN = "nullius-nitrogen"
 local SULFIDE = "nullius-hydrogen-sulfide"
 local CHEMICAL = "nullius-experimental-chemistry"
 local BULK = "nullius-mass-production-7"
 local RESEARCHED = "nullius-metallurgy-3"
-local LOOSE = {"nullius-geology-pack-gleba", "nullius-climatology-pack-gleba", "nullius-electrical-pack-gleba"}
-local CHEMICAL_RECIPES = {"nullius-chemical-pack-gleba"}
-local BOXED = {"nullius-boxed-geology-pack-gleba", "nullius-boxed-climatology-pack-gleba",
-  "nullius-boxed-electrical-pack-gleba", "nullius-boxed-chemical-pack-gleba"}
--- The boxed chemical assay, the longest batch, takes 75 seconds at crafting speed 1.
-local CASE_TICKS = 4600
+local LOOSE = {"nullius-geology-pack-gleba", "nullius-climatology-pack-gleba"}
+local CHEMICAL_RECIPES = {"nullius-chemical-pack"}
+local BOXED = {"nullius-boxed-geology-pack-gleba", "nullius-boxed-climatology-pack-gleba"}
+-- The boxed climatology assay, the longest batch, takes 50 seconds at crafting speed 1.
+local CASE_TICKS = 3100
 -- One Metallurgy 3 unit takes 30 seconds in Lab 1.
 local RESEARCH_TICKS = 1900
 
-local CRUSHER, HYDRO, CHEMISTRY = "nullius-crusher-1", "nullius-hydro-plant-1", "nullius-chemical-plant-1"
+local CRUSHER, HYDRO, ASSEMBLER = "nullius-crusher-1", "nullius-hydro-plant-1", "nullius-small-assembler-1"
 local CASES = {
   {machine = CRUSHER, mode = "-nutrient", recipe = "nullius-geology-pack-gleba",
     items = {["stone"] = 2, ["nullius-sand"] = 2, ["nullius-gypsum"] = 1}, fluids = {},
@@ -40,16 +38,15 @@ local CASES = {
   {machine = HYDRO, mode = "-bioreactor", recipe = "nullius-climatology-pack-gleba",
     items = {}, fluids = {[NITROGEN] = 180, [SULFIDE] = 60},
     out_items = {["nullius-climatology-pack"] = 1}, out_fluids = {}, pack = "nullius-climatology-pack"},
-  {machine = "nullius-small-assembler-1", mode = "-nutrient", recipe = "nullius-mechanical-pack",
+  {machine = ASSEMBLER, mode = "-nutrient", recipe = "nullius-mechanical-pack",
     items = {["nullius-motor-1"] = 1, ["nullius-iron-gear"] = 3}, fluids = {},
     out_items = {["nullius-mechanical-pack"] = 1}, out_fluids = {}, pack = "nullius-mechanical-pack"},
-  {machine = CHEMISTRY, mode = "-bioreactor", recipe = "nullius-electrical-pack-gleba", blueprint = true,
-    items = {["decider-combinator"] = 1, ["nullius-iron-plate"] = 2, ["nullius-graphite"] = 2, ["nullius-glass"] = 1},
-    fluids = {[ACID] = 20},
-    out_items = {["nullius-electrical-pack"] = 1}, out_fluids = {}, pack = "nullius-electrical-pack"},
-  {machine = CHEMISTRY, mode = "-bioreactor", recipe = "nullius-chemical-pack-gleba", blueprint = true,
-    items = {["nullius-glass"] = 3, ["nullius-gypsum"] = 2},
-    fluids = {[ACID] = 20, ["nullius-water"] = 20, ["nullius-ammonia"] = 10},
+  {machine = ASSEMBLER, mode = "-nutrient", recipe = "nullius-electrical-pack",
+    items = {["decider-combinator"] = 1, ["small-lamp"] = 1, ["copper-cable"] = 2, ["nullius-capacitor"] = 1},
+    fluids = {}, out_items = {["nullius-electrical-pack"] = 1}, out_fluids = {}, pack = "nullius-electrical-pack"},
+  {machine = "nullius-chemical-plant-1", mode = "-bioreactor", recipe = "nullius-chemical-pack",
+    items = {["nullius-glass"] = 3, ["concrete"] = 6, ["nullius-ammonia-barrel"] = 1, ["nullius-sodium-hydroxide"] = 2},
+    fluids = {["nullius-acid-sulfuric"] = 20, ["nullius-lubricant"] = 4},
     out_items = {["nullius-chemical-pack"] = 1}, out_fluids = {}, pack = "nullius-chemical-pack"},
   {machine = CRUSHER, mode = "-nutrient", recipe = "nullius-boxed-geology-pack-gleba",
     items = {["nullius-box-stone"] = 2, ["nullius-box-sand"] = 2, ["nullius-box-gypsum"] = 1}, fluids = {},
@@ -57,15 +54,6 @@ local CASES = {
   {machine = HYDRO, mode = "-bioreactor", recipe = "nullius-boxed-climatology-pack-gleba",
     items = {}, fluids = {[NITROGEN] = 900, [SULFIDE] = 300},
     out_items = {["nullius-box-climatology-pack"] = 1}, out_fluids = {}},
-  {machine = CHEMISTRY, mode = "-bioreactor", recipe = "nullius-boxed-electrical-pack-gleba", blueprint = true,
-    items = {["nullius-box-logic-circuit"] = 1, ["nullius-box-iron-plate"] = 2, ["nullius-box-graphite"] = 2,
-      ["nullius-box-glass"] = 1},
-    fluids = {[ACID] = 100},
-    out_items = {["nullius-box-electrical-pack"] = 1}, out_fluids = {}},
-  {machine = CHEMISTRY, mode = "-bioreactor", recipe = "nullius-boxed-chemical-pack-gleba", blueprint = true,
-    items = {["nullius-box-glass"] = 3, ["nullius-box-gypsum"] = 2},
-    fluids = {[ACID] = 100, ["nullius-water"] = 100, ["nullius-ammonia"] = 50},
-    out_items = {["nullius-box-chemical-pack"] = 1}, out_fluids = {}},
 }
 
 local function check(ok, message)
@@ -87,21 +75,6 @@ local function expect_enabled(force, names, enabled, stage)
   for _, name in ipairs(names) do
     check(force.recipes[name].enabled == enabled,
       name .. (enabled and " closed " or " open ") .. stage)
-  end
-end
-
--- A player's blueprint of a Gleba-only assay builds on Nauvis without its recipe.
-local function check_nauvis_ghosts(force)
-  local nauvis = game.surfaces.nauvis
-  batches.prepare(nauvis, 10 * #CASES + 10, "grass-1")
-  for index, case in ipairs(CASES) do
-    if case.blueprint then
-      local ghost = assert(nauvis.create_entity{name = "entity-ghost", inner_name = case.machine,
-        position = {index * 10, 10}, force = force, recipe = case.recipe})
-      local _, built = ghost.revive()
-      check(built ~= nil, "could not build Nauvis " .. case.machine .. " for " .. case.recipe)
-      check(built == nil or built.get_recipe() == nil, "Nauvis " .. case.machine .. " kept " .. case.recipe)
-    end
   end
 end
 
@@ -141,7 +114,6 @@ script.on_nth_tick(1, function(event)
     force.technologies[BULK].researched = true
     expect_enabled(force, CHEMICAL_RECIPES, true, "after Experimental Chemistry")
     expect_enabled(force, BOXED, true, "after Mass Production 7")
-    check_nauvis_ghosts(force)
     storage.surface = game.planets["nullius-gleba"].surface
     batches.prepare(storage.surface, 10 * #CASES + 10)
     storage.machines = {}

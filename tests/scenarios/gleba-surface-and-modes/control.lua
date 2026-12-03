@@ -9,10 +9,11 @@
 --   machines, oxygen venting and ordinary air; its filters make Gleba air, which separates into
 --   nitrogen and hydrogen sulfide; both Gleba air and hydrogen sulfide vent, and hydrogen
 --   sulfide has no barrel; Gleba air separation, Gleba hand crafts and nutrient machines fail
---   on Nauvis.
+--   on Nauvis, and digestate dissolution fails on Gleba.
 local research = require("__nullius-star__/scripts/research")
 local CASE = "gleba-surface-and-modes"
 local SULFIDE = "nullius-hydrogen-sulfide"
+local DISSOLUTION = "nullius-digestate-dissolution"
 
 local function check(ok, message)
   storage.assertions = storage.assertions + 1
@@ -72,10 +73,11 @@ local function nutrient(surface, name, position, force)
   return machine
 end
 
-local function blueprinted(surface, name, position, force)
+local function blueprinted(surface, name, position, force, recipe)
+  recipe = recipe or "nullius-gleba-air-separation"
   local ghost = assert(surface.create_entity{name = "entity-ghost", inner_name = name, position = position,
-    force = force, recipe = "nullius-gleba-air-separation"})
-  check(ghost.get_recipe() and ghost.get_recipe().name == "nullius-gleba-air-separation", "ghost lost its recipe")
+    force = force, recipe = recipe})
+  check(ghost.get_recipe() and ghost.get_recipe().name == recipe, "ghost lost " .. recipe)
   local _, built = ghost.revive()
   return assert(built, "could not build " .. name)
 end
@@ -140,6 +142,13 @@ function start_attempts(force)
   check(still.get_recipe() == nil, "blueprinted Nauvis distillery kept Gleba air separation")
   check(not nauvis.can_place_entity{name = "nullius-air-filter-1-nutrient", position = {80, 75}, force = force},
     "nutrient air filter placeable on Nauvis")
+
+  -- Digestate dissolves into sludge only off Gleba, where no sludge filtration turns it into minerals.
+  local dissolver = blueprinted(gleba, "nullius-hydro-plant-1-bioreactor", {162, 75}, force, DISSOLUTION)
+  check(dissolver.get_recipe() == nil, "blueprinted Gleba hydro plant kept digestate dissolution")
+  local nauvis_dissolver = blueprinted(nauvis, "nullius-hydro-plant-1", {68, 70}, force, DISSOLUTION)
+  check(nauvis_dissolver.get_recipe() and nauvis_dissolver.get_recipe().name == DISSOLUTION,
+    "blueprinted Nauvis hydro plant lost digestate dissolution")
 
   -- Gleba hand crafts complete on Gleba and fail on Nauvis.
   a.gleba_hands = character(gleba, {150, 95}, force, HAND_INPUTS)

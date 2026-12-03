@@ -682,7 +682,7 @@ Each planet needs to produce small amounts of generic Nauvis packs from local re
 |---|---|---|---|---|
 | **Geology** | Volcanic rock + mineral dust (easy) | Trace minerals from filtering (slow) | Stone, screened sand and gypsum; see [Gleba science](PLANET_GLEBA.md#ordinary-science-on-gleba) | Ice-bound minerals (thaw first) |
 | **Mechanical** | Abundant metal gears (easy) | Polymer gears (alt recipe) | Ordinary recipe with silica motors | Frozen salvage from probe |
-| **Electrical** | Silicon-based circuits (no copper!) | Conductive polymer circuits (alt recipe) | Iron and graphite test cells | Superconductor circuits (monopole-enabled) |
+| **Electrical** | Silicon-based circuits (no copper!) | Conductive polymer circuits (alt recipe) | Ordinary recipe from bioleached aluminum and culture plastic | Superconductor circuits (monopole-enabled) |
 
 Each planet gets **alternative recipes** for generic packs using local materials. Gleba can expand these lines through Orbital Construction. These recipes are deliberately worse than Nauvis versions (slower, fewer per craft, more ingredients) but they work. The player builds a janky minimum-viable-science-line and moves on.
 

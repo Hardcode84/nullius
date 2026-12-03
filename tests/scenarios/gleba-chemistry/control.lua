@@ -1,4 +1,4 @@
--- given: Nutrient Technology and the ordinary sodium, sulfur, alkali, bulk alkali and limestone research;
+-- given: Nutrient Technology, then after Biogeochemistry Sulfur Processing 2 and Bulk Alkali Processing;
 --   declared biochemistry packs, goop, ferric concentrate, crushed ferric rock, wild culture,
 --   digestate, gypsum, iron sulfide, sulfur, iron ingots, leach residue, salt, soda ash, lime,
 --   crushed limestone and the fluids each recipe takes, including hydrogen sulfide.
@@ -12,7 +12,8 @@
 -- expect: the chemistry stays locked until the lab spends the research's packs; then water,
 --   acid liquor, hydrogen, sulfur, acid from sulfur, carbon dioxide, gypsum, oxygen, sulfur
 --   dioxide, lime, graphite, iron sulfide, iron and steel from rock, culture, goop and
---   hydrogen sulfide alone; ammonia fixed from nitrogen on goop; salt and natron, hydrogen chloride,
+--   hydrogen sulfide alone; ammonia fixed from nitrogen and aluminum hydroxide leached from
+--   residue on goop; salt and natron, hydrogen chloride,
 --   chlorine, loose and boxed sodium hydroxide and burnt lime in Gleba modes.
 local research = require("__nullius-star__/scripts/research")
 local batches = require("__nullius-star__/scenarios/gleba-batches")
@@ -20,8 +21,9 @@ local CASE = "gleba-chemistry"
 local GOOP = "nullius-nutrient-goop"
 local PACK = "nullius-biochemistry-pack"
 local CHEMISTRY = "nullius-biogeochemistry"
-local TECHNOLOGIES = {"nullius-nutrient-technology", "nullius-sodium-processing", "nullius-sulfur-processing-2",
-  "nullius-alkali-processing", "nullius-bulk-alkali-processing", "nullius-limestone-processing-1"}
+-- Researched after Biogeochemistry, so they cannot hide its unlocks: the Deacon process and
+-- boxed causticization.
+local LATER = {"nullius-sulfur-processing-2", "nullius-bulk-alkali-processing"}
 -- Boxed causticization, the longest batch, takes 150 seconds at crafting speed 1.
 local CASE_TICKS = 9300
 
@@ -53,6 +55,9 @@ local CASES = {
   {machine = "nullius-flotation-cell-1", mode = "-bioreactor", recipe = "nullius-gleba-nitrogen-fixation",
     items = {[GOOP] = 1, ["nullius-wild-culture"] = 1}, fluids = {["nullius-nitrogen"] = 60, ["nullius-water"] = 20},
     out_items = {}, out_fluids = {["nullius-ammonia"] = 40}},
+  {machine = "nullius-flotation-cell-1", mode = "-bioreactor", recipe = "nullius-gleba-aluminum-leaching",
+    items = {["nullius-leach-residue"] = 6, [GOOP] = 2, ["nullius-wild-culture"] = 1}, fluids = {["nullius-water"] = 20},
+    out_items = {["nullius-aluminum-hydroxide"] = 2, ["nullius-sand"] = 3}, out_fluids = {}},
   {machine = "nullius-chemical-plant-1", mode = "-bioreactor", recipe = "nullius-gleba-digestate-pyrolysis",
     items = {["nullius-digestate"] = 5}, fluids = {},
     out_items = {["nullius-graphite"] = 1}, out_fluids = {["nullius-carbon-dioxide"] = 10}},
@@ -103,10 +108,10 @@ local function finish(tick)
 end
 
 -- The recipes Biogeochemistry unlocks; gypsum decomposition is also ordinary Nauvis research.
-local function unlocks(force, gleba_only)
+local function unlocks(force)
   local names = {}
   for _, effect in pairs(force.technologies[CHEMISTRY].prototype.effects) do
-    if effect.type == "unlock-recipe" and (not gleba_only or effect.recipe:find("^nullius%-gleba%-")) then
+    if effect.type == "unlock-recipe" then
       names[#names + 1] = effect.recipe
     end
   end
@@ -117,7 +122,7 @@ end
 local function start_research(force)
   local technology = force.technologies[CHEMISTRY]
   check(not technology.researched, "Biogeochemistry researched with Nutrient Technology")
-  for _, name in ipairs(unlocks(force, true)) do
+  for _, name in ipairs(unlocks(force)) do
     check(not force.recipes[name].enabled, name .. " open before Biogeochemistry")
   end
   local entity = assert(storage.surface.create_entity{name = "nullius-lab-1", position = {5, 25}, force = force})
@@ -138,9 +143,10 @@ script.on_event(defines.events.on_research_finished, function(event)
   if event.research.name ~= CHEMISTRY then return end
   local force = event.research.force
   check(storage.lab.get_inventory(defines.inventory.lab_input).is_empty(), "Lab 1 left biochemistry packs unspent")
-  for _, name in ipairs(unlocks(force, false)) do
+  for _, name in ipairs(unlocks(force)) do
     check(force.recipes[name].enabled, "Biogeochemistry did not unlock " .. name)
   end
+  for _, name in ipairs(LATER) do research.complete_with_prerequisites(force.technologies[name]) end
   storage.machines = {}
   for index, case in ipairs(CASES) do
     storage.machines[index] = batches.start(check, storage.surface, case, index * 10)
@@ -151,12 +157,10 @@ end)
 script.on_nth_tick(1, function(event)
   if event.tick == 0 then return end
   if event.tick == 1 then
-    for _, name in ipairs(TECHNOLOGIES) do
-      research.complete_with_prerequisites(game.forces.player.technologies[name])
-    end
+    research.complete_with_prerequisites(game.forces.player.technologies["nullius-nutrient-technology"])
   elseif event.tick == 2 then
     storage.surface = game.planets["nullius-gleba"].surface
-    batches.prepare(storage.surface, 190)
+    batches.prepare(storage.surface, 200)
     start_research(game.forces.player)
   elseif event.tick == storage.check_tick then
     for index, case in ipairs(CASES) do

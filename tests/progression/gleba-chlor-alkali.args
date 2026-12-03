@@ -3,13 +3,7 @@
 --technology
 nullius-biogeochemistry
 --technology
-nullius-sodium-processing
---technology
 nullius-sulfur-processing-2
---technology
-nullius-alkali-processing
---technology
-nullius-limestone-processing-1
 --available-machine
 nullius-distillery-1
 --available-machine

@@ -1,0 +1,12 @@
+@tests/progression/gleba-kit-routes.args
+--recipe
+nullius-capacitor=nullius-capacitor
+--recipe
+copper-cable=copper-cable
+nullius-aluminum-hydroxide
+nullius-alumina
+nullius-aluminum-ingot
+nullius-aluminum-sheet
+nullius-aluminum-wire
+nullius-capacitor
+copper-cable

@@ -14,11 +14,12 @@ local probe = {
 }
 -- Researched on Nauvis before transfer, as Pneumatic Technology and Primitive
 -- Filtration are. Geology 2 supplies the crushed-mineral assays it builds on;
--- Nitrogen Chemistry 1 supplies the ammonia for single-cell protein off Gleba.
+-- Alkali Processing supplies causticization for Gleba sodium hydroxide, and its
+-- Nitrogen Chemistry 1 the ammonia for single-cell protein off Gleba.
 local nutrient = {
   type = "technology", name = "nullius-nutrient-technology", order = "nullius-dga",
   icon = icon_dir .. "nutrients.png", icon_size = 64,
-  prerequisites = {probe.name, "nullius-geology-2", "nullius-nitrogen-chemistry-1"},
+  prerequisites = {probe.name, "nullius-geology-2", "nullius-alkali-processing"},
   effects = {
     {type = "nothing", effect_description = {"technology-description.nullius-bioreactor-1"}},
     {type = "unlock-recipe", recipe = "nullius-single-cell-protein"},
@@ -122,7 +123,6 @@ local function unlock(tech, recipe)
   table.insert(tech.effects, {type = "unlock-recipe", recipe = recipe})
 end
 
--- A nil tech leaves the unlock to an ordinary technology in technology.lua.
 local function recipe(tech, name, category, time, ingredients, products, conditions)
   local id = "nullius-" .. name
   local results = stacks(products)
@@ -133,7 +133,7 @@ local function recipe(tech, name, category, time, ingredients, products, conditi
     surface_conditions = conditions and table.deepcopy(conditions) or nil,
   }
   data:extend({prototype})
-  if tech then unlock(tech, id) end
+  unlock(tech, id)
   return prototype
 end
 
@@ -231,28 +231,32 @@ recipe(biochemistry, "biochemistry-pack-2", "basic-chemistry", 15,
 recipe(chemistry, "gleba-nitrogen-fixation", "gleba-culture", 8,
   {{"nitrogen", 60}, {"water", 20}, {"nutrient-goop", 1}, {"wild-culture", 1}}, {{"ammonia", 40}})
 
--- Ordinary packs from Gleba materials. Geology samples the rock fractions, climatology
--- the separated air, and the electrical test cell runs iron and graphite in acid.
--- Mechanical packs use their ordinary recipe. Mass Production 7 unlocks each boxed
--- recipe and Experimental Chemistry the chemical assay, as for the ordinary packs.
+-- Bacteria leach aluminum from the aluminosilicate in leach residue with organic acids
+-- made from goop, so local aluminum costs fixed carbon. The ordinary recipes turn the
+-- hydroxide into alumina, metal, capacitors, insulated wire and cement.
+recipe(chemistry, "gleba-aluminum-leaching", "gleba-culture", 8,
+  {{"leach-residue", 6}, {"nutrient-goop", 2}, {"wild-culture", 1}, {"water", 20}},
+  {{"aluminum-hydroxide", 2}, {"sand", 3}})
+-- Gleba has no electrolysis, so its salt, soda ash and hydrogen chloride come from
+-- leach residue before Sodium Processing and Sulfur Processing 2 open them elsewhere.
+for _, name in ipairs({"nullius-leach-residue-washing", "nullius-sodium-sulfate", "nullius-hydrochloric-stripping"}) do
+  unlock(chemistry, name)
+end
+
+-- Gleba geology samples the rock fractions and climatology the separated air; the
+-- ordinary recipes need ores, seawater or volcanic gas that Gleba lacks. Mass Production 7
+-- unlocks each boxed recipe, as for the ordinary packs.
 local make_boxed = require("prototypes.boxed_recipes").make_boxed
-local function pack(tech, name, category, time, ingredients, conditions)
+local function pack(name, category, time, ingredients)
   local pack_name = name:match("^(.-)%-gleba$")
-  local loose = recipe(tech, name, category, time, ingredients, {{pack_name, 1}}, conditions)
+  local loose = recipe(chemistry, name, category, time, ingredients, {{pack_name, 1}})
   data:extend({make_boxed(loose, {category = category, subgroup = "boxed-science"})})
 end
-pack(chemistry, "geology-pack-gleba", "gleba-crushing", 8,
-  {{"stone", 2}, {"sand", 2}, {"gypsum", 1}})
-pack(chemistry, "climatology-pack-gleba", "nullius-water-treatment", 10,
-  {{"nitrogen", 180}, {"hydrogen-sulfide", 60}})
-pack(chemistry, "electrical-pack-gleba", "basic-chemistry", 12,
-  {{"decider-combinator", 1}, {"iron-plate", 2}, {"graphite", 2}, {"glass", 1}, {"acid-sulfuric", 20}},
-  gleba_only)
-pack(nil, "chemical-pack-gleba", "basic-chemistry", 15,
-  {{"glass", 3}, {"gypsum", 2}, {"acid-sulfuric", 20}, {"water", 20}, {"ammonia", 10}},
-  gleba_only)
+pack("geology-pack-gleba", "gleba-crushing", 8, {{"stone", 2}, {"sand", 2}, {"gypsum", 1}})
+pack("climatology-pack-gleba", "nullius-water-treatment", 10, {{"nitrogen", 180}, {"hydrogen-sulfide", 60}})
 
--- Off Gleba, spent and spoiled goop dissolves into sludge.
+-- Off Gleba, spent and spoiled goop dissolves into sludge. Gleba recycles its digestate
+-- into goop instead; sludge filtration there would turn fuel waste into free minerals.
 data:extend({{
   type = "recipe", name = "nullius-digestate-dissolution",
   localised_name = {"recipe-name.nullius-digestate-dissolution"},
@@ -262,6 +266,7 @@ data:extend({{
   ingredients = {{type = "item", name = "nullius-digestate", amount = 5}, {type = "fluid", name = "nullius-water", amount = 50}},
   results = {{type = "fluid", name = "nullius-sludge", amount = 50}}, main_product = "nullius-sludge",
   allow_productivity = false, allow_decomposition = false,
+  surface_conditions = {{property = "nullius-hydrogen-sulfide", max = 0}},
 }})
 unlock(nutrient, "nullius-digestate-dissolution")
 
@@ -311,29 +316,12 @@ data:extend({
 })
 data:extend({gas_void("nullius-gleba-air"), gas_void("nullius-hydrogen-sulfide")})
 
--- Local substitutes, as Vulcanus makes them: silica for plastic in the first motors and
--- filters, plastic for aluminum, and crude silicon logic. Intermediates that later recipes need again get
--- their own Gleba recipe, so the machines that use them keep their ordinary recipes.
--- The silica motor needs only landing materials; the other substitutes take plastic or
--- graphite and carbon dioxide, so Biogeochemistry unlocks them.
-local recipe_util = require("prototypes.recipe-util")
-local function add_substitute(tech, substituted)
-  substituted.enabled = false
-  data:extend({substituted})
-  unlock(tech, substituted.name)
-end
+-- Silica replaces plastic, as on Vulcanus, in the first motors and in the filters for the
+-- air filter and distillery that precede Gleba plastic. Every other machine and
+-- intermediate uses its ordinary recipe with local aluminum, plastic and silicon.
 local silica_tech = {["nullius-motor-1-gleba"] = nutrient, ["nullius-filter-1-gleba"] = chemistry}
 for _, substituted in ipairs(require("prototypes.planet.silica-substitutions")("-gleba", gleba_only, {})) do
-  add_substitute(assert(silica_tech[substituted.name], "no Gleba research for " .. substituted.name), substituted)
+  substituted.enabled = false
+  data:extend({substituted})
+  unlock(assert(silica_tech[substituted.name], "no Gleba research for " .. substituted.name), substituted.name)
 end
-local function substitute(source, name, substitutions)
-  add_substitute(chemistry, recipe_util.substitute_recipe(source, name, substitutions, {
-    localised_name = {"recipe-name." .. name}, surface_conditions = table.deepcopy(gleba_only),
-  }))
-end
-local function stack(name, amount) return {type = "item", name = "nullius-" .. name, amount = amount} end
-substitute("nullius-logic-circuit", "nullius-logic-circuit-gleba", {
-  ["nullius-aluminum-wire"] = {stack("iron-wire", 4)},
-  ["nullius-polycrystalline-silicon"] = {stack("silicon-ingot", 2)},
-})
-substitute("nullius-lab-1", "nullius-lab-1-gleba", {["nullius-aluminum-sheet"] = {stack("plastic", 4)}})
