@@ -208,6 +208,10 @@ The energy bound counts every machine in the marginal manifest at its ordinary p
 | Surface conditions | Oxygen void, sulfur dioxide void, and electricity generators fail on Gleba; mat culture fails elsewhere; no biology recipe has a surface condition |
 | Electricity | Every ground production closure on Gleba rejects electricity-required executors, as `vulcanus-launch-closure.args` |
 | Seeds | On the Nauvis boundary without imports, no living product closes; with declared wild culture, the ordinary biology chain closes at its research |
+| Life root | A release check over resolved prototypes: every recipe with a living product has a living ingredient, except wild culture isolation |
+| Oxygen | Every Gleba recipe that makes oxygen has a sink that closes on the Gleba boundary at its research |
+| Breeding cost | For each transition, the bred origin's expected cost per new stock, from its exact probabilities, is below the engineered origin's in machine time and fixed carbon |
+| Selected yield | Selected propagation returns more stock per feed than base propagation after drift |
 | Biology branch | The proposed `tools/check_biology_branch.py` checks the pack owners, shared research gates, and changes to dependent research in the release build. |
 | Contained culture | Every biology pack closes on the Gleba boundary at the research that unlocks it |
 | Randomness | Every Gleba closure passes with probabilistic results uncredited |

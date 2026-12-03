@@ -1612,8 +1612,7 @@ This is a massive undertaking:
 - How do planet-exclusive resources interact with the checkpoint system? Can checkpoints require off-world items?
 
 ### Biology
-- Does spoilage apply to Nullius biological items when transported between planets?
-- Are Gleba organisms compatible with Nauvis ecosystem seeding, or must they be adapted?
+- Answered in the Gleba design: living items spoil on every planet and packs never do ([Spoilage](PLANET_GLEBA.md#spoilage)); Nauvis grows Gleba organisms by open cultivation from dormant forms and progenitors ([Integration points](PLANET_GLEBA.md#integration-points)).
 
 ### Research Visibility
 - Tuning: how many techs to reveal per planet? Too many = overwhelming tree. Too few = unclear what the planet offers.
