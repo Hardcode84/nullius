@@ -1903,13 +1903,6 @@ end
 end
 
 
-if mods["safefill"] then
-table.insert(data.raw.technology["nullius-plumbing-5"].prerequisites,"nullius-irrigation")
-data.raw["item-subgroup"]["safefill"].group = "intermediate-products"
-data.raw["item-subgroup"]["safefill"].order = "nb"
-end
-
-
 if mods["aai-signal-transmission"] then
 table.insert(data.raw.technology["nullius-distribution-1"].prerequisites,
     "nullius-aai-signal-transmission")
