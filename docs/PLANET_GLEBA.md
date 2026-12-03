@@ -55,7 +55,7 @@ imports: carbon-rich materials, copper, aluminum
 
 | Constraint | Consequence |
 |---|---|
-| Hydrogen sulfide atmosphere | New surface property `nullius-hydrogen-sulfide`, default 0, positive on Gleba only. Mat culture and sulfide recipes require it above 0 |
+| Hydrogen sulfide atmosphere | New surface property `nullius-hydrogen-sulfide`, default 0, positive on Gleba only. Mat culture and Gleba air separation require it above 0. Separation yields hydrogen sulfide as a fluid without a barrel, so the sulfide recipes that take it run only on Gleba |
 | No electricity | Generators, solar panels, wind turbines, and accumulators cannot be placed on Gleba; electric-only machines have no power source. [Pneumatic machines](PLANET_VULCANUS.md#machine-modes) are Vulcanus-only |
 | No oxygen | Nothing combusts; oxygen is a chemistry input only |
 | Oxidants poison the mats | Gleba cannot vent oxygen or sulfur dioxide; void recipes for both require `nullius-hydrogen-sulfide` at 0. Gleba itself is never terraformed: removing the hydrogen sulfide or adding oxygen would kill the mats its economy runs on |
@@ -79,6 +79,7 @@ reduced atmosphere (H2S)  +  oxidized crust (ferric oxide, sulfate, carbonate, s
                      +-- metals:  acid liquor dissolves iron, aluminum, uranium
                      +-- carbon:  acid neutralized on carbonate releases CO2 for fixation
                      +-- water:   ferric oxide + H2S -> iron sulfide + water
+                     +-- hydrogen: H2S -> hydrogen + sulfur; sulfur oxidizes to acid
                      +-- waste:   gypsum, iron sulfide, silica residue, digestate
 
 rock + culture -> fixation -> goop -> machines -> digestate -> recycling -> goop
@@ -142,14 +143,15 @@ The wreck lies between a small ferric rock outcrop and a microbial mat. Farther 
 | Fluid | Source | Constraint |
 |---|---|---|
 | Water | Sulfiding ferric oxide; biomass dewatering | Low and tied to rock throughput |
-| Hydrogen | H2S splitting in chemical plant bioreactors | Abundant; sulfur coproduct |
+| Hydrogen sulfide | Gleba air separation in a nutrient distillery | No barrel; never leaves Gleba. Vents like Gleba air |
+| Hydrogen | H2S splitting in chemical plant bioreactors | Abundant and the only hydrogen without electricity; it feeds the ordinary hydrogen chemistry. Sulfur coproduct |
 | Oxygen | Gypsum decomposition | Chemistry and contained-culture input only; cannot be vented |
 
 ### Metals
 
 | Metal | Route | Cost driver |
 |---|---|---|
-| Iron | Iron oxide precipitated from liquor, reduced with hydrogen from H2S | Cheap: hydrogen and liquor are abundant |
+| Iron | Ferric concentrate and spent iron sulfide reduced with goop in nutrient furnaces | Cheap: rock and goop are abundant |
 | Aluminum | Acid leaching of aluminosilicate residue with organic acids, then the global carbothermic sodium route from [Vulcanus](PLANET_VULCANUS.md#sodium) | Dear: organic acids and graphite both cost fixed carbon; post-cargo import replaces it |
 | Silicon | Silica residue | Cheap byproduct |
 | Calcium | Gypsum from neutralization | Byproduct |
@@ -180,8 +182,8 @@ The wash yields chlorine and sodium hydroxide feedstock in a fixed proportion.
 |---|---|
 | Acid liquor | No void on Gleba; neutralize on carbonate, which yields gypsum and CO2 |
 | Oxygen | No void on Gleba |
-| Sulfur dioxide | No void on Gleba; reduce back to sulfur with H2S |
-| Sulfur | Carried as iron sulfide: sulfidation, acid liquor and sulfur dioxide reduction leave it, and the furnace smelts it back to iron. H2S splitting and phototrophs add elemental sulfur later |
+| Sulfur dioxide | No void on Gleba; H2S reduces it onto iron as iron sulfide |
+| Sulfur | Carried as iron sulfide: sulfidation, acid liquor and sulfur dioxide reduction leave it, and the furnace smelts it back to iron. H2S splitting deposits elemental sulfur; sulfur oxidizers turn it into acid on ferric iron. Phototrophs add elemental sulfur later |
 | Gypsum, iron sulfide | Solid waste; decomposition or disposal recipes |
 | Digestate | Recycled into goop on Gleba. Each recycling batch consumes more digestate than its goop later leaves, so enough recyclers always clear it. Dissolved into sludge elsewhere |
 | Contaminated culture | Probabilistic product of screening; sterilized at a heat or acid cost |
@@ -242,7 +244,7 @@ Each research unit consumes one of each listed pack.
 |---|---|---|---|
 | Biological Probe Signal Recovery | [Nauvis probe access](PLANET_NAUVIS.md#23-per-planet-reactivation) | On Nauvis | Activate the probe and unlock the Gleba destination. No recipes. |
 | Nutrient Technology | Biological Probe Signal Recovery, Geology 2 and Nitrogen Chemistry 1 | On Nauvis, 20 × 15 s with the four early packs | Harvest mats and handcraft the first wild culture and goop. Run nutrient machines, produce more goop, and make the first biochemistry packs, iron, silica, stone and glass. Make silica motors and the starter machines that need no plastic, water or gas. Run chemical plants, hydro plants and flotation cells in bioreactor mode, on any planet. |
-| Biogeochemistry | Nutrient Technology | In the wreck Lab 1 with biochemistry | Sulfide ferric concentrate for water, culture acid liquor, neutralize it on carbonate for carbon dioxide and gypsum, decompose gypsum for oxygen and lime, reduce sulfur dioxide and spent iron sulfide, pyrolyse digestate for graphite, and cast steel with local oxygen. Rebuild every starter machine locally: silica filters, culture plastic and rubber, sand screened from leach residue, Gleba decider combinators, a Gleba Lab 1, and the other machines by their ordinary recipes. |
+| Biogeochemistry | Nutrient Technology | In the wreck Lab 1 with biochemistry | Build an air filter and distillery from silica filters and digestate carbon, and separate hydrogen sulfide from Gleba air. Sulfide ferric concentrate with it for water, split it for hydrogen and sulfur, oxidize the sulfur to acid, culture acid liquor, neutralize it on carbonate for carbon dioxide and gypsum, decompose gypsum for oxygen and lime, reduce sulfur dioxide and spent iron sulfide, pyrolyse digestate for graphite, and cast steel with local oxygen. Rebuild every starter machine locally: silica filters, culture plastic and rubber, sand screened from leach residue, Gleba decider combinators, a Gleba Lab 1, and the other machines by their ordinary recipes. |
 | Wild Strain Cultivation | Nutrient Technology | In the wreck Lab 1 with biochemistry | Grow a deterministic domesticated culture. Build the biology lab. Make the first microbiology packs from wild and domesticated cultures in the flotation cell bioreactor. |
 | Biochemistry 1 | Wild Strain Cultivation and Biogeochemistry | In the new biology lab with biochemistry and microbiology | Recover sugar, amino acids, fatty acids and nucleotides from domesticated culture with local water and acid. Make biochemistry packs from them for less culture and machine time than the assay. |
 
@@ -391,7 +393,7 @@ research costs on the other planets.
 | Pack | Research boundary | Local production |
 |---|---|---|
 | Geology | Probe | Sort crushed rock and leach residue in a nutrient crusher. |
-| Climatology | Probe | Sample the atmosphere in a hydro plant bioreactor. Use local H₂S and nitrogen in place of air and seawater. |
+| Climatology | Probe | Sample the atmosphere in a hydro plant bioreactor. Use nitrogen and hydrogen sulfide from Gleba air separation in place of air and seawater. |
 | Mechanical | Probe | Assemble reduced-iron gears and rods in a nutrient assembler. |
 | Electrical | Probe | Assemble a test cell from iron plate, graphite, glass and local acid. The cell is a pack ingredient. The recipe works before local aluminum, plastics or electrical power. |
 | Chemical | Experimental Chemistry | A chemical plant bioreactor assays sulfuric acid, recovered water, gypsum and glass. The normal four-pack research cost can be paid in the wreck lab. |

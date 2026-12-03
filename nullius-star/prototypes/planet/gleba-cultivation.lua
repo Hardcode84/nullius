@@ -87,6 +87,18 @@ item("domesticated-culture", "copper-bacteria", "nullius-culture-sludge", 20 * m
 local goop = item("nutrient-goop", "nutrients", "nullius-digestate", 15 * minute)
 goop.fuel_categories, goop.fuel_value, goop.burnt_result = {"nullius-nutrient"}, "8MJ", "nullius-digestate"
 
+-- Separated from Gleba air. It has no barrel, so it never leaves Gleba and the
+-- recipes that take it need no surface condition.
+local sulfide_color = {r = 200, g = 190, b = 60}
+data:extend({{
+  type = "fluid", name = "nullius-hydrogen-sulfide",
+  icons = angelsLegacy.functions.create_gas_fluid_icon(nil,
+    {element_tint["sulfur"], element_tint["hydrogen"], element_tint["hydrogen"]}),
+  subgroup = "air-filtration", order = "nullius-bi", base_color = sulfide_color, flow_color = sulfide_color,
+  heat_capacity = "0.04kJ", default_temperature = 25, max_temperature = 100, gas_temperature = 0,
+  auto_barrel = false,
+}})
+
 -- A short name means the Nullius item when one exists, otherwise the base game item.
 local function item_exists(id) return data.raw.item[id] or data.raw.tool[id] end
 local function item_id(name)
@@ -153,13 +165,21 @@ recipe(nutrient, "gleba-silica", "gleba-roasting", 4,
   {{"leach-residue", 2}}, {{"silica", 3}})
 
 -- Gleba chemistry takes its oxygen from the rock's ferric oxide, sulfate and carbonate.
--- Atmospheric hydrogen sulfide supplies sulfur and hydrogen, so the recipes that draw
--- on it need Gleba; reduced iron ends as iron sulfide, which smelts back to iron.
+-- Hydrogen sulfide separated from Gleba air supplies sulfur and hydrogen; reduced iron
+-- ends as iron sulfide, which smelts back to iron.
 recipe(chemistry, "gleba-sulfidation", "gleba-chemosynthesis", 8,
-  {{"ferric-concentrate", 2}}, {{"water", 30}, {"iron-sulfide", 1}}, gleba_only)
+  {{"ferric-concentrate", 2}, {"hydrogen-sulfide", 30}}, {{"water", 30}, {"iron-sulfide", 1}})
 recipe(chemistry, "gleba-acid-liquor", "gleba-culture", 8,
-  {{"ferric-concentrate", 2}, {"water", 10}, {"wild-culture", 1}},
-  {{"acid-sulfuric", 20}, {"iron-sulfide", 1}}, gleba_only)
+  {{"ferric-concentrate", 2}, {"water", 10}, {"hydrogen-sulfide", 10}, {"wild-culture", 1}},
+  {{"acid-sulfuric", 20}, {"iron-sulfide", 1}})
+-- Bacteria split hydrogen sulfide into Gleba's only hydrogen without electricity and
+-- deposit the sulfur.
+recipe(chemistry, "gleba-hydrogen-sulfide-splitting", "gleba-chemosynthesis", 4,
+  {{"hydrogen-sulfide", 40}}, {{"hydrogen", 40}, {"sulfur", 1}})
+-- Sulfur oxidizers turn the deposited sulfur into acid on ferric iron. Per ferric
+-- concentrate this yields more acid than acid liquor; per hydrogen sulfide, less.
+recipe(chemistry, "gleba-sulfur-oxidation", "gleba-culture", 8,
+  {{"sulfur", 1}, {"ferric-concentrate", 2}, {"water", 20}, {"wild-culture", 1}}, {{"acid-sulfuric", 40}})
 recipe(chemistry, "gleba-iron-sulfide-reduction", "gleba-roasting", 4,
   {{"iron-sulfide", 2}, {"nutrient-goop", 1}}, {{"iron-ingot", 3}})
 -- Acid liquor neutralized on the rock's carbonate is Gleba's carbon dioxide.
@@ -170,7 +190,8 @@ recipe(chemistry, "gleba-neutralization", "gleba-chemosynthesis", 6,
 unlock(chemistry, "nullius-gypsum-decomposition")
 -- Gleba cannot vent sulfur dioxide; hydrogen sulfide reduces it onto iron.
 recipe(chemistry, "gleba-sulfur-dioxide-reduction", "gleba-chemosynthesis", 6,
-  {{"sulfur-dioxide", 10}, {"ferric-concentrate", 1}}, {{"water", 10}, {"iron-sulfide", 1}}, gleba_only)
+  {{"sulfur-dioxide", 10}, {"hydrogen-sulfide", 20}, {"ferric-concentrate", 1}},
+  {{"water", 20}, {"iron-sulfide", 1}})
 -- Bacteria store fixed carbon as a polyester that serves as ordinary plastic, and in
 -- small amounts as polyisoprene rubber. Like every polymer, neither can be made in a hot
 -- environment.
@@ -221,10 +242,15 @@ unlock(nutrient, "nullius-digestate-dissolution")
 local air_icons = angelsLegacy.functions.create_gas_fluid_icon(nil,
   {element_tint["nitrogen"], element_tint["sulfur"], element_tint["nitrogen"]})
 local air_color = {r = 150, g = 170, b = 60}
-local void = table.deepcopy(assert(data.raw.recipe["nullius-void-air"]))
-void.name, void.icons = "nullius-void-gleba-air", table.deepcopy(air_icons)
-void.crafting_machine_tint = {primary = air_color}
-void.ingredients = {{type = "fluid", name = "nullius-gleba-air", amount = 200}}
+-- Gleba vents its own air and hydrogen sulfide as other planets vent air.
+local function gas_void(fluid)
+  local void = table.deepcopy(assert(data.raw.recipe["nullius-void-air"]))
+  local prototype = assert(data.raw.fluid[fluid])
+  void.name, void.icons = "nullius-void-" .. fluid:gsub("^nullius%-", ""), table.deepcopy(prototype.icons)
+  void.crafting_machine_tint = {primary = prototype.flow_color}
+  void.ingredients = {{type = "fluid", name = fluid, amount = 200}}
+  return void
+end
 data:extend({
   {
     type = "fluid", name = "nullius-gleba-air", icons = air_icons,
@@ -242,16 +268,19 @@ data:extend({
   {
     type = "recipe", name = "nullius-gleba-air-separation",
     localised_name = {"recipe-name.nullius-gleba-air-separation"},
-    icons = table.deepcopy(assert(data.raw.fluid["nullius-nitrogen"]).icons),
+    icons = table.deepcopy(air_icons),
     enabled = true, allow_decomposition = false, categories = {"distillation"},
     subgroup = "air-filtration-recipe", order = "nullius-bh",
     crafting_machine_tint = {primary = air_color}, energy_required = 1,
     ingredients = {{type = "fluid", name = "nullius-gleba-air", amount = 150}},
-    results = {{type = "fluid", name = "nullius-nitrogen", amount = 90}},
-    main_product = "nullius-nitrogen", surface_conditions = table.deepcopy(gleba_only),
+    results = {
+      {type = "fluid", name = "nullius-nitrogen", amount = 90},
+      {type = "fluid", name = "nullius-hydrogen-sulfide", amount = 30},
+    },
+    surface_conditions = table.deepcopy(gleba_only),
   },
-  void,
 })
+data:extend({gas_void("nullius-gleba-air"), gas_void("nullius-hydrogen-sulfide")})
 
 -- Local substitutes, as Vulcanus makes them: silica for plastic in the first motors and
 -- filters, plastic for aluminum, and crude silicon logic. Intermediates that later recipes need again get

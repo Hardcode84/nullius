@@ -1,4 +1,5 @@
 @tests/progression/gleba-landing-boundary.args
+@tests/progression/gleba-hydrogen-sulfide.args
 --technology
 nullius-biogeochemistry
 --recipe

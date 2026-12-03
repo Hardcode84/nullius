@@ -1,7 +1,7 @@
 -- given: Nutrient Technology and the ordinary sodium, sulfur, alkali, bulk alkali and limestone research;
 --   declared biochemistry packs, goop, ferric concentrate, crushed ferric rock, wild culture,
---   digestate, gypsum, iron sulfide, iron ingots, leach residue, salt, soda ash, lime, crushed
---   limestone and the fluids each recipe takes.
+--   digestate, gypsum, iron sulfide, sulfur, iron ingots, leach residue, salt, soda ash, lime,
+--   crushed limestone and the fluids each recipe takes, including hydrogen sulfide.
 -- place: a nutrient Lab 1, then chemical plant, flotation cell and hydro plant bioreactors,
 --   nutrient furnaces, a nutrient distillery and a nutrient foundry on cleared Gleba ground;
 --   no electricity.
@@ -10,8 +10,9 @@
 --   including boxed causticization.
 -- run: until the research finishes, then 9300 ticks.
 -- expect: the chemistry stays locked until the lab spends the research's packs; then water,
---   acid liquor, carbon dioxide, gypsum, oxygen, sulfur dioxide, lime, graphite, iron sulfide,
---   iron and steel from rock, culture and goop alone; salt and natron, hydrogen chloride,
+--   acid liquor, hydrogen, sulfur, acid from sulfur, carbon dioxide, gypsum, oxygen, sulfur
+--   dioxide, lime, graphite, iron sulfide, iron and steel from rock, culture, goop and
+--   hydrogen sulfide alone; salt and natron, hydrogen chloride,
 --   chlorine, loose and boxed sodium hydroxide and burnt lime in Gleba modes.
 local research = require("__nullius-star__/scripts/research")
 local fluid_api = require("__nullius-star__/scenarios/fluid-api")
@@ -27,11 +28,19 @@ local CASE_TICKS = 9300
 -- Each case: machine, Gleba mode, recipe, item and fluid inputs, expected item and fluid outputs.
 local CASES = {
   {machine = "nullius-chemical-plant-1", mode = "-bioreactor", recipe = "nullius-gleba-sulfidation",
-    items = {["nullius-ferric-concentrate"] = 2}, fluids = {},
+    items = {["nullius-ferric-concentrate"] = 2}, fluids = {["nullius-hydrogen-sulfide"] = 30},
     out_items = {["nullius-iron-sulfide"] = 1}, out_fluids = {["nullius-water"] = 30}},
   {machine = "nullius-flotation-cell-1", mode = "-bioreactor", recipe = "nullius-gleba-acid-liquor",
-    items = {["nullius-ferric-concentrate"] = 2, ["nullius-wild-culture"] = 1}, fluids = {["nullius-water"] = 10},
+    items = {["nullius-ferric-concentrate"] = 2, ["nullius-wild-culture"] = 1},
+    fluids = {["nullius-water"] = 10, ["nullius-hydrogen-sulfide"] = 10},
     out_items = {["nullius-iron-sulfide"] = 1}, out_fluids = {["nullius-acid-sulfuric"] = 20}},
+  {machine = "nullius-chemical-plant-1", mode = "-bioreactor", recipe = "nullius-gleba-hydrogen-sulfide-splitting",
+    items = {}, fluids = {["nullius-hydrogen-sulfide"] = 40},
+    out_items = {["sulfur"] = 1}, out_fluids = {["nullius-hydrogen"] = 40}},
+  {machine = "nullius-flotation-cell-1", mode = "-bioreactor", recipe = "nullius-gleba-sulfur-oxidation",
+    items = {["sulfur"] = 1, ["nullius-ferric-concentrate"] = 2, ["nullius-wild-culture"] = 1},
+    fluids = {["nullius-water"] = 20},
+    out_items = {}, out_fluids = {["nullius-acid-sulfuric"] = 40}},
   {machine = "nullius-chemical-plant-1", mode = "-bioreactor", recipe = "nullius-gleba-neutralization",
     items = {["nullius-crushed-gleba-rock"] = 4}, fluids = {["nullius-acid-sulfuric"] = 20},
     out_items = {["nullius-gypsum"] = 2, ["nullius-leach-residue"] = 2}, out_fluids = {["nullius-carbon-dioxide"] = 20}},
@@ -39,8 +48,8 @@ local CASES = {
     items = {["nullius-gypsum"] = 2}, fluids = {},
     out_items = {["nullius-lime"] = 1}, out_fluids = {["nullius-oxygen"] = 10, ["nullius-sulfur-dioxide"] = 10}},
   {machine = "nullius-chemical-plant-1", mode = "-bioreactor", recipe = "nullius-gleba-sulfur-dioxide-reduction",
-    items = {["nullius-ferric-concentrate"] = 1}, fluids = {["nullius-sulfur-dioxide"] = 10},
-    out_items = {["nullius-iron-sulfide"] = 1}, out_fluids = {["nullius-water"] = 10}},
+    items = {["nullius-ferric-concentrate"] = 1}, fluids = {["nullius-sulfur-dioxide"] = 10, ["nullius-hydrogen-sulfide"] = 20},
+    out_items = {["nullius-iron-sulfide"] = 1}, out_fluids = {["nullius-water"] = 20}},
   {machine = "nullius-chemical-plant-1", mode = "-bioreactor", recipe = "nullius-gleba-digestate-pyrolysis",
     items = {["nullius-digestate"] = 5}, fluids = {},
     out_items = {["nullius-graphite"] = 1}, out_fluids = {["nullius-carbon-dioxide"] = 10}},

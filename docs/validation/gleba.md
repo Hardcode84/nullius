@@ -52,13 +52,13 @@ The prerequisite analyzer currently credits every listed result to a closure, in
 
 ## Surface conditions and nutrient modes
 
-`gleba-surface-and-modes`, Factorio 2.1.24 (146 assertions, tick 900):
+`gleba-surface-and-modes`, Factorio 2.1.25 (151 assertions, tick 900):
 
 | Check | Result |
 |---|---|
 | Forbidden Gleba entities | Solar panels, wind turbines, grid batteries, supercapacitors, Stirling engines, steam turbines, seawater intakes, water wells, and normal logistic robots fail `nullius-hydrogen-sulfide <= 0`; they and pneumatic machines, which require `nullius-ambient-temperature >= 100`, fail placement on `nullius-gleba` |
-| Forbidden Gleba voids | `nullius-void-oxygen`, `nullius-void-compressed-oxygen`, and `nullius-void-sulfur-dioxide` fail on `nullius-gleba` and pass on `nauvis`. A nutrient chimney on Gleba vents `nullius-gleba-air` and leaves the same amount of oxygen untouched |
-| Gleba air | A nutrient air filter runs `nullius-gleba-air` and makes no `nullius-air`; nutrient air filters cannot be placed on Nauvis. A blueprinted nutrient distillery on Gleba keeps `nullius-gleba-air-separation` and makes nitrogen; the same blueprint built on Nauvis has no recipe |
+| Forbidden Gleba voids | `nullius-void-oxygen`, `nullius-void-compressed-oxygen`, and `nullius-void-sulfur-dioxide` fail on `nullius-gleba` and pass on `nauvis`. Nutrient chimneys on Gleba vent `nullius-gleba-air` and `nullius-hydrogen-sulfide` and leave the same amount of oxygen untouched |
+| Gleba air | A nutrient air filter runs `nullius-gleba-air` and makes no `nullius-air`; nutrient air filters cannot be placed on Nauvis. A blueprinted nutrient distillery on Gleba keeps `nullius-gleba-air-separation` and makes nitrogen and hydrogen sulfide; the same blueprint built on Nauvis has no recipe. `nullius-hydrogen-sulfide` has no barrel |
 | Hand crafts | A character on Gleba finishes `nullius-isolate-wild-culture` and `nullius-gleba-motor-1`; a character on Nauvis with the same ingredients makes neither |
 | Ordinary biology | `nullius-biochemistry-pack` and `nullius-algae` keep no surface conditions |
 | Locked blueprint downgrade | Placing a `-nutrient` ghost on Gleba before `Nutrient Technology` reverts to the ordinary entity |
@@ -79,12 +79,14 @@ The nutrient filter's fixed recipe therefore selects Gleba air, and the scenario
 
 ## Gleba chemistry
 
-`gleba-chemistry`, Factorio 2.1.25 (129 assertions, tick 17,874): every Gleba-only Biogeochemistry recipe stays locked at Nutrient Technology. A nutrient Lab 1 on Gleba spends exactly the research's biochemistry packs and finishes Biogeochemistry at tick 8,574, which unlocks every listed recipe. Then, on Gleba without electricity, one batch each of sulfidation, acid liquor, neutralization, gypsum decomposition, sulfur dioxide reduction and digestate pyrolysis in chemical plant and flotation cell bioreactors, iron sulfide reduction in a nutrient furnace, and steel from local oxygen in a nutrient foundry each finish with their exact outputs. So do leach residue washing, causticization and boxed causticization in hydro plant bioreactors, salt cake and the Deacon process in chemical plant bioreactors, hydrochloric stripping in a nutrient distillery, and lime burning in a nutrient medium furnace.
+`gleba-chemistry`, Factorio 2.1.25 (150 assertions, tick 17,874): every Gleba-only Biogeochemistry recipe stays locked at Nutrient Technology. A nutrient Lab 1 on Gleba spends exactly the research's biochemistry packs and finishes Biogeochemistry at tick 8,574, which unlocks every listed recipe. Then, on Gleba without electricity, one batch each of sulfidation, acid liquor, hydrogen sulfide splitting, sulfur oxidation, neutralization, gypsum decomposition, sulfur dioxide reduction and digestate pyrolysis in chemical plant and flotation cell bioreactors, iron sulfide reduction in a nutrient furnace, and steel from local oxygen in a nutrient foundry each finish with their exact outputs. So do leach residue washing, causticization and boxed causticization in hydro plant bioreactors, salt cake and the Deacon process in chemical plant bioreactors, hydrochloric stripping in a nutrient distillery, and lime burning in a nutrient medium furnace.
 
 | Contract | Result |
 |---|---|
-| `gleba-chemistry.args` | Water, iron sulfide, acid liquor, carbon dioxide, gypsum, oxygen, sulfur dioxide, lime, graphite and steel ingot close at Biogeochemistry on the Gleba boundary without electricity |
+| `gleba-chemistry.args` | With hydrogen sulfide from a nutrient air filter and distillery, water, iron sulfide, acid liquor, carbon dioxide, gypsum, oxygen, sulfur dioxide, lime, graphite and steel ingot close at Biogeochemistry on the Gleba boundary without electricity |
 | `gleba-chemistry-sinks.args` | Sulfur dioxide reduction and iron sulfide reduction close at Biogeochemistry on the Gleba boundary without electricity |
+| `gleba-hydrogen-sulfide-machines.args` | Air filter 1 and distillery 1 close at Biogeochemistry on the Gleba boundary without electricity, water or hydrogen sulfide, from silica filters made with digestate graphite and carbon dioxide |
+| `gleba-sulfur.args` | Hydrogen and sulfur from hydrogen sulfide splitting, and sulfuric acid from sulfur oxidation, close at Biogeochemistry on the Gleba boundary without electricity |
 | `gleba-chlor-alkali.args` | Chlorine and sodium hydroxide, and lime burning from the causticization limestone, close on the Gleba boundary at Biogeochemistry, Sodium Processing, Sulfur Processing 2, Alkali Processing and Limestone Processing 1 without electricity |
 | `gleba-leach-residue-washing.args` | Leach residue washing closes at Biogeochemistry and Sodium Processing on the Gleba boundary without electricity |
 | `chlorine-recovery-closure.args` | Hydrochloric stripping and the Deacon process close at Sulfur Processing 2 on the Nauvis boundary |

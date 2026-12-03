@@ -6,6 +6,8 @@
     "gleba-kit.args",
     "gleba-chemistry.args",
     "gleba-chemistry-sinks.args",
+    "gleba-hydrogen-sulfide-machines.args",
+    "gleba-sulfur.args",
     "gleba-biochemistry-1.args",
     "organic-chemistry-biomolecules.args",
     "biology-1-closure.args",

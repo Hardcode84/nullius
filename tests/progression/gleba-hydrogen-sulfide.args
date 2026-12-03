@@ -1,0 +1,12 @@
+--available-machine
+nullius-air-filter-1
+--available-machine
+nullius-distillery-1
+--executor
+air-filtration=nullius-air-filter-1-nutrient
+--executor
+distillation=nullius-distillery-1-nutrient
+--recipe
+nullius-gleba-air=nullius-gleba-air
+--recipe
+nullius-hydrogen-sulfide=nullius-gleba-air-separation

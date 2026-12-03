@@ -1,3 +1,4 @@
+@tests/progression/gleba-hydrogen-sulfide.args
 --recipe
 nullius-water=nullius-gleba-sulfidation
 --recipe
