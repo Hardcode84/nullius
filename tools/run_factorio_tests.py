@@ -620,21 +620,28 @@ def main() -> int:
         print(f"Running {total} Factorio scenario {noun}{workers}\n")
 
     available = budget
-    next_index = 0
+    # Multiplayer cases start first and single cases fill the remaining slots.
+    # A finished multiplayer case frees its whole reservation, which the next
+    # waiting multiplayer case takes first, so the filling cannot starve them.
+    pending = sorted(range(total), key=lambda index: -costs[index])
     futures: dict[Future[dict[str, object]], int] = {}
     with ThreadPoolExecutor(max_workers=worker_count) as executor:
-        while next_index < total or futures:
-            while next_index < total and costs[next_index] <= available:
-                case = cases[next_index]
+        while pending or futures:
+            waiting = []
+            for index in pending:
+                if costs[index] > available:
+                    waiting.append(index)
+                    continue
+                case = cases[index]
                 if not args.json_output:
                     print(
-                        f"[{next_index + 1}/{total}] RUN  {case} "
-                        f"(deadline tick {deadlines[next_index]})",
+                        f"[{index + 1}/{total}] RUN  {case} "
+                        f"(deadline tick {deadlines[index]})",
                         flush=True,
                     )
-                futures[executor.submit(run_case, args, case)] = next_index
-                available -= costs[next_index]
-                next_index += 1
+                futures[executor.submit(run_case, args, case)] = index
+                available -= costs[index]
+            pending = waiting
 
             completed, _ = wait(futures, return_when=FIRST_COMPLETED)
             for future in completed:

@@ -488,6 +488,6 @@ Validated on Factorio 2.1.24 after the launcher port.
 | Combined source review | No upstream namespace or package metadata imported |
 
 Keep the hydrogen checkpoint unchanged. Keep the declared optional-mod
-integrations and exclude replacement forks. GCKI changes require a tested
-2.1 package. Optional integration checks
-use contract fixtures where the external package is absent.
+integrations and exclude replacement forks. GCKI changes require a tested 2.1
+package. Optional integration checks use contract fixtures where the external
+package is absent.

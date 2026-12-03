@@ -138,26 +138,28 @@ class FactorioTestRunnerTests(unittest.TestCase):
     def test_auto_reserves_slots_through_multiplayer_completion(self):
         from tools.run_factorio_tests import main
 
-        cases = ["multi-a", "single-a", "single-b", "multi-b"]
-
         def metadata(case):
             return {"until_tick": 12, "multiplayer": case.startswith("multi")}
 
         def run_case(args, case):
             return {"case": case, "status": "pass"}
 
-        for arguments, expected in (
-                (["-n", "auto"], [[0, 1], [2, 3]]),
-                (["--worker-slots", "2"], [[0], [1, 2], [3]]),
-                (["-n", "2"], [[0, 1], [2, 3]]),
-                (["-n", "4"], [[0, 1, 2, 3]])):
+        ordered = ["multi-a", "single-a", "single-b", "multi-b"]
+        # A waiting multiplayer case does not hold back single cases behind it.
+        blocked = ["multi-a", "single-a", "multi-b", "single-b"]
+        for cases, arguments, expected in (
+                (ordered, ["-n", "auto"], [[0, 1], [2, 3]]),
+                (ordered, ["--worker-slots", "2"], [[0], [3], [1, 2]]),
+                (ordered, ["-n", "2"], [[0, 1], [2, 3]]),
+                (ordered, ["-n", "4"], [[0, 1, 2, 3]]),
+                (blocked, ["--worker-slots", "10"], [[0, 1, 3], [2]])):
             batches = []
 
             def finish_batch(futures, return_when):
                 batches.append(sorted(futures.values()))
                 return wait(futures)
 
-            with (self.subTest(arguments=arguments),
+            with (self.subTest(cases=cases, arguments=arguments),
                   patch.object(sys, "argv", ["runner", *arguments, "--json", *cases]),
                   patch("tools.run_factorio_tests.auto_worker_budget", return_value=9),
                   patch("tools.run_factorio_tests.metadata_for", side_effect=metadata),
