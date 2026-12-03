@@ -212,6 +212,8 @@ The energy bound counts every machine in the marginal manifest at its ordinary p
 | Oxygen | Every Gleba recipe that makes oxygen has a sink that closes on the Gleba boundary at its research |
 | Breeding cost | For each transition, the bred origin's expected cost per new stock, from its exact probabilities, is below the engineered origin's in machine time and fixed carbon |
 | Selected yield | Selected propagation returns more stock per feed than base propagation after drift |
+| Contaminant sink | A release check over resolved prototypes: sterilization is the only recipe that accepts a contaminant, and it has no product |
+| Contaminant growth | A scenario: overgrowth strain grows in a chest until it is full and on a belt until its gaps fill; it stays single in a character, vehicle, inserter hand, machine and on the ground; it turns a living item in its chest into overgrowth strain and leaves a non-living item unchanged |
 | Biology branch | The proposed `tools/check_biology_branch.py` checks the pack owners, shared research gates, and changes to dependent research in the release build. |
 | Contained culture | Every biology pack closes on the Gleba boundary at the research that unlocks it |
 | Randomness | Every Gleba closure passes with probabilistic results uncredited |
