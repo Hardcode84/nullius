@@ -64,7 +64,10 @@ Declare the starting contract explicitly:
   material family. Implicit routes follow only a recipe's primary product; use
   `--recipe PRODUCT=RECIPE` to select an intentional byproduct route.
 - `--executor CATEGORY=ENTITY` selects the exact runtime entity whose crafting
-  speed and energy source define the manifest.
+  speed and energy source define the manifest. Repeat it to allow several
+  entities for one category; each recipe uses one whose fluid ports fit its
+  fluid ingredients and results. No entity runs a recipe without fitting
+  ports, and hand crafting never takes or makes fluids.
 - `--machine-category CATEGORY` forbids hand crafting for that category.
 - `--surface-property NAME=VALUE` excludes recipes and machines incompatible
   with a declared surface property. Undeclared properties use the prototype

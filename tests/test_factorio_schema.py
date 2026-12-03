@@ -7,8 +7,8 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from factorio_schema import recipe_categories, deterministic_product, possible_product, TestFailure
-from analyze_factorio_prereqs import analyze, deterministic_amount, minable_results
-from plan_factorio_factory import amount, recipe_catalog, fluid_ports_fit
+from analyze_factorio_prereqs import analyze, deterministic_amount, fluid_ports_fit, minable_results
+from plan_factorio_factory import amount, recipe_catalog
 
 
 class SchemaTests(unittest.TestCase):

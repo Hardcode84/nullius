@@ -2994,7 +2994,8 @@ data:extend({
     prerequisites = {"nullius-nitrogen-chemistry-1", "nullius-limestone-processing-1"}
   },
   {
-    -- Boxed causticization needs both bulk boxing and the loose recipe.
+    -- Boxed causticization and carbothermic sodium need bulk boxing and the
+    -- loose recipes; Mass Production 5 follows Sodium Processing.
     type = "technology",
     name = "nullius-bulk-alkali-processing",
     order = "nullius-df-y-bulk",
@@ -3002,6 +3003,7 @@ data:extend({
     icon_size = 256,
     effects = {
       {type = "unlock-recipe", recipe = "nullius-boxed-causticization"},
+      {type = "unlock-recipe", recipe = "nullius-boxed-carbothermic-sodium"},
     },
     unit = {
       count = 100,

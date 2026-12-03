@@ -112,44 +112,6 @@ def place_item(data, machine):
     return names[0]
 
 
-def fluid_ports_fit(recipe, machine):
-    inputs = [i for i in recipe.get("ingredients", []) if i.get("type") == "fluid"]
-    outputs = [i for i in prereqs.recipe_results(recipe) if i.get("type") == "fluid"]
-    ports = machine.get("fluid_boxes", [])
-    if not isinstance(ports, list):
-        ports = [p for p in ports.values() if isinstance(p, dict)]
-    requests = [(direction, fluid) for direction, fluids in
-                (("input", inputs), ("output", outputs)) for fluid in fluids]
-    used = set()
-
-    def match(index):
-        if index == len(requests):
-            return True
-        direction, fluid = requests[index]
-        available = [(i, p) for i, p in enumerate(ports)
-                     if p.get("production_type", "input-output") in (direction, "input-output")]
-        for local_index, (port_index, port) in enumerate(available, 1):
-            if port_index in used or port.get("filter", fluid["name"]) != fluid["name"]:
-                continue
-            if fluid.get("fluidbox_index") and fluid["fluidbox_index"] != local_index:
-                continue
-            reserved = {port_index}
-            if fluid.get("fluidbox_index"):
-                extras = set(fluid.get("optional_fluidbox_indexes", []))
-                reserved.update(i for n, (i, _) in enumerate(available, 1) if n in extras)
-            if reserved.intersection(used) or any(
-                ports[i].get("filter", fluid["name"]) != fluid["name"] for i in reserved
-            ):
-                continue
-            used.update(reserved)
-            if match(index + 1):
-                return True
-            used.difference_update(reserved)
-        return False
-
-    return match(0)
-
-
 def read_heat_contract(path):
     source = path.read_text()
     result = {}
@@ -249,7 +211,7 @@ def recipe_catalog(data, boundary):
             continue
         candidates = [(kind, machine) for kind, machine in machines
                       if categories.intersection(machine.get("crafting_categories", []))
-                      and fluid_ports_fit(recipe, machine)]
+                      and prereqs.fluid_ports_fit(recipe, machine)]
         if not candidates:
             excluded["executor"].append(name)
             continue
@@ -501,7 +463,7 @@ def blocked_inputs(catalog, targets, reachable):
 
 def boundary_from_config(data, config, stage):
     args = prereqs.parse_arguments(["@" + str(ROOT / stage["contract"])])
-    machines = set(dict(args.executor).values())
+    machines = {entity for _, entity in args.executor}
     machines.update(stage.get("extra_machines", []))
     # Explicit machine catalog; every hand category must have a real executor.
     return {"technologies": stage.get("technologies", args.technology),

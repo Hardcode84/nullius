@@ -31,6 +31,7 @@
     "nauvis-titanium-stage-closure.args",
     "vulcanus-titanium-stage-closure.args",
     "carbothermic-sodium.args",
+    "vulcanus-boxed-carbothermic-sodium.args",
     "nauvis-physics-pack-titanium.args",
     "nauvis-thermal-furnace-sizes.args",
     "pneumatic-boxer.args",
@@ -137,7 +138,9 @@
     "gleba-leach-residue-washing.args",
     "gleba-chlor-alkali.args",
     "bulk-alkali-processing.args",
-    "gleba-bulk-alkali-processing.args"
+    "gleba-bulk-alkali-processing.args",
+    "gleba-boxed-sodium.args",
+    "gleba-physics-production.args"
   ],
   "bootstrap": [
     {

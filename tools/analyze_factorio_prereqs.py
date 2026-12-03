@@ -189,6 +189,46 @@ def recipe_results(recipe: Prototype) -> list[Prototype]:
     return []
 
 
+# A machine runs a recipe only when each fluid ingredient and result has its own
+# port in the right direction, honoring the recipe's fluid box indexes.
+def fluid_ports_fit(recipe, machine):
+    inputs = [i for i in recipe.get("ingredients", []) if i.get("type") == "fluid"]
+    outputs = [i for i in recipe_results(recipe) if i.get("type") == "fluid"]
+    ports = machine.get("fluid_boxes", [])
+    if not isinstance(ports, list):
+        ports = [p for p in ports.values() if isinstance(p, dict)]
+    requests = [(direction, fluid) for direction, fluids in
+                (("input", inputs), ("output", outputs)) for fluid in fluids]
+    used = set()
+
+    def match(index):
+        if index == len(requests):
+            return True
+        direction, fluid = requests[index]
+        available = [(i, p) for i, p in enumerate(ports)
+                     if p.get("production_type", "input-output") in (direction, "input-output")]
+        for local_index, (port_index, port) in enumerate(available, 1):
+            if port_index in used or port.get("filter", fluid["name"]) != fluid["name"]:
+                continue
+            if fluid.get("fluidbox_index") and fluid["fluidbox_index"] != local_index:
+                continue
+            reserved = {port_index}
+            if fluid.get("fluidbox_index"):
+                extras = set(fluid.get("optional_fluidbox_indexes", []))
+                reserved.update(i for n, (i, _) in enumerate(available, 1) if n in extras)
+            if reserved.intersection(used) or any(
+                ports[i].get("filter", fluid["name"]) != fluid["name"] for i in reserved
+            ):
+                continue
+            used.update(reserved)
+            if match(index + 1):
+                return True
+            used.difference_update(reserved)
+        return False
+
+    return match(0)
+
+
 def recipe_primary_products(recipe: Prototype) -> list[str]:
     """Return products that may implicitly select this recipe as their route."""
     main_product = recipe.get("main_product")
@@ -953,7 +993,21 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
 
     available = set(args.available)
     available_machines = set(getattr(args, "available_machine", []))
-    executor_overrides = dict(getattr(args, "executor", []))
+    # Repeated --executor values for one category allow each entity; the
+    # recipe's fluid ports pick among them.
+    executor_overrides: dict[str, set[str]] = defaultdict(set)
+    for category, entity in getattr(args, "executor", []):
+        runners = {
+            name
+            for entities in category_machine_entities.get(category, {}).values()
+            for _, name in entities
+        }
+        if entity not in runners:
+            raise TestFailure(
+                f"executor {entity} cannot run {category}; candidates: "
+                + (", ".join(sorted(runners)) or "none")
+            )
+        executor_overrides[category].add(entity)
     machine_only_categories = set(getattr(args, "machine_category", []))
     raw = set(getattr(args, "raw", []))
     invalid_raw = sorted(raw - set(extraction_sources))
@@ -964,7 +1018,18 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
     categories: set[str] = set()
     required_technologies: set[str] = set()
 
-    def executor_contract(category: str, provider_name: str) -> Prototype:
+    # Entities a placed item supplies for one recipe: allowed by the executor
+    # selection and with fluid ports for the recipe.
+    def recipe_entities(category: str, item_name: str, recipe: Prototype) -> list[tuple[str, str]]:
+        override = executor_overrides.get(category)
+        return [
+            (prototype_type, name)
+            for prototype_type, name in category_machine_entities.get(category, {}).get(item_name, [])
+            if (override is None or name in override)
+            and fluid_ports_fit(recipe, data[prototype_type][name])
+        ]
+
+    def executor_contract(category: str, provider_name: str, recipe: Prototype) -> Prototype:
         if provider_name.startswith("<character:"):
             character_name = provider_name.removeprefix("<character:").removesuffix(
                 ">"
@@ -983,25 +1048,13 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
         if provider_name.startswith("<available:"):
             item_name = provider_name.removeprefix("<available:").removesuffix(">")
         candidates = sorted(
-            set(category_machine_entities.get(category, {}).get(item_name, [])),
+            set(recipe_entities(category, item_name, recipe)),
             key=lambda candidate: (candidate[1] != item_name, candidate),
         )
         override = executor_overrides.get(category)
-        if override is not None:
-            matching = [candidate for candidate in candidates if candidate[1] == override]
-            if not matching:
-                rendered = ", ".join(name for _, name in candidates) or "none"
-                raise TestFailure(
-                    f"executor {override} cannot run {category} with item {item_name}; "
-                    f"candidates: {rendered}"
-                )
-            selected_type, selected_name = matching[0]
-        elif candidates:
-            selected_type, selected_name = candidates[0]
-        else:
-            raise TestFailure(
-                f"no entity executor for {category} with item {item_name}"
-            )
+        # Provider selection admits only items with a fitting entity.
+        assert candidates, f"no {category} entity of {item_name} fits {recipe['name']}"
+        selected_type, selected_name = candidates[0]
         machine = data[selected_type][selected_name]
         energy_source = machine.get("energy_source") or {}
         return {
@@ -1040,16 +1093,21 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
     def category_providers(
         category: str,
         states: dict[str, tuple[frozenset[str], int]],
+        recipe: Prototype,
     ) -> list[tuple[str, tuple[frozenset[str], int]]]:
         characters = sorted(set(character_categories.get(category, [])))
         override = executor_overrides.get(category)
-        if characters and override is None and category not in machine_only_categories:
+        # Hand crafting takes and makes items only.
+        hand = not any(
+            entry.get("type") == "fluid"
+            for entry in (recipe.get("ingredients") or []) + recipe_results(recipe)
+        )
+        if characters and hand and override is None and category not in machine_only_categories:
             return [(f"<character:{characters[0]}>", (frozenset(), 0))]
         candidates: list[tuple[str, tuple[frozenset[str], int]]] = []
         # An exact executor also selects the item that places it.
         for item_name in sorted(set(category_machines.get(category, []))):
-            entities = category_machine_entities.get(category, {}).get(item_name, [])
-            if override is not None and override not in {name for _, name in entities}:
+            if not recipe_entities(category, item_name, recipe):
                 continue
             if item_name in available_machines:
                 candidates.append(
@@ -1061,19 +1119,19 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
 
     # Every executor that can run one of the categories, best first; the sort
     # is stable, so ties keep category and then item order.
-    def provider_options(category_choices, states):
+    def provider_options(recipe, states):
         options = []
-        for category in category_choices:
+        for category in recipe_categories(recipe):
             if category in forbidden_categories or category in IGNORED_RECIPE_CATEGORIES:
                 continue
             options.extend(
                 (*provider, category)
-                for provider in category_providers(category, states)
+                for provider in category_providers(category, states, recipe)
             )
         return sorted(options, key=lambda option: state_key(option[1]))
 
-    def best_provider(category_choices, states):
-        options = provider_options(category_choices, states)
+    def best_provider(recipe, states):
+        options = provider_options(recipe, states)
         return options[0] if options else None
 
     changed = True
@@ -1104,9 +1162,7 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
                 for ingredient in ingredients
             ):
                 continue
-            provider = best_provider(
-                recipe_categories(recipe), production_state
-            )
+            provider = best_provider(recipe, production_state)
             if provider is None:
                 continue
             ingredient_states = [
@@ -1140,7 +1196,7 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
             production_state.get(ingredient["name"])
             for ingredient in recipe.get("ingredients") or []
         ]
-        provider = best_provider(recipe_categories(recipe), production_state)
+        provider = best_provider(recipe, production_state)
         if technology_requirements is not None and all(
             state is not None for state in ingredient_states
         ) and provider is not None:
@@ -1186,7 +1242,7 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
             ingredients = [
                 ingredient["name"] for ingredient in recipe.get("ingredients") or []
             ]
-            for provider in provider_options(recipe_categories(recipe), production_state):
+            for provider in provider_options(recipe, production_state):
                 machine = [] if provider[0].startswith("<") or not builds_machines else [provider[0]]
                 options.append((name, ingredients + machine, provider))
         return options
@@ -1430,7 +1486,7 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
                 "categories": list(recipe_categories(recipe)),
                 "provider": provider_name,
                 "executor": executor_contract(
-                    selected_category, provider_name
+                    selected_category, provider_name, recipe
                 ),
                 "ingredients": recipe.get("ingredients") or [],
                 "results": recipe_results(recipe),
@@ -1459,7 +1515,7 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
                               if ingredient["name"] not in production_state})
             blocked_recipes.append({"product": product, "recipe": name,
                                     "blocked_ingredients": missing,
-                                    "missing_executor": best_provider(recipe_categories(recipe), production_state) is None})
+                                    "missing_executor": best_provider(recipe, production_state) is None})
             pending_blocked.extend(missing)
 
     report = {

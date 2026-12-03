@@ -163,7 +163,7 @@ No electrowinning or electrolysis: electrolyzers stay electric only.
 
 ### Salt, chlorine and alkali
 
-Gleba makes chlorine and sodium hydroxide from rock salts without electrolysis.
+Gleba makes chlorine, sodium hydroxide and metallic sodium from rock salts without electrolysis.
 Only culture steps are Gleba-only. The chemistry is common and ordinary research
 unlocks it on every planet.
 
@@ -174,6 +174,8 @@ unlocks it on every planet.
 | Chlorine | Deacon process with gypsum oxygen | Sulfur Processing 2 |
 | Sodium hydroxide | Causticization of soda ash with gypsum lime; the limestone burns back to lime in a nutrient medium furnace | Alkali Processing and Limestone Processing 1, both before Nutrient Technology |
 | Boxed sodium hydroxide | Causticization from boxed soda ash and lime, the only boxed route without electrolysis | Bulk Alkali Processing, after Alkali Processing and Mass Production 5 |
+| Metallic sodium | Carbothermic reduction of soda ash with digestate graphite and refractory brick in a nutrient medium furnace, the global route Vulcanus runs in its radiators | Sodium Processing |
+| Boxed metallic sodium | Carbothermic reduction from boxed soda ash, graphite and refractory brick | Bulk Alkali Processing |
 
 The wash yields chlorine and sodium hydroxide feedstock in a fixed proportion.
 
@@ -399,7 +401,7 @@ aluminum, polysilicon, salt chemistry and ammonia. Keep the ordinary research co
 | Mechanical | Nutrient Technology | The ordinary recipe in a nutrient assembler, from silica motors and iron gears. |
 | Electrical | Biogeochemistry | The ordinary recipe in a nutrient assembler, from decider combinators, lamps, insulated wire and capacitors made of bioleached aluminum, culture plastic and rubber, and polysilicon from stripped hydrogen chloride. |
 | Chemical | Experimental Chemistry | The ordinary recipe in a chemical plant bioreactor, from local acid, glass, concrete, barrelled fixed ammonia, sodium hydroxide from causticization, and lubricant. The normal four-pack research cost can be paid in the wreck lab. |
-| Physics | Physics | Run a machine experiment in a large nutrient assembler. Use locally built Lab 2s, Nanofabricator 1s, Medium Tank 2s, heat pipes and boxed transport equipment. Match the normal batch of 25 boxed physics packs. Unbox them in a nutrient boxer. Set the material bill against the ordinary 900 s machine experiment. |
+| Physics | Physics | The ordinary machine experiment in a nutrient large assembler, from locally built Lab 2s, Nanofabricator 1s, combustion chambers, boxed belts and boxed missiles. Stirling engines, substations and drone launchers are made for it but not placed. Batteries take carbothermic sodium. Unbox the packs in a nutrient assembler or boxer. |
 | Astronomy | Astronomy and Gleba Radio Astronomy | Record on Gleba and run the single-recording recipe in a nutrient correlator. Both use locally made recording media. This supplies astronomy packs even before the first shipment of other planets' recordings. |
 
 Make glass from silica and graphite from fixed carbon at the probe. The
@@ -415,11 +417,10 @@ own Gleba recipe, so the machines that use it keep their ordinary recipes: sand 
 residue and aluminum hydroxide from bioleaching it. Decider combinators and Lab 1 use their
 ordinary recipes. The wreck carries no walls.
 
-Keep the normal Lab 2 building for its placement checkpoint. At Nanotechnology 1
-the local Nanofabricator 1 construction recipe uses a chemical plant, a
-flotation cell, sensors and glass. Use a Gleba nutrient assembler for this construction recipe.
-Include the precursor machines and their construction recipes in the check
-at Nanotechnology 1.
+Keep the normal Lab 2 building for its placement checkpoint. Nanofabricator 1
+keeps its ordinary construction recipe: its electrolyzer and the other precursor
+machines are made locally as parts and never run. Include the precursor machines
+and their construction recipes in the check at Physics.
 
 ### From local labs to space logistics
 
@@ -442,7 +443,7 @@ the loose and boxed products. On
 the platform use the normal solar-powered equipment and the existing canister
 conditioning recipe. The zero-electricity requirement applies on the surface.
 
-The industrial checkpoints keep their action and threshold on both planets. On Gleba, nutrient machines count for placement, clockwork logistics count for robot work, and processed minerals count by their material yield.
+The industrial checkpoints keep their action and threshold on every planet. A building counts in each operating mode: nutrient, bioreactor, pneumatic, thermal and overcharged. Stirling engines cannot stand on Gleba, so the Stirling engine checkpoint counts made engines on every planet. Hydrogen sulfide from Gleba air counts for subsurface fluid extraction. Robot checkpoints count made robots and placed roboports, as on Nauvis. Processed minerals count by their material yield.
 
 Rocket Science 1, Composites 2, Rocket Science 2
 and Orbital Construction each cost 800 units with two physics packs per unit.

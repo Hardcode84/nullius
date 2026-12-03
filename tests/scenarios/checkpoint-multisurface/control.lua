@@ -197,9 +197,36 @@ script.on_nth_tick(1, function(event)
   split_statistic(vulcanus_fluids, compressed, 500, 0)
   check(close(progress(force, "volcanic-gas"), 1),
     "subsurface extraction did not combine all three alternatives across surfaces")
-  -- act/run/expect: let normal polling complete the slurry-only checkpoint.
+  -- given: hydrogen sulfide separated from Gleba air, with no other gas production.
   split_statistic(nauvis_fluids, gas, 0, 0)
   split_statistic(vulcanus_fluids, compressed, 0, 0)
+  split_statistic(fulgora_fluids, slurry, 0, 0)
+  local gleba = game.planets["nullius-gleba"].surface or game.planets["nullius-gleba"].create_surface()
+  local gleba_fluids = force.get_fluid_production_statistics(gleba)
+  local sulfide = "nullius-hydrogen-sulfide"
+  split_statistic(gleba_fluids, sulfide, 0, 9000)
+  check(close(progress(force, "volcanic-gas"), 0), "gas analysis counted hydrogen sulfide consumption")
+  split_statistic(gleba_fluids, sulfide, 4999, 9000)
+  check(close(progress(force, "volcanic-gas"), 4999 / 5000),
+    "gas analysis has the wrong hydrogen sulfide weight below threshold")
+  split_statistic(gleba_fluids, sulfide, 2500, 9000)
+  split_statistic(fulgora_fluids, slurry, 2500, 0)
+  check(close(progress(force, "volcanic-gas"), 1),
+    "gas analysis did not combine Gleba hydrogen sulfide with Fulgora slurry")
+  split_statistic(gleba_fluids, sulfide, 0, 0)
+
+  -- given: Stirling engines placed but not made, then made on Gleba, where they cannot be placed.
+  -- expect: the Stirling engine checkpoint counts production only.
+  local stirling = "nullius-stirling-engine-2"
+  split_statistic(force.get_entity_build_count_statistics(nauvis), stirling, 20, 0)
+  check(close(progress(force, "stirling-engine"), 0), "Stirling engine checkpoint counted placements")
+  local gleba_items = force.get_item_production_statistics(gleba)
+  split_statistic(gleba_items, stirling, 19, 0)
+  check(close(progress(force, "stirling-engine"), 19 / 20), "Stirling engine checkpoint has the wrong weight")
+  split_statistic(gleba_items, stirling, 20, 20)
+  check(close(progress(force, "stirling-engine"), 1), "Stirling engine checkpoint rejected 20 made engines")
+
+  -- act/run/expect: let normal polling complete the slurry-only checkpoint.
   split_statistic(fulgora_fluids, slurry, 5000, 9000)
   research_prerequisites(force.technologies["nullius-checkpoint-volcanic-gas"])
 

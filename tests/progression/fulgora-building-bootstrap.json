@@ -12,6 +12,7 @@
     "nullius-ambient-temperature": 25
   },
   "character": "character",
+  "executor_energy": ["electric", "void"],
   "raw": {
     "nullius-hydrocarbon-slurry": {
       "resource": "nullius-hydrocarbon-vent",

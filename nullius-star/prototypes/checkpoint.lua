@@ -1577,7 +1577,8 @@ data:extend({
     name = "nullius-checkpoint-stirling-engine",
     localised_name = {"technology-name.nullius-checkpoint", {"technology-name.nullius-demonstration",
 	    {"entity-name.nullius-stirling-engine-2"}}},
-    localised_description = {"technology-description.nullius-build",
+    -- Production, not placement: Stirling engines cannot be placed on Gleba.
+    localised_description = {"technology-description.nullius-produce",
 	    {"technology-description.nullius-item", tostring(20), "nullius-stirling-engine-2",
 		    {"entity-name.nullius-stirling-engine-2"}}},
     order = "nullius-ye",
@@ -1587,7 +1588,7 @@ data:extend({
     },
     unit = {
       count = 1,
-      ingredients = {{"nullius-checkpoint", 1}, {"nullius-requirement-build", 1}, {"nullius-chemical-pack", 1}},
+      ingredients = {{"nullius-checkpoint", 1}, {"nullius-chemical-pack", 1}},
       time = 1
     },
     prerequisites = {"nullius-geothermal-power-2"},

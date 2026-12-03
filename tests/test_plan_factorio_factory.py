@@ -6,8 +6,9 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from analyze_factorio_prereqs import fluid_ports_fit
 from plan_factorio_factory import (TestFailure, amount, solve_flow, size_factory, available_technologies,
-                                  startup_reachability, fluid_ports_fit, read_heat_contract,
+                                  startup_reachability, read_heat_contract,
                                   research_cost, research_schedule, validate_config, recipe_catalog, material_consumption, research_supply_hours, analyze_science_scale, write_executor_fixture, update_markdown_section)
 
 

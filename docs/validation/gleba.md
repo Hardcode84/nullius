@@ -93,6 +93,7 @@ The nutrient filter's fixed recipe therefore selects Gleba air, and the scenario
 | `chlorine-recovery-closure.args` | Hydrochloric stripping and the Deacon process close at Sulfur Processing 2 on the Nauvis boundary |
 | `bulk-alkali-processing.args` | Boxed sodium hydroxide from boxed causticization closes at Bulk Alkali Processing on the Nauvis boundary; at Alkali Processing or Mass Production 5 alone it fails |
 | `gleba-bulk-alkali-processing.args` | Boxed causticization from boxed natron and gypsum lime closes on the Gleba boundary at Biogeochemistry and Bulk Alkali Processing without electricity |
+| `gleba-boxed-sodium.args` | Boxed carbothermic sodium closes on the Gleba boundary; see [Physics](#physics) |
 
 ## Ordinary science
 
@@ -108,7 +109,38 @@ The nutrient filter's fixed recipe therefore selects Gleba air, and the scenario
 
 Bioleaching makes 2 aluminum hydroxide from 6 leach residue, 2 goop and 1 wild culture. Before digestate dissolution was limited to other planets, digestate dissolved into sludge on Gleba and Primitive Filtration turned 5 digestate into 3 crushed bauxite plus stone, limestone, iron ore, sand and gypsum. Bauxite flotation made that 2.25 aluminum hydroxide from fuel waste and caustic, so it was cheaper than bioleaching.
 
-The boxed contract declares the boxer and medium assembler available. On the Gleba boundary at Bulk Biogeochemistry neither closes without electricity: the boxer needs bulk inserters, whose bearings need ceramic powder from a medium furnace 2, and Small Assembler 2, whose fabrication tool needs capacitors. That machine chain belongs to the Gleba industrial campaign to Physics, together with the checkpoints between Nutrient Technology and Experimental Chemistry.
+The boxed contract declares the boxer and medium assembler available. On the Gleba boundary at Bulk Biogeochemistry neither closes without electricity: the boxer needs bulk inserters, whose bearings need ceramic powder from a medium furnace 2, and Small Assembler 2, whose fabrication tool needs capacitors. `gleba-physics-production.args` closes both at Physics; see [Physics](#physics).
+
+## Physics
+
+`gleba-physics`, Factorio 2.1.25 (58 assertions, tick 16,200): on Gleba without electricity, a nutrient Medium Furnace 1 runs one loose carbothermic sodium batch, making 2 sodium and 90 carbon monoxide, and one boxed batch, making 4 boxes of sodium and 900 carbon monoxide. Ten Lab 2s switched to their nutrient mode move their build count to `nullius-lab-2-nutrient`; the Lab 2 checkpoint counts the ten labs, and polling completes it within 2,600 ticks. Physics then opens the ordinary machine experiment: one batch in a nutrient Large Assembler 1 makes 25 boxes of physics packs. Each batch burns goop computed from the machine's power and the recipe time.
+
+`vulcanus-boxed-carbothermic-sodium`, Factorio 2.1.25 (8 assertions, tick 12,200): a high-temperature radiator held at 500 degrees by a heat interface runs one boxed batch, making 4 boxes of sodium and 900 carbon monoxide.
+
+`checkpoint-multisurface`, Factorio 2.1.25 (83 assertions): hydrogen sulfide made on Gleba counts at weight 1 for subsurface fluid extraction and combines with Fulgora slurry; its consumption does not count. The Stirling engine checkpoint ignores 20 placed engines and completes from 20 engines made on Gleba.
+
+| Contract | Result |
+|---|---|
+| `gleba-physics-production.args` | 25 physics packs, 20 Stirling Engine 2s, 11 Lab 2s, Nanofabricator 1, Combustion Chamber 3, Substation 2, Drone Launcher 1, 15 missiles, Large Assembler 1, the boxer and Small Assembler 2 close in 239 steps on the Gleba boundary at Physics without electricity. Sodium comes from carbothermic reduction in a nutrient Medium Furnace 2 and oxygen from gypsum decomposition. Without Physics the contract requires Physics and its closure |
+| `gleba-boxed-sodium.args` | Boxed carbothermic sodium closes at Biogeochemistry and Bulk Alkali Processing on the Gleba boundary without electricity; without Bulk Alkali Processing it requires that research, Mass Production 5 and their closure |
+| `vulcanus-boxed-carbothermic-sodium.args` | Boxed carbothermic sodium closes at Bulk Alkali Processing in a high-temperature radiator without electricity; at Sodium Processing alone it fails |
+
+The checkpoint audit runs the `checkpoint-contracts` export against the Gleba boundary:
+
+```bash
+python tools/run_factorio_tests.py --result-json /tmp/checkpoints.json checkpoint-contracts
+python tools/audit_factorio_checkpoints.py --config tests/progression/gleba-checkpoint-boundary.json \
+  --contracts /tmp/checkpoints.json --output /tmp/gleba-checkpoints.json --list
+```
+
+| Result | Count |
+|---|---|
+| Checkpoints researched before landing, through Nutrient Technology | 25 |
+| Checkpoints reachable on Gleba before Physics | 36 |
+| Blocked checkpoints | 0 |
+| Physics research | Reachable |
+
+Executors run on burner or void energy; a burner runs once a fuel it accepts is made. Mat samples are hand-mined; Gleba rock is mined by the nutrient Small Miner 1 once goop exists. Lab 2 and Chemical Plant 2 count by placement, Stirling engines by production, subsurface fluid extraction by Gleba air separation, and robot checkpoints by made robots and placed roboports. The audit proves an action route for each checkpoint; it does not measure quantities, goop supply or elapsed time.
 
 ## Biochemistry 1
 

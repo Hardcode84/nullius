@@ -15,12 +15,14 @@ def recipe(name, inputs, outputs, category='crafting', **extra):
 class BuildingBootstrapTest(unittest.TestCase):
     def setUp(self):
         self.config = dict(surface={}, raw={}, starter_items=['nullius-lab'], character='character',
-                           entrance_technologies=[], forbid_categories=[], probabilistic_recipes=[], checkpoint_products={})
+                           entrance_technologies=[], forbid_categories=[], probabilistic_recipes=[], checkpoint_products={},
+                           executor_energy=['electric', 'void'])
         self.data = {'technology': {}, 'character': {'character': {'crafting_categories': ['crafting']}},
                      'item': {'nullius-machine': {'place_result': 'nullius-machine'}},
                      'assembling-machine': {'nullius-machine': dict(name='nullius-machine',
                          minable={'result': 'nullius-machine'}, crafting_categories=['machine-work'], energy_source={'type':'electric'})},
-                     'lab': {'nullius-lab': dict(name='nullius-lab', minable={'result':'nullius-lab'}, inputs=['science'])},
+                     'lab': {'nullius-lab': dict(name='nullius-lab', minable={'result':'nullius-lab'}, inputs=['science'],
+                                                  energy_source={'type': 'electric'})},
                      'recipe': {}}
 
     def check_result(self, targets, roots=()):
@@ -99,6 +101,31 @@ class BuildingBootstrapTest(unittest.TestCase):
         self.assertEqual(report['blocked_targets'], ['part'])
         self.data['assembling-machine']['nullius-machine']['fluid_boxes'] = [{'production_type':'input'}]
         self.assertEqual(self.check_result(['part'])['blocked_targets'], [])
+
+    def test_burner_executors_and_drills_need_produced_fuel(self):
+        self.config['executor_energy'] = ['burner']
+        self.config['starter_items'] += ['nullius-machine', 'nullius-drill']
+        self.data['assembling-machine']['nullius-machine']['energy_source'] = {
+            'type': 'burner', 'fuel_categories': ['goop']}
+        self.data['mining-drill'] = {'nullius-drill': dict(name='nullius-drill', minable={'result': 'nullius-drill'},
+            resource_categories=['basic-solid'], energy_source={'type': 'burner', 'fuel_categories': ['goop']})}
+        self.data['item']['nullius-drill'] = {'place_result': 'nullius-drill'}
+        self.data['resource'] = {'mat': dict(name='mat', minable={'result': 'sample'}),
+                                 'rock': dict(name='rock', minable={'result': 'stone'})}
+        self.data['character']['character']['mining_categories'] = ['basic-solid']
+        self.config['raw'] = {'sample': {'resource': 'mat', 'machine': 'character'},
+                              'stone': {'resource': 'rock', 'machine': 'nullius-drill'}}
+        self.data['item']['goop'] = dict(fuel_value='8MJ', fuel_categories=['goop'])
+        self.data['recipe']['part'] = recipe('part', ['stone'], ['part'], 'machine-work')
+        # Hand-mined samples exist at once; the drill and machine wait for goop.
+        report = self.check_result(['sample', 'stone', 'part'])
+        self.assertEqual(report['blocked_targets'], ['part', 'stone'])
+        self.data['recipe']['goop'] = recipe('goop', ['sample'], ['goop'])
+        report = self.check_result(['sample', 'stone', 'part'])
+        self.assertEqual(report['blocked_targets'], [])
+        self.assertGreater(report['products']['stone']['round'], report['products']['goop']['round'])
+        self.data['assembling-machine']['nullius-machine']['energy_source'] = {'type': 'electric'}
+        self.assertEqual(self.check_result(['part'])['blocked_targets'], ['part'])
 
 
 if __name__ == '__main__':

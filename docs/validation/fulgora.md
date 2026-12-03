@@ -281,7 +281,8 @@ live definitions from the `checkpoint-contracts` scenario. It checks local
 production, consumption, and building surface conditions before each research
 unlock. Recipes with hidden statistics cannot satisfy production or consumption
 requirements. The audit uses the landing boundary in
-`tests/progression/fulgora-building-bootstrap.json`. It reports checkpoints
+`tests/progression/fulgora-building-bootstrap.json`, whose executors run on
+electricity or void energy. It reports checkpoints
 already researched before landing separately. The
 `fulgora-exploration-checkpoint` scenario checks actual scout-drone consumption
 and checkpoint completion on Fulgora. These checks do not measure campaign time,

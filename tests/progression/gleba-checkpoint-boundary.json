@@ -1,0 +1,44 @@
+{
+  "research_roots": [
+    "nullius-physics"
+  ],
+  "entrance_technologies": [
+    "nullius-nutrient-technology"
+  ],
+  "surface": {
+    "day-night-cycle": 36000,
+    "magnetic-field": 25,
+    "solar-power": 50,
+    "pressure": 2000,
+    "gravity": 20,
+    "nullius-hydrogen-sulfide": 1
+  },
+  "character": "character",
+  "executor_energy": ["burner", "void"],
+  "raw": {
+    "nullius-mat-sample": {
+      "resource": "nullius-microbial-mat",
+      "machine": "character"
+    },
+    "nullius-gleba-rock": {
+      "resource": "nullius-gleba-rock",
+      "machine": "nullius-small-miner-1-nutrient"
+    }
+  },
+  "starter_items": [
+    "nullius-lab-1",
+    "nullius-small-miner-1",
+    "nullius-crusher-1",
+    "nullius-flotation-cell-1",
+    "nullius-chemical-plant-1",
+    "nullius-small-furnace-1",
+    "nullius-foundry-1",
+    "inserter",
+    "transport-belt",
+    "iron-chest",
+    "pipe"
+  ],
+  "forbid_categories": [],
+  "probabilistic_recipes": [],
+  "checkpoint_products": {}
+}

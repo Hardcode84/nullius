@@ -45,11 +45,19 @@ local function build(check, surface, case, position)
   return machine
 end
 
+-- Goop for one batch at full power, and one more for the partly burnt last item.
+local function batch_fuel(machine)
+  local ticks = machine.get_recipe().energy / machine.crafting_speed * 60
+  local energy = machine.prototype.get_max_energy_usage(machine.quality) * ticks
+  return math.ceil(energy / prototypes.item[GOOP].fuel_value) + 1
+end
+
 -- Builds the case's machine at x on the cleared row and loads one batch and its fuel.
 function batches.start(check, surface, case, x)
   local machine = build(check, surface, case, {x, 10})
   check(machine.get_recipe() and machine.get_recipe().name == case.recipe, machine.name .. " refused " .. case.recipe)
-  machine.get_fuel_inventory().insert{name = GOOP, count = 5}
+  local fuel = batch_fuel(machine)
+  check(machine.get_fuel_inventory().insert{name = GOOP, count = fuel} == fuel, machine.name .. " refused its goop")
   local input = machine.get_inventory(inventory_api.crafting_input)
   for name, count in pairs(case.items) do
     check(input.insert{name = name, count = count} == count, machine.name .. " refused " .. name)

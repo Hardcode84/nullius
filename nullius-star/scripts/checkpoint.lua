@@ -77,7 +77,7 @@ local checkpoint_data = {
 
   ["volcanic-gas"] = {{ CHK_FLUID, STT_PRODUCE, 5000,
             {{"nullius-volcanic-gas"}, {"nullius-compressed-volcanic-gas", 4},
-             {"nullius-hydrocarbon-slurry"}} }},
+             {"nullius-hydrocarbon-slurry"}, {"nullius-hydrogen-sulfide"}} }},
   ["lab"] = {{ CHK_BUILD, STT_NET, 3, {{"nullius-lab-1"}} }},
   ["sensor"] = {{ CHK_ITEM, STT_CONSUME, 100, {{"nullius-sensor-1"}} }},
   ["freight-logistics"] = {{ CHK_BUILD, STT_NET, 1, {{"nullius-locomotive-1"}} },
@@ -123,7 +123,7 @@ local checkpoint_data = {
   ["lab-2"] = {{ CHK_BUILD, STT_NET, 10, {{"nullius-lab-2"}} }},
   ["productivity-module"] = {{ CHK_ITEM, STT_PRODUCE, 50, {{"nullius-productivity-module-1"}} }},
   ["truck"] = {{ CHK_BUILD, STT_NET, 1, {{"nullius-truck-1"}} }},
-  ["stirling-engine"] = {{ CHK_BUILD, STT_NET, 20, {{"nullius-stirling-engine-2"}} }},
+  ["stirling-engine"] = {{ CHK_ITEM, STT_PRODUCE, 20, {{"nullius-stirling-engine-2"}} }},
   ["large-beacon"] = {{ CHK_BUILD, STT_NET, 8, {{"nullius-large-beacon-1"}} },
 			{ CHK_BUILD, STT_NET, 12, {{"nullius-beacon-2"},{"nullius-beacon-2-1"},
 			    {"nullius-beacon-2-2"},{"nullius-beacon-2-3"},{"nullius-beacon-2-4"}} }},
@@ -188,6 +188,25 @@ local checkpoint_data = {
 
 if script.active_mods["lambent-nil"] then
   checkpoint_data["chelating-agent"] = {{ CHK_ITEM, STT_PRODUCE, 1000, {{"nullius-chelating-agent"}} }}
+end
+
+-- A building in a planet operating mode is the same building. Mode switches
+-- move the build count to the mode entity, so each mode counts as its base.
+local OPERATING_MODES = {"-nutrient", "-bioreactor", "-pneumatic", "-thermal", "-overcharged"}
+for _, requirements in pairs(checkpoint_data) do
+  for _, req in ipairs(requirements) do
+    if req[1] == CHK_BUILD then
+      local list = req[4]
+      for index = 1, #list do
+        local base = list[index]
+        for _, suffix in ipairs(OPERATING_MODES) do
+          if prototypes.entity[base[1] .. suffix] then
+            list[#list + 1] = {base[1] .. suffix, base[2]}
+          end
+        end
+      end
+    end
+  end
 end
 
 

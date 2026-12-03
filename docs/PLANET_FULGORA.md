@@ -779,9 +779,9 @@ clear an incompatible recipe on return to ordinary mode.
 
 ## Physics progression
 
-Subsurface fluid extraction accepts 5000 slurry or volcanic gas, or 1250
-compressed volcanic gas. Mixed production counts proportionally across all force
-surfaces. Slurry extraction satisfies the local gate before Climatology 2 →
+Subsurface fluid extraction accepts slurry, volcanic gas, Gleba hydrogen sulfide,
+or compressed volcanic gas at its gas weight. Mixed production counts
+proportionally across all force surfaces. Slurry extraction satisfies the local gate before Climatology 2 →
 Water Filtration 3 → Distillation 2 → Sulfur Processing 1 → Waste Reclamation.
 
 Manual fluid deletion is not a design sink. No-void checks assess automated

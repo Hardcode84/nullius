@@ -105,7 +105,8 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
         self.assertEqual(report["unresolved"], [])
         self.assertEqual([step["executor"]["name"] for step in report["selected_recipes"]], ["z-cell-mode"])
         args.executor = [("culture", "unknown")]
-        self.assertEqual(analyze(data, args)["unresolved"], ["pack"])
+        with self.assertRaisesRegex(TestFailure, "executor unknown cannot run culture; candidates: a-plant-mode, z-cell-mode"):
+            analyze(data, args)
 
     def test_spoil_path_keeps_power_dependency_and_respects_pinned_recipe(self):
         args = SimpleNamespace(targets=["waste"], technology=[], surface_property=[], available=[],
@@ -1047,6 +1048,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                 "chemical-plant": {
                     "name": "chemical-plant",
                     "crafting_categories": ["chemistry"],
+                    "fluid_boxes": [{"production_type": "output"}],
                     "minable": {"result": "chemical-plant"},
                 }
             },
@@ -1069,6 +1071,48 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
             report["selected_recipes"][0]["provider"],
             "<available:chemical-plant>",
         )
+
+    def test_fluid_ports_choose_among_repeated_executors(self) -> None:
+        recipe = {"enabled": True, "category": "roasting"}
+        data = {
+            "item": {
+                "small": {"name": "small", "place_result": "small-mode"},
+                "medium": {"name": "medium", "place_result": "medium-mode"},
+                "ore": {"name": "ore"},
+            },
+            "recipe": {
+                "roast": {**recipe, "name": "roast",
+                          "ingredients": [{"name": "ore", "amount": 1}],
+                          "results": [{"name": "metal", "amount": 1}]},
+                "reduce": {**recipe, "name": "reduce",
+                           "ingredients": [{"name": "ore", "amount": 1}],
+                           "results": [{"name": "sodium", "amount": 1},
+                                       {"type": "fluid", "name": "gas", "amount": 1}]},
+            },
+            "assembling-machine": {
+                "small-mode": {"name": "small-mode", "crafting_categories": ["roasting"],
+                               "minable": {"result": "small"}},
+                "medium-mode": {"name": "medium-mode", "crafting_categories": ["roasting"],
+                                "fluid_boxes": [{"production_type": "output"}],
+                                "minable": {"result": "medium"}},
+            },
+            "character": {"character": {"crafting_categories": ["roasting"]}},
+        }
+        args = SimpleNamespace(
+            targets=["metal", "sodium"], technology=[], surface_property=[], available=[],
+            available_machine=["small", "medium"], raw=["ore"],
+            executor=[("roasting", "small-mode")],
+        )
+        # The hand cannot make gas, and the only selected entity has no fluid port.
+        report = analyze(data, args)
+        self.assertEqual(report["unresolved"], ["sodium"])
+
+        args.executor.append(("roasting", "medium-mode"))
+        report = analyze(data, args)
+        self.assertEqual(report["unresolved"], [])
+        executors = {step["producer"]: step["executor"]["name"] for step in report["selected_recipes"]}
+        self.assertEqual(executors["reduce"], "medium-mode")
+        self.assertIn(executors["roast"], {"small-mode", "medium-mode"})
 
     def test_quantifies_batches_byproducts_ticks_and_fluid_fuel(self) -> None:
         data = {
@@ -1180,6 +1224,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                     "crafting_speed": 1,
                     "energy_usage": "240kW",
                     "energy_source": {"type": "fluid"},
+                    "fluid_boxes": [{"production_type": "output"}],
                     "minable": {"result": "hydro"},
                 }
             },
@@ -1221,6 +1266,10 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                     "name": "machine-item",
                     "place_result": "machine",
                 },
+                "fuel-pump-item": {
+                    "name": "fuel-pump-item",
+                    "place_result": "fuel-pump",
+                },
             },
             "fluid": {"fuel": {"name": "fuel", "fuel_value": "10kJ"}},
             "recipe": {
@@ -1243,6 +1292,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                 "make-fuel": {
                     "name": "make-fuel",
                     "enabled": True,
+                    "category": "pumping",
                     "ingredients": [],
                     "results": [
                         {"type": "fluid", "name": "fuel", "amount": 100}
@@ -1261,6 +1311,14 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                     "energy_source": {"type": "fluid"},
                     "minable": {"result": "machine-item"},
                 },
+                "fuel-pump": {
+                    "name": "fuel-pump",
+                    "crafting_categories": ["pumping"],
+                    "crafting_speed": 1,
+                    "energy_source": {"type": "void"},
+                    "fluid_boxes": [{"production_type": "output"}],
+                    "minable": {"result": "fuel-pump-item"},
+                },
             },
             "character": {
                 "character": {"crafting_categories": ["crafting"]},
@@ -1271,7 +1329,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
             technology=[],
             surface_property=[],
             available=[],
-            available_machine=["machine-item"],
+            available_machine=["machine-item", "fuel-pump-item"],
             executor=[("chemistry", "machine")],
             raw=["ore"],
         )

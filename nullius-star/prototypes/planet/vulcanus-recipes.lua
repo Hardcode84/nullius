@@ -652,14 +652,16 @@ extend_vulcanus_prototypes({
 
 -- Obsolete but electricity-free sodium production by carbothermic reduction
 -- and immediate condensation of sodium vapor.  Its poor yield and refractory
--- wear keep electrolysis preferable wherever power is available.
+-- wear keep electrolysis preferable wherever power is available.  Vulcanus
+-- radiators and Gleba nutrient furnaces supply the heat.
+local CARBOTHERMIC_CATEGORIES = {"nullius-high-temp-radiator", "gleba-roasting"}
 extend_vulcanus_prototypes({
   {
     type = "recipe",
     name = "nullius-carbothermic-sodium",
     localised_name = {"recipe-name.nullius-carbothermic-sodium"},
     enabled = false,
-    categories = {"nullius-high-temp-radiator"},
+    categories = table.deepcopy(CARBOTHERMIC_CATEGORIES),
     subgroup = "sodium-product",
     order = "nullius-vc",
     always_show_products = true,
@@ -674,6 +676,30 @@ extend_vulcanus_prototypes({
       {type = "fluid", name = "nullius-carbon-monoxide", amount = 90},
     },
     main_product = "nullius-sodium",
+    allow_productivity = false,
+    no_productivity = true,
+  },
+  -- Ten loose batches; a refractory brick box holds ten bricks.
+  {
+    type = "recipe",
+    name = "nullius-boxed-carbothermic-sodium",
+    localised_name = {"recipe-name.nullius-boxed", {"recipe-name.nullius-carbothermic-sodium"}},
+    enabled = false,
+    categories = table.deepcopy(CARBOTHERMIC_CATEGORIES),
+    subgroup = "boxed-sodium",
+    order = "nullius-vd",
+    always_show_products = true,
+    energy_required = 200,
+    ingredients = {
+      {type = "item", name = "nullius-box-soda-ash", amount = 6},
+      {type = "item", name = "nullius-box-graphite", amount = 12},
+      {type = "item", name = "nullius-box-refractory-brick", amount = 1},
+    },
+    results = {
+      {type = "item", name = "nullius-box-sodium", amount = 4},
+      {type = "fluid", name = "nullius-carbon-monoxide", amount = 900},
+    },
+    main_product = "nullius-box-sodium",
     allow_productivity = false,
     no_productivity = true,
   },

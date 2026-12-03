@@ -12,7 +12,7 @@ import shutil
 import subprocess
 
 import analyze_factorio_prereqs as prereqs
-from plan_factorio_factory import fluid_ports_fit, place_item
+from plan_factorio_factory import place_item
 
 
 def audit(data, config, targets, research_roots, checkpoint_check=None):
@@ -26,18 +26,54 @@ def audit(data, config, targets, research_roots, checkpoint_check=None):
         raise prereqs.TestFailure('Unknown targets: ' + ', '.join(sorted(unknown)))
     researched = prereqs.technology_closure(technologies, set(config['entrance_technologies']))
     permitted |= researched
-    products = {name: {'source': 'local extraction', 'round': 0} for name in config['raw']}
+    products = {}
     supplied = set(config['starter_items'])
+    energy_types = set(config['executor_energy'])
+    fuel_items = {n: set(p.get('fuel_categories') or [p['fuel_category']])
+                  for n, p in data.get('item', {}).items() if p.get('fuel_value') and
+                  (p.get('fuel_categories') or p.get('fuel_category'))}
+
+    # An entity runs on a declared energy type; a burner also needs a produced fuel.
+    def powered(entity):
+        source = entity.get('burner') or entity.get('energy_source') or {}
+        kind = 'burner' if entity.get('burner') else source.get('type')
+        if kind not in energy_types:
+            return False
+        if kind != 'burner':
+            return True
+        accepted = set(source.get('fuel_categories', ['chemical']))
+        return any(fuel in products and categories & accepted for fuel, categories in fuel_items.items())
+
+    hand_mining = data['character'][config['character']].get('mining_categories', [])
+    extractors = {}
     for product, extraction in config['raw'].items():
         resource = data['resource'][extraction['resource']]
-        drill = data['mining-drill'][extraction['machine']]
         if product not in {p['name'] for p in prereqs.minable_results(resource) if prereqs.possible_product(p)}:
             raise prereqs.TestFailure('Resource does not supply ' + product)
         if resource.get('minable', {}).get('required_fluid'):
             raise prereqs.TestFailure('Extraction startup fluid is not modeled: ' + product)
+        category = resource.get('category', 'basic-solid')
+        if extraction['machine'] == config['character']:
+            if category not in hand_mining:
+                raise prereqs.TestFailure('The character cannot mine ' + product)
+            extractors[product] = None
+            continue
+        drill = data['mining-drill'][extraction['machine']]
         if (place_item(data, drill) not in supplied or not prereqs.allowed_on_surface(drill, surface)
-                or resource.get('category', 'basic-solid') not in drill.get('resource_categories', [])):
+                or category not in drill.get('resource_categories', [])):
             raise prereqs.TestFailure('No supplied compatible extractor for ' + product)
+        extractors[product] = drill
+
+    # Extraction starts once its drill has energy: at once, or with its first fuel.
+    def extract(step):
+        added = []
+        for product, drill in sorted(extractors.items()):
+            if product not in products and (drill is None or powered(drill)):
+                products[product] = {'source': 'local extraction', 'round': step}
+                added.append(product)
+        return added
+
+    extract(0)
     craftable = {}
     machines = {}
     labs = {}
@@ -89,8 +125,9 @@ def audit(data, config, targets, research_roots, checkpoint_check=None):
     executed = set()
     while True:
         step = len(rounds) + 1
-        active = {n: m for n, (item, m) in machines.items() if item in supplied or item in products}
-        added = []
+        active = {n: m for n, (item, m) in machines.items()
+                  if (item in supplied or item in products) and powered(m)}
+        added = extract(step)
         for name, recipe in eligible.items():
             if name in executed or not (recipe.get('enabled', True) or unlocks.get(name, set()) & researched):
                 continue
@@ -106,8 +143,7 @@ def audit(data, config, targets, research_roots, checkpoint_check=None):
             else:
                 executor = next((n for n, m in active.items()
                                  if categories.intersection(m.get('crafting_categories', []))
-                                 and m.get('energy_source', {}).get('type') in ('electric', 'void')
-                                 and fluid_ports_fit(recipe, m)), None)
+                                 and prereqs.fluid_ports_fit(recipe, m)), None)
             if executor is None:
                 continue
             outputs = [p for p in prereqs.recipe_results(recipe) if prereqs.possible_product(p)]
@@ -146,7 +182,7 @@ def audit(data, config, targets, research_roots, checkpoint_check=None):
                 requirements = {i[0] for i in tech.get('unit', {}).get('ingredients', [])}
                 if not requirements <= products.keys() or not any(
                         (item in supplied or item in products) and requirements <= set(lab.get('inputs', []))
-                        for item, lab in labs.values()):
+                        and powered(lab) for item, lab in labs.values()):
                     continue
             if not all(any(p in products for p in alternatives) for alternatives in checkpoints.get(name, [])):
                 continue
@@ -160,8 +196,10 @@ def audit(data, config, targets, research_roots, checkpoint_check=None):
         rounds.append({'round': step, 'products': sorted(added), 'technologies': new_techs})
     result = {}
     for target in sorted(set(targets)):
-        if target in config['raw']:
+        if target in config['raw'] and target in products:
             result[target] = {'status': 'extracted', **products[target]}
+        elif target in config['raw']:
+            result[target] = {'status': 'blocked', 'unpowered_extractor': config['raw'][target]['machine']}
         elif target in craftable:
             result[target] = {'status': 'craftable', **craftable[target]}
         else:
@@ -186,7 +224,7 @@ def audit(data, config, targets, research_roots, checkpoint_check=None):
             'blocked_targets': [n for n, row in result.items() if row['status'] == 'blocked'],
             'products': products, 'research_blockers': research_blockers,
             'boundaries': config,
-            'interpretation': 'Existential material/research order. Only declared probabilistic recipes permitted; no output averaging or quantity claim. External electricity and manual surplus disposal. Checkpoint materials checked, actions and quantities not executed. Temperature-dependent recipes excluded.'}
+            'interpretation': 'Existential material/research order. Only declared probabilistic recipes permitted; no output averaging or quantity claim. Machines, labs and drills run on the declared executor energy; a burner runs once a fuel it accepts is produced. Energy quantity and manual surplus disposal are not modeled. Checkpoint materials checked, actions and quantities not executed. Temperature-dependent recipes excluded.'}
 
 
 def main():
