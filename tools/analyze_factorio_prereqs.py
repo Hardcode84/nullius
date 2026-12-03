@@ -2335,6 +2335,9 @@ def main(argv: list[str] | None = None, *, resolved_data: Prototype | None = Non
                     print(f"{closure['name']}:")
                     print(f"  technologies: {len(closure['technologies'])}")
                     print(f"  triggered: {len(closure['triggered_technologies'])}")
+                    checkpoints = [name for name in closure["technologies"]
+                                   if name.startswith("nullius-checkpoint-")]
+                    print(f"  checkpoints: {', '.join(checkpoints) or 'none'}")
                     print(f"  lab seconds: {closure['lab_seconds']:g}")
                     for pack, units in closure["pack_units"].items():
                         print(f"  {pack}: {units:g}")

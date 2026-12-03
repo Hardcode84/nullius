@@ -4045,6 +4045,7 @@ data:extend({
         type = "unlock-recipe",
         recipe = "nullius-chemical-pack"
       },
+      {type = "unlock-recipe", recipe = "nullius-chemical-pack-gleba"},
       {
         type = "nothing",
         icon = ICONPATH.."broken.png",
@@ -9453,6 +9454,10 @@ data:extend({
       },
       {type = "unlock-recipe", recipe = "nullius-boxed-geology-pack-vulcanus-2"},
       {type = "unlock-recipe", recipe = "nullius-boxed-climatology-pack-vulcanus-2"},
+      {type = "unlock-recipe", recipe = "nullius-boxed-geology-pack-gleba"},
+      {type = "unlock-recipe", recipe = "nullius-boxed-climatology-pack-gleba"},
+      {type = "unlock-recipe", recipe = "nullius-boxed-electrical-pack-gleba"},
+      {type = "unlock-recipe", recipe = "nullius-boxed-chemical-pack-gleba"},
     },
     unit = {
       count = 1000,

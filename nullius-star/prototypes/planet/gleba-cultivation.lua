@@ -122,16 +122,19 @@ local function unlock(tech, recipe)
   table.insert(tech.effects, {type = "unlock-recipe", recipe = recipe})
 end
 
+-- A nil tech leaves the unlock to an ordinary technology in technology.lua.
 local function recipe(tech, name, category, time, ingredients, products, conditions)
   local id = "nullius-" .. name
   local results = stacks(products)
-  data:extend({{
+  local prototype = {
     type = "recipe", name = id, categories = {category}, enabled = false, energy_required = time,
     ingredients = stacks(ingredients), results = results, main_product = results[1].name,
     localised_name = {"recipe-name." .. id}, allow_productivity = false, allow_decomposition = false,
     surface_conditions = conditions and table.deepcopy(conditions) or nil,
-  }})
-  unlock(tech, id)
+  }
+  data:extend({prototype})
+  if tech then unlock(tech, id) end
+  return prototype
 end
 
 recipe(nutrient, "isolate-wild-culture", "gleba-hand-sampling", 12,
@@ -222,6 +225,32 @@ recipe(biochemistry, "culture-nucleotides", "gleba-culture", 6,
 recipe(biochemistry, "biochemistry-pack-2", "basic-chemistry", 15,
   {{"sugar", 1}, {"amino-acids", 10}, {"fatty-acids", 10}, {"nucleotides", 5}},
   {{"biochemistry-pack", 2}})
+
+-- Diazotrophs fix nitrogen from Gleba air into ammonia on goop; no hydrogen or
+-- compressor is involved.
+recipe(chemistry, "gleba-nitrogen-fixation", "gleba-culture", 8,
+  {{"nitrogen", 60}, {"water", 20}, {"nutrient-goop", 1}, {"wild-culture", 1}}, {{"ammonia", 40}})
+
+-- Ordinary packs from Gleba materials. Geology samples the rock fractions, climatology
+-- the separated air, and the electrical test cell runs iron and graphite in acid.
+-- Mechanical packs use their ordinary recipe. Mass Production 7 unlocks each boxed
+-- recipe and Experimental Chemistry the chemical assay, as for the ordinary packs.
+local make_boxed = require("prototypes.boxed_recipes").make_boxed
+local function pack(tech, name, category, time, ingredients, conditions)
+  local pack_name = name:match("^(.-)%-gleba$")
+  local loose = recipe(tech, name, category, time, ingredients, {{pack_name, 1}}, conditions)
+  data:extend({make_boxed(loose, {category = category, subgroup = "boxed-science"})})
+end
+pack(chemistry, "geology-pack-gleba", "gleba-crushing", 8,
+  {{"stone", 2}, {"sand", 2}, {"gypsum", 1}})
+pack(chemistry, "climatology-pack-gleba", "nullius-water-treatment", 10,
+  {{"nitrogen", 180}, {"hydrogen-sulfide", 60}})
+pack(chemistry, "electrical-pack-gleba", "basic-chemistry", 12,
+  {{"decider-combinator", 1}, {"iron-plate", 2}, {"graphite", 2}, {"glass", 1}, {"acid-sulfuric", 20}},
+  gleba_only)
+pack(nil, "chemical-pack-gleba", "basic-chemistry", 15,
+  {{"glass", 3}, {"gypsum", 2}, {"acid-sulfuric", 20}, {"water", 20}, {"ammonia", 10}},
+  gleba_only)
 
 -- Off Gleba, spent and spoiled goop dissolves into sludge.
 data:extend({{

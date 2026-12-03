@@ -12,10 +12,10 @@
 -- expect: the chemistry stays locked until the lab spends the research's packs; then water,
 --   acid liquor, hydrogen, sulfur, acid from sulfur, carbon dioxide, gypsum, oxygen, sulfur
 --   dioxide, lime, graphite, iron sulfide, iron and steel from rock, culture, goop and
---   hydrogen sulfide alone; salt and natron, hydrogen chloride,
+--   hydrogen sulfide alone; ammonia fixed from nitrogen on goop; salt and natron, hydrogen chloride,
 --   chlorine, loose and boxed sodium hydroxide and burnt lime in Gleba modes.
 local research = require("__nullius-star__/scripts/research")
-local fluid_api = require("__nullius-star__/scenarios/fluid-api")
+local batches = require("__nullius-star__/scenarios/gleba-batches")
 local CASE = "gleba-chemistry"
 local GOOP = "nullius-nutrient-goop"
 local PACK = "nullius-biochemistry-pack"
@@ -50,6 +50,9 @@ local CASES = {
   {machine = "nullius-chemical-plant-1", mode = "-bioreactor", recipe = "nullius-gleba-sulfur-dioxide-reduction",
     items = {["nullius-ferric-concentrate"] = 1}, fluids = {["nullius-sulfur-dioxide"] = 10, ["nullius-hydrogen-sulfide"] = 20},
     out_items = {["nullius-iron-sulfide"] = 1}, out_fluids = {["nullius-water"] = 20}},
+  {machine = "nullius-flotation-cell-1", mode = "-bioreactor", recipe = "nullius-gleba-nitrogen-fixation",
+    items = {[GOOP] = 1, ["nullius-wild-culture"] = 1}, fluids = {["nullius-nitrogen"] = 60, ["nullius-water"] = 20},
+    out_items = {}, out_fluids = {["nullius-ammonia"] = 40}},
   {machine = "nullius-chemical-plant-1", mode = "-bioreactor", recipe = "nullius-gleba-digestate-pyrolysis",
     items = {["nullius-digestate"] = 5}, fluids = {},
     out_items = {["nullius-graphite"] = 1}, out_fluids = {["nullius-carbon-dioxide"] = 10}},
@@ -99,46 +102,6 @@ local function finish(tick)
   if failed then error(helpers.table_to_json(storage.failures)) end
 end
 
-local function prepare(surface)
-  surface.request_to_generate_chunks({85, 15}, 3)
-  surface.force_generate_chunk_requests()
-  for _, e in pairs(surface.find_entities_filtered{area = {{0, 0}, {170, 30}}}) do
-    if e.type ~= "character" then e.destroy() end
-  end
-  local tiles = {}
-  for x = 0, 170 do for y = 0, 30 do tiles[#tiles + 1] = {name = "highland-dark-rock", position = {x, y}} end end
-  surface.set_tiles(tiles)
-end
-
--- Sets one recipe input box to the declared fluid; the recipe filter names the box.
-local function fill(machine, name, amount)
-  for index = 1, fluid_api.count(machine) do
-    local filter = fluid_api.filter(machine, index)
-    if filter and filter.name == name and fluid_api.prototype(machine, index).production_type == "input" then
-      check(fluid_api.capacity(machine, index) >= amount, machine.name .. " " .. name .. " box too small")
-      fluid_api.set(machine, index, {name = name, amount = amount})
-      return
-    end
-  end
-  check(false, machine.name .. " has no " .. name .. " input box")
-end
-
-local function start(case, x)
-  local surface = storage.surface
-  local entity = assert(surface.create_entity{name = case.machine, position = {x, 10}, force = "player"})
-  local position = entity.position
-  check(remote.call("nullius-test-transitions", "execute", entity), "no Gleba mode for " .. case.machine)
-  local machine = assert(surface.find_entity(case.machine .. case.mode, position), "missing " .. case.machine .. case.mode)
-  machine.set_recipe(case.recipe)
-  check(machine.get_recipe() and machine.get_recipe().name == case.recipe, machine.name .. " refused " .. case.recipe)
-  machine.get_fuel_inventory().insert{name = GOOP, count = 5}
-  for name, count in pairs(case.items) do
-    check(machine.insert{name = name, count = count} == count, machine.name .. " refused " .. name)
-  end
-  for name, amount in pairs(case.fluids) do fill(machine, name, amount) end
-  return machine
-end
-
 -- The recipes Biogeochemistry unlocks; gypsum decomposition is also ordinary Nauvis research.
 local function unlocks(force, gleba_only)
   local names = {}
@@ -179,7 +142,9 @@ script.on_event(defines.events.on_research_finished, function(event)
     check(force.recipes[name].enabled, "Biogeochemistry did not unlock " .. name)
   end
   storage.machines = {}
-  for index, case in ipairs(CASES) do storage.machines[index] = start(case, index * 10) end
+  for index, case in ipairs(CASES) do
+    storage.machines[index] = batches.start(check, storage.surface, case, index * 10)
+  end
   storage.research_tick, storage.check_tick = event.tick, event.tick + CASE_TICKS
 end)
 
@@ -191,22 +156,14 @@ script.on_nth_tick(1, function(event)
     end
   elseif event.tick == 2 then
     storage.surface = game.planets["nullius-gleba"].surface
-    prepare(storage.surface)
+    batches.prepare(storage.surface, 190)
     start_research(game.forces.player)
   elseif event.tick == storage.check_tick then
     for index, case in ipairs(CASES) do
       local machine = storage.machines[index]
-      check(machine.products_finished == 1, case.recipe .. " finished " .. machine.products_finished .. " batches")
-      local output = machine.get_output_inventory()
-      for name, count in pairs(case.out_items) do
-        check(output.get_item_count(name) == count, case.recipe .. " made " .. output.get_item_count(name) .. " " .. name)
-      end
-      for name, amount in pairs(case.out_fluids) do
-        check(math.abs(machine.get_fluid_count(name) - amount) < 1e-6,
-          case.recipe .. " made " .. machine.get_fluid_count(name) .. " " .. name)
-      end
+      batches.verify(check, case, machine)
       if case.steel then
-        check(output.get_item_count("nullius-steel-ingot") > 0, "local oxygen made no steel")
+        check(machine.get_output_inventory().get_item_count("nullius-steel-ingot") > 0, "local oxygen made no steel")
       end
     end
     finish(event.tick)

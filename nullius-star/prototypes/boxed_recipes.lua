@@ -115,149 +115,159 @@ local function adjust_ingredient_or_product(entry, multiplier)
   assert(entry.amount % 1 == 0, "Amount must be an integer after applying the multiplier, but got " .. entry.amount .. " for " .. entry.name)
 end
 
-local new_recipes = {}
 local generated_names = {}
 
-for name, recipe in pairs(data.raw.recipe) do
+---Builds the boxed variant of a recipe from its auto_boxed description.
+---Recipes defined after this file runs call it directly.
+---@param recipe data.RecipePrototype
+---@param auto_boxed AutoBoxedRecipe
+---@return data.RecipePrototype
+local function make_boxed(recipe, auto_boxed)
+  local boxed = table.deepcopy(recipe)
+
+  local boxed_multiplier = auto_boxed.multiplier or 5
+  local energy_required_multiplier = auto_boxed.energy_required_multiplier or boxed_multiplier
+
+  if auto_boxed.name then
+    boxed.name = auto_boxed.name
+  else
+    boxed.name = boxed_recipe_name_for(recipe.name)
+  end
+
+  if auto_boxed.localised_name then
+    boxed.localised_name = auto_boxed.localised_name
+  elseif auto_boxed.localised_name == false then
+    boxed.localised_name = nil
+  elseif recipe.localised_name then
+    boxed.localised_name = {"recipe-name.nullius-boxed", recipe.localised_name}
+  end
+
+  if auto_boxed.icons then
+    -- When provided icons, use these directly
+    boxed.icons = auto_boxed.icons
+
+    -- Remove any existing single icon
+    if boxed.icon then
+      boxed.icon = nil
+      boxed.icon_size = nil
+    end
+
+  elseif auto_boxed.icons == false then
+    -- Remove all icons, to let the game fallback to the default icon for the recipe
+    boxed.icon = nil
+    boxed.icon_size = nil
+    boxed.icons = nil
+
+  elseif recipe.icons then
+    -- No icons set, but the reference recipe has icons.
+    -- So we copy and then scale to fit inside the box.
+
+    local icon_scale = auto_boxed.existing_icons_scale or 0.9
+    for _, icon in pairs(boxed.icons) do
+      local icon_size = icon.icon_size or 64
+      local default_scale = 32 / icon_size
+      icon.scale = (icon.scale or default_scale) * icon_scale
+      if icon.shift then
+        icon.shift[1] = icon.shift[1] * icon_scale
+        icon.shift[2] = icon.shift[2] * icon_scale
+      end
+    end
+  end
+
+  -- When the boxed recipe wants small details of certain icons changed.
+  -- Usually scale or shift that weren't calculated properly via existing_icons_scale
+  if auto_boxed.icon_override then
+    for i, override in pairs(auto_boxed.icon_override) do
+      for k, entry in pairs(override) do
+        boxed.icons[i][k] = entry
+      end
+    end
+  end
+
+  -- Add the box icon, when the recipe isn't using the game's fallback icons
+  if boxed.icons then
+    table.insert(boxed.icons, 1, auto_boxed.box_icon or {
+      icon = "__nullius-star__/graphics/icons/crate.png",
+      icon_size = 64,
+    })
+  end
+
+  boxed.categories = {}
+  if auto_boxed.category then
+    boxed.categories = {auto_boxed.category}
+  else
+    for _, category in ipairs(recipe.categories) do
+      local mapped = assert(BOXED_CATEGORY_MAPPING[category],
+        recipe.name .. " requires an explicit boxed category for " .. category)
+      table.insert(boxed.categories, mapped)
+    end
+  end
+
+  if auto_boxed.subgroup then
+    boxed.subgroup = auto_boxed.subgroup
+  else
+    error(recipe.name .. " requires an explicit boxed subgroup")
+  end
+
+  if auto_boxed.order then
+    boxed.order = auto_boxed.order
+  elseif auto_boxed.order == false then
+    boxed.order = nil
+  end
+
+  assert(recipe.energy_required, "recipe.energy_required is nil for " .. recipe.name)
+  boxed.energy_required = recipe.energy_required * energy_required_multiplier
+
+  -- Use provided boxed ingredients, or calculate automatically
+  -- For solids, replace with box if possible otherwise increase the amount
+  if auto_boxed.ingredients then
+    boxed.ingredients = auto_boxed.ingredients
+  else
+    for _, ingredient in pairs(boxed.ingredients) do
+      adjust_ingredient_or_product(ingredient, boxed_multiplier)
+    end
+  end
+
+  if auto_boxed.results then
+    boxed.results = auto_boxed.results
+  else
+    for _, result in pairs(boxed.results) do
+      adjust_ingredient_or_product(result, boxed_multiplier)
+    end
+  end
+
+  if auto_boxed.main_product then
+    boxed.main_product = auto_boxed.main_product
+
+  elseif recipe.main_product and BOXED_ITEM_MAPPING[recipe.main_product] then
+    boxed.main_product = BOXED_ITEM_MAPPING[recipe.main_product]
+  end
+
+  -- If we need to change something arbitrary
+  if auto_boxed.override then
+    for k, v in pairs(auto_boxed.override) do
+      boxed[k] = v
+    end
+  end
+
+  for _, field in ipairs(auto_boxed.remove_fields or {}) do
+    boxed[field] = nil
+  end
+
+  assert(not data.raw.recipe[boxed.name] and not generated_names[boxed.name],
+    "Duplicate boxed recipe: " .. boxed.name)
+  generated_names[boxed.name] = true
+  return boxed
+end
+
+local new_recipes = {}
+for _, recipe in pairs(data.raw.recipe) do
   local auto_boxed = recipe.auto_boxed
   if auto_boxed then
     recipe.auto_boxed = nil
-    local boxed = table.deepcopy(recipe)
-
-    local boxed_multiplier = auto_boxed.multiplier or 5
-    local energy_required_multiplier = auto_boxed.energy_required_multiplier or boxed_multiplier
-
-    if auto_boxed.name then
-      boxed.name = auto_boxed.name
-    else
-      boxed.name = boxed_recipe_name_for(recipe.name)
-    end
-
-    if auto_boxed.localised_name then
-      boxed.localised_name = auto_boxed.localised_name
-    elseif auto_boxed.localised_name == false then
-      boxed.localised_name = nil
-    elseif recipe.localised_name then
-      boxed.localised_name = {"recipe-name.nullius-boxed", recipe.localised_name}
-    end
-
-    if auto_boxed.icons then
-      -- When provided icons, use these directly
-      boxed.icons = auto_boxed.icons
-
-      -- Remove any existing single icon
-      if boxed.icon then
-        boxed.icon = nil
-        boxed.icon_size = nil
-      end
-
-    elseif auto_boxed.icons == false then
-      -- Remove all icons, to let the game fallback to the default icon for the recipe
-      boxed.icon = nil
-      boxed.icon_size = nil
-      boxed.icons = nil
-
-    elseif recipe.icons then
-      -- No icons set, but the reference recipe has icons.
-      -- So we copy and then scale to fit inside the box.
-
-      local icon_scale = auto_boxed.existing_icons_scale or 0.9
-      for _, icon in pairs(boxed.icons) do
-        local icon_size = icon.icon_size or 64
-        local default_scale = 32 / icon_size
-        icon.scale = (icon.scale or default_scale) * icon_scale
-        if icon.shift then
-          icon.shift[1] = icon.shift[1] * icon_scale
-          icon.shift[2] = icon.shift[2] * icon_scale
-        end
-      end
-    end
-
-    -- When the boxed recipe wants small details of certain icons changed.
-    -- Usually scale or shift that weren't calculated properly via existing_icons_scale
-    if auto_boxed.icon_override then
-      for i, override in pairs(auto_boxed.icon_override) do
-        for k, entry in pairs(override) do
-          boxed.icons[i][k] = entry
-        end
-      end
-    end
-
-    -- Add the box icon, when the recipe isn't using the game's fallback icons
-    if boxed.icons then
-      table.insert(boxed.icons, 1, auto_boxed.box_icon or {
-        icon = "__nullius-star__/graphics/icons/crate.png",
-        icon_size = 64,
-      })
-    end
-
-    boxed.categories = {}
-    if auto_boxed.category then
-      boxed.categories = {auto_boxed.category}
-    else
-      for _, category in ipairs(recipe.categories) do
-        local mapped = assert(BOXED_CATEGORY_MAPPING[category],
-          recipe.name .. " requires an explicit boxed category for " .. category)
-        table.insert(boxed.categories, mapped)
-      end
-    end
-
-    if auto_boxed.subgroup then
-      boxed.subgroup = auto_boxed.subgroup
-    else
-      error(recipe.name .. " requires an explicit boxed subgroup")
-    end
-
-    if auto_boxed.order then
-      boxed.order = auto_boxed.order
-    elseif auto_boxed.order == false then
-      boxed.order = nil
-    end
-
-    assert(recipe.energy_required, "recipe.energy_required is nil for " .. recipe.name)
-    boxed.energy_required = recipe.energy_required * energy_required_multiplier
-
-    -- Use provided boxed ingredients, or calculate automatically
-    -- For solids, replace with box if possible otherwise increase the amount
-    if auto_boxed.ingredients then
-      boxed.ingredients = auto_boxed.ingredients
-    else
-      for _, ingredient in pairs(boxed.ingredients) do
-        adjust_ingredient_or_product(ingredient, boxed_multiplier)
-      end
-    end
-
-    if auto_boxed.results then
-      boxed.results = auto_boxed.results
-    else
-      for _, result in pairs(boxed.results) do
-        adjust_ingredient_or_product(result, boxed_multiplier)
-      end
-    end
-
-    if auto_boxed.main_product then
-      boxed.main_product = auto_boxed.main_product
-
-    elseif recipe.main_product and BOXED_ITEM_MAPPING[recipe.main_product] then
-      boxed.main_product = BOXED_ITEM_MAPPING[recipe.main_product]
-    end
-
-    -- If we need to change something arbitrary
-    if auto_boxed.override then
-      for k, v in pairs(auto_boxed.override) do
-        boxed[k] = v
-      end
-    end
-
-    for _, field in ipairs(auto_boxed.remove_fields or {}) do
-      boxed[field] = nil
-    end
-
-    assert(not data.raw.recipe[boxed.name] and not generated_names[boxed.name],
-      "Duplicate boxed recipe: " .. boxed.name)
-    generated_names[boxed.name] = true
-    table.insert(new_recipes, boxed)
+    table.insert(new_recipes, make_boxed(recipe, auto_boxed))
   end
 end
-
 data:extend(new_recipes)
+
+return {make_boxed = make_boxed}

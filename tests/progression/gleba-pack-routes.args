@@ -1,0 +1,15 @@
+@tests/progression/gleba-kit-routes.args
+--available-machine
+nullius-hydro-plant-1
+--executor
+nullius-water-treatment=nullius-hydro-plant-1-bioreactor
+--recipe
+nullius-geology-pack=nullius-geology-pack-gleba
+--recipe
+nullius-climatology-pack=nullius-climatology-pack-gleba
+--recipe
+nullius-electrical-pack=nullius-electrical-pack-gleba
+--recipe
+nullius-ammonia=nullius-gleba-nitrogen-fixation
+--recipe
+nullius-nitrogen=nullius-gleba-air-separation

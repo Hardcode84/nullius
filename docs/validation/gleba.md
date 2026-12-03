@@ -79,7 +79,7 @@ The nutrient filter's fixed recipe therefore selects Gleba air, and the scenario
 
 ## Gleba chemistry
 
-`gleba-chemistry`, Factorio 2.1.25 (150 assertions, tick 17,874): every Gleba-only Biogeochemistry recipe stays locked at Nutrient Technology. A nutrient Lab 1 on Gleba spends exactly the research's biochemistry packs and finishes Biogeochemistry at tick 8,574, which unlocks every listed recipe. Then, on Gleba without electricity, one batch each of sulfidation, acid liquor, hydrogen sulfide splitting, sulfur oxidation, neutralization, gypsum decomposition, sulfur dioxide reduction and digestate pyrolysis in chemical plant and flotation cell bioreactors, iron sulfide reduction in a nutrient furnace, and steel from local oxygen in a nutrient foundry each finish with their exact outputs. So do leach residue washing, causticization and boxed causticization in hydro plant bioreactors, salt cake and the Deacon process in chemical plant bioreactors, hydrochloric stripping in a nutrient distillery, and lime burning in a nutrient medium furnace.
+`gleba-chemistry`, Factorio 2.1.25 (163 assertions, tick 17,874): every Gleba-only Biogeochemistry recipe stays locked at Nutrient Technology. A nutrient Lab 1 on Gleba spends exactly the research's biochemistry packs and finishes Biogeochemistry at tick 8,574, which unlocks every listed recipe. Then, on Gleba without electricity, one batch each of sulfidation, acid liquor, hydrogen sulfide splitting, sulfur oxidation, neutralization, gypsum decomposition, sulfur dioxide reduction, nitrogen fixation and digestate pyrolysis in chemical plant and flotation cell bioreactors, iron sulfide reduction in a nutrient furnace, and steel from local oxygen in a nutrient foundry each finish with their exact outputs. So do leach residue washing, causticization and boxed causticization in hydro plant bioreactors, salt cake and the Deacon process in chemical plant bioreactors, hydrochloric stripping in a nutrient distillery, and lime burning in a nutrient medium furnace.
 
 | Contract | Result |
 |---|---|
@@ -92,6 +92,19 @@ The nutrient filter's fixed recipe therefore selects Gleba air, and the scenario
 | `chlorine-recovery-closure.args` | Hydrochloric stripping and the Deacon process close at Sulfur Processing 2 on the Nauvis boundary |
 | `bulk-alkali-processing.args` | Boxed sodium hydroxide from boxed causticization closes at Bulk Alkali Processing on the Nauvis boundary; at Alkali Processing or Mass Production 5 alone it fails |
 | `gleba-bulk-alkali-processing.args` | Boxed causticization from boxed natron and gypsum lime closes on the Gleba boundary at Biogeochemistry and Bulk Alkali Processing without electricity |
+
+## Ordinary science
+
+`gleba-basic-packs`, Factorio 2.1.25 (100 assertions, tick 6,502): Biogeochemistry opens the geology, climatology and electrical assays while the chemical assay stays locked until Experimental Chemistry and the boxed assays until Mass Production 7. On Gleba without electricity, one batch each finishes with exactly one pack: geology in a nutrient crusher, climatology in a hydro plant bioreactor, the ordinary mechanical pack in a nutrient small assembler, and the electrical and chemical assays in chemical plant bioreactors built from blueprint ghosts that carry the recipe. Each boxed assay makes one box of packs in the same machines. The same ghosts built on Nauvis lose the electrical and chemical assays and their boxed recipes. A nutrient Lab 1 spends one pack of each of the five on exactly one Metallurgy 3 unit.
+
+| Contract | Result |
+|---|---|
+| `gleba-mechanical-pack.args` | The ordinary mechanical pack closes from silica motors at Nutrient Technology on the Gleba boundary without electricity |
+| `gleba-basic-packs.args` | Geology, climatology and electrical packs and ammonia close at Biogeochemistry on the Gleba boundary without electricity |
+| `gleba-chemical-pack.args` | The chemical assay closes at Biogeochemistry and Experimental Chemistry on the Gleba boundary without electricity; at Biogeochemistry alone it fails on Experimental Chemistry and its closure |
+| `gleba-boxed-packs.args` | Boxed geology, climatology, electrical and chemical assays and the ordinary boxed mechanical pack close at Mass Production 7 on the Gleba boundary without electricity, from local materials packaged in a nutrient boxer |
+
+The boxed contract declares the boxer and medium assembler available. On the Gleba boundary at Mass Production 7 neither closes without electricity: the boxer needs bulk inserters, whose bearings need ceramic powder from a medium furnace 2, and Small Assembler 2, whose fabrication tool needs capacitors from bauxite alumina. That machine chain belongs to the Gleba industrial campaign to Physics, together with the checkpoints between Nutrient Technology and Experimental Chemistry.
 
 ## Biochemistry 1
 
