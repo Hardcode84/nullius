@@ -1,7 +1,10 @@
+from concurrent.futures import wait
 from contextlib import redirect_stdout
 from io import StringIO
 import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -95,22 +98,55 @@ class FactorioTestRunnerTests(unittest.TestCase):
                 "schema": 1, "until_tick": 30000, "multiplayer": True,
             }))
             with patch("tools.run_factorio_tests.SCENARIOS", scenarios):
-                self.assertEqual(deadline_for(SimpleNamespace(until_tick=None), "shared-body"), 30000)
-                self.assertEqual(deadline_for(SimpleNamespace(until_tick=10), "shared-body"), 10)
+                self.assertEqual(deadline_for(SimpleNamespace(until_tick=None), metadata_for("shared-body")), 30000)
+                self.assertEqual(deadline_for(SimpleNamespace(until_tick=10), metadata_for("shared-body")), 10)
                 with self.assertRaisesRegex(TestFailure, "maximum"):
-                    deadline_for(SimpleNamespace(until_tick=32001), "shared-body")
+                    deadline_for(SimpleNamespace(until_tick=32001), metadata_for("shared-body"))
                 metadata.write_text(json.dumps({"schema": 1, "until_tick": 32001}))
                 with self.assertRaisesRegex(TestFailure, "maximum 32000"):
-                    deadline_for(SimpleNamespace(until_tick=10), "shared-body")
+                    deadline_for(SimpleNamespace(until_tick=10), metadata_for("shared-body"))
                 metadata.write_text(json.dumps({
                     "schema": 1, "until_tick": 30000, "multiplayer": "true",
                 }))
                 with self.assertRaisesRegex(TestFailure, "multiplayer metadata"):
-                    deadline_for(SimpleNamespace(until_tick=None), "shared-body")
+                    deadline_for(SimpleNamespace(until_tick=None), metadata_for("shared-body"))
                 metadata.write_text(json.dumps({"schema": 1, "until_tick": 10,
                                                  "timeout_seconds": 0}))
                 with self.assertRaisesRegex(TestFailure, "timeout_seconds"):
                     metadata_for("shared-body")
+
+    def test_auto_reserves_slots_through_multiplayer_completion(self):
+        from tools.run_factorio_tests import main
+
+        cases = ["multi-a", "single-a", "single-b", "multi-b"]
+
+        def metadata(case):
+            return {"until_tick": 12, "multiplayer": case.startswith("multi")}
+
+        def run_case(args, case):
+            return {"case": case, "status": "pass"}
+
+        for arguments, expected in (
+                (["-n", "auto"], [[0, 1], [2, 3]]),
+                (["--worker-slots", "2"], [[0], [1, 2], [3]]),
+                (["-n", "2"], [[0, 1], [2, 3]]),
+                (["-n", "4"], [[0, 1, 2, 3]])):
+            batches = []
+
+            def finish_batch(futures, return_when):
+                batches.append(sorted(futures.values()))
+                return wait(futures)
+
+            with (self.subTest(arguments=arguments),
+                  patch.object(sys, "argv", ["runner", *arguments, "--json", *cases]),
+                  patch("tools.run_factorio_tests.auto_worker_budget", return_value=9),
+                  patch("tools.run_factorio_tests.metadata_for", side_effect=metadata),
+                  patch("tools.run_factorio_tests.run_case", side_effect=run_case),
+                  patch("tools.run_factorio_tests.wait", side_effect=finish_batch),
+                  redirect_stdout(StringIO()) as output):
+                self.assertEqual(main(), 0)
+                self.assertEqual(batches, expected)
+                self.assertEqual([r["case"] for r in json.loads(output.getvalue())["results"]], cases)
 
     def test_scenario_wall_clock_timeout(self) -> None:
         default = SimpleNamespace(timeout_seconds=None)
@@ -207,6 +243,32 @@ class FactorioTestRunnerTests(unittest.TestCase):
                 json.loads(destination.read_text()),
                 {"status": "pass", "passed": 2},
             )
+
+    def test_preflight_failure_round_trips_as_a_suite_without_cases(self):
+        runner = Path(__file__).resolve().parents[1] / "tools/run_factorio_tests.py"
+        with tempfile.TemporaryDirectory() as directory:
+            result = Path(directory) / "preflight.json"
+            first = subprocess.run([sys.executable, runner, "absent-scenario", "--result-json", result],
+                                   text=True, capture_output=True)
+            self.assertEqual(first.returncode, 1)
+            suite = json.loads(result.read_text())
+            self.assertEqual((suite["results"], suite["passed"], suite["failed"]), ([], 0, 0))
+            self.assertIn("scenario not found", suite["error"])
+            self.assertGreaterEqual(suite["wall_time_seconds"], 0)
+            for flags in ([], ["--json"]):
+                replay = subprocess.run([sys.executable, runner, "--read-result", result, *flags],
+                                        text=True, capture_output=True)
+                self.assertEqual(replay.returncode, 1)
+                self.assertIn("scenario not found", replay.stderr + replay.stdout)
+                self.assertNotIn("Traceback", replay.stderr)
+
+    def test_subprocess_timeout_keeps_its_log(self):
+        from tools.run_factorio_tests import run_factorio
+        with tempfile.TemporaryDirectory() as directory:
+            log = Path(directory) / "compile.log"
+            with self.assertRaises(subprocess.TimeoutExpired):
+                run_factorio([sys.executable, "-uc", "import time; print('started'); time.sleep(20)"], log, 1)
+            self.assertEqual(log.read_text(), "started\n")
 
     def test_completion_line_includes_duration(self) -> None:
         output = StringIO()

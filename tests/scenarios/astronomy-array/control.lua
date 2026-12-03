@@ -135,6 +135,7 @@ script.on_nth_tick(300,function()
   check(nauvis.count_entities_filtered{name=fields,position={-64,0},radius=32}==4,'fields follow the teleport')
   check(nauvis.count_entities_filtered{name=fields,position=old,radius=32}==0,'old fields removed')
   remote.call('nullius-test-astronomy','rebuild')
+  near(e.crafting_speed,1/math.sqrt(2),'rebuild restores merged array share')
   check(storage.surfaces.nauvis.count_entities_filtered{name='nullius-dish-collision-horizontal'}==4,'one field set per dish after rebuild')
   helpers.write_file('factorio-tests/'..CASE..'.json',helpers.table_to_json{schema=1,case=CASE,status='pass',tick=game.tick,
    failure_count=0,assertions=storage.assertions,factorio_version=script.active_mods.base,observations=storage.observations},false)

@@ -37,6 +37,14 @@ class CheckpointActionsTest(unittest.TestCase):
             row = action_rows(data, {}, [[1, kind, 1, [[material]]]], products, {'box'}, set())[0]
             self.assertFalse(row['witnesses'])
 
+    def test_visible_zero_yield_cannot_record_hidden_production(self):
+        data = {'recipe': {'hidden': {'hide_from_stats': True, 'result': 'part'},
+                           'visible': {'results': [{'name': 'part', 'amount': 1,
+                                                    'independent_probability': 0}]}}}
+        row = action_rows(data, {}, [[1, 1, 16, [['part']]]], {'part': {'source': 'hidden'}},
+                          {'hidden', 'visible'}, set())[0]
+        self.assertFalse(row['witnesses'])
+
 
 if __name__ == '__main__':
     unittest.main()

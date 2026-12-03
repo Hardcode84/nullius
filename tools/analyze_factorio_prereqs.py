@@ -26,7 +26,7 @@ from run_factorio_tests import (
 )
 
 
-from factorio_schema import recipe_categories, deterministic_product
+from factorio_schema import recipe_categories, deterministic_product, possible_product, product_amount_bounds
 from factorio_package import workspace_target
 if __package__:
     from . import run_directories
@@ -87,10 +87,9 @@ def deterministic_amount(entry: Prototype) -> float:
         raise TestFailure(
             f"probabilistic amount is not an exact contract: {entry['name']}"
         )
-    if "amount" in entry:
-        return float(entry["amount"])
-    if entry.get("amount_min") == entry.get("amount_max"):
-        return float(entry["amount_min"])
+    low, high = product_amount_bounds(entry)
+    if low == high:
+        return float(low)
     raise TestFailure(f"ranged amount is not an exact contract: {entry['name']}")
 
 
@@ -193,10 +192,10 @@ def recipe_results(recipe: Prototype) -> list[Prototype]:
 def recipe_primary_products(recipe: Prototype) -> list[str]:
     """Return products that may implicitly select this recipe as their route."""
     main_product = recipe.get("main_product")
-    if main_product:
-        return [main_product]
     results = recipe_results(recipe)
-    if len(results) == 1:
+    if main_product:
+        return [main_product] if any(p["name"] == main_product and possible_product(p) for p in results) else []
+    if len(results) == 1 and possible_product(results[0]):
         return [results[0]["name"]]
     return []
 
@@ -447,6 +446,8 @@ def describe_research_closures(data: Prototype, names: list[str]) -> list[Protot
         triggered = []
         for member in sorted(closure):
             unit = technologies[member].get("unit")
+            if member.startswith("nullius-checkpoint-"):
+                continue
             if unit is None:
                 triggered.append(member)
                 continue
@@ -486,7 +487,7 @@ def find_electric_required_paths(
                 continue
             visited.add(product)
             step = steps.get(product)
-            if step is None or step.get("producer", "").startswith("<spoil:"):
+            if step is None:
                 continue
             executor = step.get("executor") or {}
             if (executor.get("energy_source") or {}).get("type") == "electric":
@@ -527,7 +528,7 @@ def minable_results(prototype: Prototype) -> list[Prototype]:
     if minable.get("results"):
         return minable["results"]
     if minable.get("result"):
-        return [{"type": "item", "name": minable["result"], "amount": 1}]
+        return [{"type": "item", "name": minable["result"], "amount": minable.get("count", 1)}]
     return []
 
 
@@ -714,7 +715,7 @@ def find_dependency_paths(
                 f"dependency-query recipe does not exist: {recipe_name}"
             )
         if product not in {
-            result["name"] for result in recipe_results(recipe)
+            result["name"] for result in recipe_results(recipe) if possible_product(result)
         }:
             raise TestFailure(
                 f"dependency-query recipe {recipe_name} does not produce {product}"
@@ -835,6 +836,7 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
         defaultdict(lambda: defaultdict(list))
     )
 
+    outputs = {}
     for recipe_name, recipe in recipes.items():
         allowed_categories = set(recipe_categories(recipe)) - IGNORED_RECIPE_CATEGORIES - forbidden_categories
         if not allowed_categories:
@@ -842,8 +844,9 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
         if recipe.get("hidden") or not allowed_on_surface(recipe, surface_properties):
             continue
         eligible_recipes.add(recipe_name)
-        for result in recipe_results(recipe):
-            producers[result["name"]].append(recipe_name)
+        outputs[recipe_name] = [result["name"] for result in recipe_results(recipe) if possible_product(result)]
+        for product in outputs[recipe_name]:
+            producers[product].append(recipe_name)
 
     recipe_overrides = dict(getattr(args, "recipe", []))
     for product, recipe_name in recipe_overrides.items():
@@ -851,7 +854,7 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
         if recipe is None:
             raise TestFailure(f"selected recipe does not exist: {recipe_name}")
         if product not in {
-            result["name"] for result in recipe_results(recipe)
+            result["name"] for result in recipe_results(recipe) if possible_product(result)
         }:
             raise TestFailure(
                 f"selected recipe {recipe_name} does not produce {product}"
@@ -904,6 +907,8 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
             if not isinstance(prototype, dict):
                 continue
             for result in minable_results(prototype):
+                if not possible_product(result):
+                    continue
                 extraction_sources[result["name"]].append(
                     f"{prototype_type}:{prototype_name}"
                 )
@@ -1037,11 +1042,11 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
         states: dict[str, tuple[frozenset[str], int]],
     ) -> list[tuple[str, tuple[frozenset[str], int]]]:
         characters = sorted(set(character_categories.get(category, [])))
-        if characters and category not in machine_only_categories:
+        override = executor_overrides.get(category)
+        if characters and override is None and category not in machine_only_categories:
             return [(f"<character:{characters[0]}>", (frozenset(), 0))]
         candidates: list[tuple[str, tuple[frozenset[str], int]]] = []
         # An exact executor also selects the item that places it.
-        override = executor_overrides.get(category)
         for item_name in sorted(set(category_machines.get(category, []))):
             entities = category_machine_entities.get(category, {}).get(item_name, [])
             if override is not None and override not in {name for _, name in entities}:
@@ -1118,8 +1123,7 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
                     default=-1,
                 ),
             )
-            for result in recipe_results(recipe):
-                product = result["name"]
+            for product in outputs[recipe_name]:
                 if product not in production_state or state_key(
                     candidate_state
                 ) < state_key(production_state[product]):
@@ -1227,7 +1231,7 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
             return labels, []
         if requested_recipe is not None:
             if missing_technologies(requested_recipe) is None:
-                return labels, spoil
+                return labels, []
             names = [requested_recipe]
         else:
             names = [
@@ -2249,11 +2253,16 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def main() -> int:
-    args = parse_arguments()
+def main(argv: list[str] | None = None, *, resolved_data: Prototype | None = None) -> int:
+    args = parse_arguments(argv)
     run_directory: Path | None = None
     try:
-        data, run_directory = dump_resolved_data(args)
+        if resolved_data is None:
+            data, run_directory = dump_resolved_data(args)
+        elif args.prototype_overlay:
+            data = {kind: prototypes.copy() for kind, prototypes in resolved_data.items()}
+        else:
+            data = resolved_data
         merge_prototype_overlay(data, args.prototype_overlay)
         if (
             args.describe_recipe

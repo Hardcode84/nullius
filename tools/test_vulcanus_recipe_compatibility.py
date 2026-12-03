@@ -1,60 +1,59 @@
 #!/usr/bin/env python3
-"""Check Vulcanus entity recipes on Factorio 2.0 and 2.1 with Space Age."""
+"""Exercise the five Vulcanus entity recipes on the current or historical mod."""
 import argparse
 import json
-import re
 from pathlib import Path
-from run_factorio_tests import prepare_config, run_factorio, supported_factorio_version, TestFailure
+import subprocess
+from types import SimpleNamespace
+import zipfile
+
+from build_release import prepare_release_mods
+from run_factorio_tests import (
+    MOD_UNDER_TEST, REPOSITORY, SCENARIOS, TEST_SUPPORT_MOD, TestFailure,
+    default_dependency_mods, execute, metadata_for, prepare_config, run_factorio,
+    supported_factorio_version, tail,
+)
 import run_directories
 
-ROOT = Path(__file__).resolve().parents[1]
+CASE = "vulcanus-entity-recipes"
 
 
 def run(factorio):
-    metadata = json.loads((factorio.resolve().parents[2] / "data/base/info.json").read_text())
-    version = supported_factorio_version(".".join(metadata["version"].split(".")[:2]))
+    installation = factorio.resolve().parents[2]
+    version = json.loads((installation / "data/base/info.json").read_text())["version"]
+    series = supported_factorio_version(".".join(version.split(".")[:2]))
     work = run_directories.create("vulcanus-recipe-compat-")
-    mod = work / "mods/nullius-star"
-    (mod / "scenarios").mkdir(parents=True)
-    (mod / "info.json").write_text(json.dumps({
-        "name": "nullius-star", "version": "0.0.3", "factorio_version": version,
-        "title": "Vulcanus recipe fixture", "author": "tests", "dependencies": ["base", "space-age"],
-        "space_travel_required": True,
-    }))
-    names = ["base", "space-age", "quality", "elevated-rails", "nullius-star"]
-    if version == "2.1":
-        names.append("recycler")
-    (work / "mods/mod-list.json").write_text(json.dumps({"mods": [{"name": name, "enabled": True} for name in names]}))
-    source = (ROOT / "nullius-star/prototypes/planet/vulcanus-entities.lua").read_text()
-    blocks = re.findall(r'^  \{\n    type = "recipe",.*?^  \}', source, re.M | re.S)
-    if len(blocks) != 5:
-        raise TestFailure("Expected five Vulcanus entity recipe records")
-    header = source.split("-- Vulcanus-specific entities:", 1)[0]
-    (mod / "vulcanus-entity-source.lua").write_text(header + "extend_vulcanus_entities({\n" + ",\n".join(blocks) + "\n})\n")
-    for target, source_path in (
-        ("factorio-version.lua", "nullius-star/factorio-version.lua"),
-        ("prototypes/entity/hide-fluid-connections.lua", "nullius-star/prototypes/entity/hide-fluid-connections.lua"),
-        ("fixture.lua", "tests/compatibility/vulcanus-entity-recipes.lua"),
-        ("void-products.lua", "tests/factorio-test-support/void-products.lua"),
-        ("executor.lua", "tests/factorio-test-support/vulcanus-entity-recipes.lua"),
-        ("scenarios/vulcanus-entity-recipes", "tests/scenarios/vulcanus-entity-recipes"),
-        ("scenarios/fluid-api.lua", "tests/scenarios/fluid-api.lua"),
-    ):
-        (mod / target).parent.mkdir(parents=True, exist_ok=True)
-        (mod / target).symlink_to(ROOT / source_path, target_is_directory=(ROOT / source_path).is_dir())
-    (mod / "data.lua").write_text('data:extend({{type="recipe-category",name="nullius-liquid-void"},{type="recipe-category",name="nullius-gas-void"},{type="recipe-category",name="nullius-power-sink"}})\nrequire("fixture")\nrequire("void-products")\nrequire("executor")\n')
-    config = prepare_config(work, factorio)
-    common = [str(factorio), "--config", str(config), "--mod-directory", str(work / "mods"), "--disable-audio"]
-    for label, options in (
-        ("dump", ["--dump-data"]),
-        ("compile", ["--scenario2map", "nullius-star/vulcanus-entity-recipes"]),
-        ("run", ["--load-game", str(work / "saves/nullius-star/vulcanus-entity-recipes.zip"), "--until-tick", "965"]),
-    ):
-        result = run_factorio(common + options, work / f"{label}.log", 180)
-        if result.returncode:
-            raise TestFailure(f"{label} failed; artifacts: {work}\n{result.stdout[-5000:]}")
-    result = json.loads((work / "script-output/factorio-tests/vulcanus-entity-recipes.json").read_text())
-    assert result["status"] == "pass" and result["recipes"] == 5, result
+    if series == "2.1":
+        args = SimpleNamespace(factorio=factorio, dependency_mod_directory=default_dependency_mods(),
+                               mod_under_test=MOD_UNDER_TEST, until_tick=None, timeout_seconds=180)
+        result = execute(args, CASE, work)
+    else:
+        archive = work / "nullius-star_0.0.3.zip"
+        subprocess.run(["git", "archive", "--format=zip", "-o", str(archive), "v0.0.3", "nullius-star"],
+                       cwd=REPOSITORY, check=True)
+        mods = work / "mods"
+        prepare_release_mods(mods, installation / "mods", archive, historical_quality=True)
+        (mods / archive.name).unlink()
+        with zipfile.ZipFile(archive) as source:
+            source.extractall(mods)
+        mod = mods / "nullius-star"
+        (mod / "scenarios").symlink_to(SCENARIOS, target_is_directory=True)
+        (mod / "factorio-version.lua").symlink_to(MOD_UNDER_TEST / "factorio-version.lua")
+        with (mod / "data-final-fixes.lua").open("a") as final:
+            for fixture in ("void-products", CASE):
+                (mod / (fixture + ".lua")).symlink_to(TEST_SUPPORT_MOD / (fixture + ".lua"))
+                final.write(f'\nrequire("{fixture}")\n')
+        common = [str(factorio), "--config", str(prepare_config(work, factorio)),
+                  "--mod-directory", str(mods), "--disable-audio"]
+        save = work / "saves/nullius-star" / (CASE + ".zip")
+        for label, options in (("compile", ["--scenario2map", "nullius-star/" + CASE]),
+                               ("run", ["--load-game", str(save), "--until-tick", str(metadata_for(CASE)["until_tick"])])):
+            log = work / (label + ".log")
+            if run_factorio(common + options, log, 180).returncode:
+                raise TestFailure(f"{label} failed; artifacts: {work}\n{tail(log)}")
+        result = json.loads((work / "script-output/factorio-tests" / (CASE + ".json")).read_text())
+    if result["status"] != "pass" or result["recipes"] != 5:
+        raise TestFailure(f"Vulcanus recipe contract failed: {result}")
     return {"artifacts": str(work), **result}
 
 

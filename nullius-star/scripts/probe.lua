@@ -136,54 +136,129 @@ local function spawn_android(surface, pos, force)
   return android
 end
 
--- Landing stock belongs to a force. The body is shared by that force.
-function probe.get_landing(force, planet_name)
-  local landings = storage.nullius_probe_landings
-  local planets = landings and landings[force.index]
-  return planets and planets[planet_name or "nullius-vulcanus"]
+-- A merged force keeps each landing. Prefer the player's current body, then an idle body.
+function probe.get_landing(force, planet_name, player)
+  local planets = (storage.nullius_probe_landings or {})[force.index]
+  local records = planets and planets[planet_name or "nullius-vulcanus"]
+  if not records then return nil end
+  local idle, occupied
+  for _, record in ipairs(records) do
+    local body = record.android
+    if body and body.valid and body.force == force then
+      if player and body.player == player then return record end
+      if not body.player then idle = idle or record else occupied = occupied or record end
+    end
+  end
+  return idle or occupied or records[1]
 end
 
 function probe.attach_player(player)
-  for _, planet_name in ipairs({"nullius-vulcanus", "nullius-fulgora", "nullius-gleba"}) do
-    local landing = probe.get_landing(player.force, planet_name)
-    local android = landing and landing.android
-    if android and android.valid then
-      add_body_to_queue(player, android)
-      if not android.player then
-        android.associated_player = nil
-        add_chart_tag(player, android)
+  local planets = (storage.nullius_probe_landings or {})[player.force.index]
+  for _, records in pairs(planets or {}) do
+    for _, record in ipairs(records) do
+      local body = record.android
+      if body and body.valid and body.force == player.force then
+        add_body_to_queue(player, body)
+        if not body.player then
+          body.associated_player = nil
+          add_chart_tag(player, body)
+        end
+      end
+    end
+  end
+end
+
+-- Keep probe names when the source force loses its chart tags.
+function probe.release_tags(force)
+  local planets = (storage.nullius_probe_landings or {})[force.index]
+  local tags = storage.nullius_android_tag
+  if not planets or not tags then return end
+  for _, records in pairs(planets) do
+    for _, record in ipairs(records) do
+      local tag = tags[record.unit]
+      if tag and tag.valid then
+        local name = tag.text
+        remove_body_tag(record.unit)
+        storage.nullius_android_name = storage.nullius_android_name or {}
+        storage.nullius_android_name[record.unit] = name
+      end
+    end
+  end
+end
+
+local function append_landings(target, planet, records)
+  if target[planet] then
+    for _, record in ipairs(records) do table.insert(target[planet], record) end
+  else
+    target[planet] = records
+  end
+end
+
+function probe.merge_landings(source_index, destination)
+  local landings = storage.nullius_probe_landings
+  if not landings then return end
+  local target = landings[destination.index] or {}
+  for planet, records in pairs(landings[source_index] or {}) do
+    append_landings(target, planet, records)
+  end
+  landings[source_index] = nil
+  if next(target) then
+    landings[destination.index] = target
+    for _, player in pairs(destination.players) do probe.attach_player(player) end
+  end
+end
+
+local function find_body(unit)
+  for _, planets in pairs(storage.nullius_probe_landings or {}) do
+    for _, records in pairs(planets) do
+      for _, record in ipairs(records) do
+        if record.unit == unit then return record end
       end
     end
   end
 end
 
 function probe.is_body(unit)
-  for _, planets in pairs(storage.nullius_probe_landings or {}) do
-    for _, landing in pairs(planets) do
-      if landing.unit == unit then return true end
-    end
-  end
-  return false
+  return find_body(unit) ~= nil
 end
 
 function probe.replace_body(oldunit, newchar)
-  for _, planets in pairs(storage.nullius_probe_landings or {}) do
-    for _, landing in pairs(planets) do
-      if landing.unit == oldunit then
-        landing.android = newchar
-        landing.unit = newchar.unit_number
-      end
-    end
+  local record = find_body(oldunit)
+  if record then
+    record.android = newchar
+    record.unit = newchar.unit_number
   end
 end
 
--- Cold configuration-change path: published releases stored one Vulcanus
--- record per force. Retain empty records so destroyed probes cannot respawn.
+-- Keep prior-release landings, including empty records for a lost probe.
 function probe.migrate_landings()
-  for force, landings in pairs(storage.nullius_probe_landings or {}) do
-    if landings.android or landings.unit or next(landings) == nil then
-      storage.nullius_probe_landings[force] = {["nullius-vulcanus"] = landings}
+  local landings = storage.nullius_probe_landings or {}
+  local transferred = {}
+  for index, planets in pairs(landings) do
+    if planets.android or planets.unit or next(planets) == nil then
+      planets = {["nullius-vulcanus"] = planets}
+      landings[index] = planets
     end
+    for planet, record in pairs(planets) do
+      if not record[1] then
+        local body = record.android
+        if body and body.valid and body.force.index ~= index then
+          -- A prior release kept the deleted force's index after a merge.
+          local owner = body.force.index
+          transferred[owner] = transferred[owner] or {}
+          append_landings(transferred[owner], planet, {record})
+          planets[planet] = nil
+        else
+          planets[planet] = {record}
+        end
+      end
+    end
+    if not game.forces[index] or not next(planets) then landings[index] = nil end
+  end
+  for index, planets in pairs(transferred) do
+    local target = landings[index] or {}
+    for planet, records in pairs(planets) do append_landings(target, planet, records) end
+    landings[index] = target
   end
 end
 
@@ -207,9 +282,7 @@ function probe.on_probe_researched(tech_name, force)
     end
     storage.nullius_probe_landings = storage.nullius_probe_landings or {}
     storage.nullius_probe_landings[force.index] = storage.nullius_probe_landings[force.index] or {}
-    storage.nullius_probe_landings[force.index][planet_name] = {
-      android = android, unit = android.unit_number,
-    }
+    storage.nullius_probe_landings[force.index][planet_name] = {{android = android, unit = android.unit_number}}
     force.chart(surface, {{-64, -64}, {64, 64}})
     force.print({"nullius-probe.activated", {"space-location-name." .. planet_name}})
   end

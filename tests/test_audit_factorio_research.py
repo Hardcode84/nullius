@@ -43,6 +43,9 @@ class ResearchAuditTests(unittest.TestCase):
         self.assertEqual(report['science_gate_gaps'][0]['technology'], 'science')
         self.assertEqual(report['checkpoint_gaps'], [])
         self.assertEqual(report['checkpoints'][0]['status'], 'gate_open')
+        data['recipe']['body']['results'][0]['shared_probability'] = {'min': .5, 'max': .5}
+        report = audit(data, runtime, {'milestones': [], 'supply_rates_per_minute': [120], 'largest_costs': 1})
+        self.assertEqual(report['checkpoints'][0]['status'], 'missing_action_gate')
 
 
 if __name__ == '__main__':

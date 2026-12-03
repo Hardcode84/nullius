@@ -44,7 +44,8 @@ local CARGO = {
   "nullius-tree", "nullius-tree-seed", "nullius-wood", "nullius-wood-chip", "nullius-box-wood-chip",
 }
 
-script.on_nth_tick(30, function()
+script.on_nth_tick(30, function(event)
+  if event.tick == 0 then return end
   script.on_nth_tick(30, nil)
   local ROCKET_LIFT = prototypes.utility_constants.default_rocket_lift_weight
   local failures = {}
@@ -53,6 +54,7 @@ script.on_nth_tick(30, function()
     assertions = assertions + 1
     if not ok then failures[#failures + 1] = message end
   end
+  check(prototypes.item["factorio-test-weight-product"].weight == 2000, "combined probability cargo weight")
   local observations = {rocket_lift_weight = ROCKET_LIFT, items = {}}
   for _, name in ipairs(CARGO) do
     local item = prototypes.item[name]
@@ -87,7 +89,8 @@ script.on_nth_tick(30, function()
     "boxed media cannot increase blanks per launch")
   local function expected_count(product)
     local amount = product.amount or (product.amount_min + product.amount_max) / 2
-    return amount * (product.probability or 1) + (product.extra_count_fraction or 0)
+    local shared = product.shared_probability
+    return (amount + (product.extra_count_fraction or 0)) * product.independent_probability * (shared.max - shared.min)
   end
   observations.rule_items, observations.loop_defaults = 0, {}
   for name, item in pairs(prototypes.item) do

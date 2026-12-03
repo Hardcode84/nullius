@@ -243,6 +243,35 @@ script.on_nth_tick(30, function(event)
     check(completed == nil and message[1] == "nullius-probe.body-unavailable", "destroyed body was recreated")
     call("activate", a.force)
     stock()
+    local source = game.forces["probe-other-force"]
+    storage.source_index = source.index
+    local source_tag = source.find_chart_tags(storage.other_body.surface,
+      {{storage.other_body.position.x-0.1, storage.other_body.position.y-0.1},
+       {storage.other_body.position.x+0.1, storage.other_body.position.y+0.1}})[1]
+    check(source_tag, "missing source probe tag")
+    source_tag.text = "Inherited probe"
+    remote.call("nullius-test-bodies", "activate", source, other_destination)
+    game.merge_forces(source, a.force)
+    storage.stage = "merged"
+  elseif stage == "merged" then
+    check(snapshot(a).body == storage.other_body, "the surviving probe was lost in the merge")
+    local inherited_tags = a.force.find_chart_tags(storage.other_body.surface,
+      {{storage.other_body.position.x-0.1, storage.other_body.position.y-0.1},
+       {storage.other_body.position.x+0.1, storage.other_body.position.y+0.1}})
+    check(#inherited_tags == 1 and inherited_tags[1].text == "Inherited probe", "merged probe lost its chart tag name")
+    check(snapshot(a).nodes[storage.other_body.unit_number], "merged body missing from destination player's queue")
+    check(call("quick_start", a.index) ~= nil and a.character == storage.other_body, "merged body cannot be used")
+    call("activate", a.force)
+    local surface = game.planets[planet_name].surface
+    check(surface.count_entities_filtered{name="nullius-landing-main", force=a.force} == 2, "merge repeated a landing")
+    remote.call("nullius-test-bodies", "quick_start", a.index, other_destination)
+    check(a.character.unit_number == storage.other_planet_unit, "merge changed the default live probe")
+    remote.call("nullius-test-bodies", "quick_start", b.index, other_destination)
+    check(b.character ~= a.character and b.character.surface == a.character.surface, "second live probe is inaccessible")
+    local next_force = game.create_force("probe-next-force")
+    check(next_force.index == storage.source_index, "fixture did not reuse the merged force's index")
+    call("activate", next_force)
+    check(surface.count_entities_filtered{name="nullius-landing-main", force=next_force} == 1, "new force lost its landing")
     helpers.write_file("factorio-tests/" .. CASE .. ".json", helpers.table_to_json{
       schema = 1, case = CASE, status = "pass", failure_count = 0,
       assertions = storage.assertions, tick = game.tick,

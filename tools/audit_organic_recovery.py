@@ -25,7 +25,7 @@ def audit(data, config):
             for product in prereqs.recipe_results(recipe):
                 if product.get('type', 'item') != 'item':
                     continue
-                if product.get('probability', product.get('independent_probability', 1)) == 0:
+                if not prereqs.possible_product(product):
                     continue
                 target = product['name']
                 if target in protected:

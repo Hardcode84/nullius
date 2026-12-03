@@ -65,7 +65,11 @@ local function setup(spec)
   local rows = rows_of(spec)
   local half_width = #rows * SPACING / 2 + 10
   local surface = game.surfaces.nauvis
-  surface.request_to_generate_chunks({0, 0}, math.ceil(half_width / 32) + 1)
+  for chunk_x = math.floor(-half_width / 32), math.floor(half_width / 32) do
+    for chunk_y = -1, 0 do
+      surface.request_to_generate_chunks({chunk_x * 32, chunk_y * 32}, 0)
+    end
+  end
   surface.force_generate_chunk_requests()
   local area = {{-half_width, -12}, {half_width, 12}}
   local tiles = {}

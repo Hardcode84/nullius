@@ -3,7 +3,7 @@
 import argparse
 import json
 from pathlib import Path
-from run_factorio_tests import prepare_config, run_factorio, TestFailure
+from run_factorio_tests import prepare_config, run_factorio, TestFailure, tail
 import run_directories
 
 def main():
@@ -30,7 +30,7 @@ end
     common=[str(args.factorio),'--config',str(config),'--mod-directory',str(work/'mods')]
     for label, options in [('compile',['--scenario2map','loot-probe/probe']),('run',['--load-game',str(work/'saves/loot-probe/probe.zip'),'--until-tick','2'])]:
         result=run_factorio(common+options,work/f'{label}.log',180)
-        if result.returncode: raise TestFailure(result.stdout[-4000:])
+        if result.returncode: raise TestFailure(tail(work / f'{label}.log'))
     print(json.dumps({'artifacts':str(work),'histograms':json.loads((work/'script-output/loot-fractions.json').read_text())},indent=2))
 if __name__ == '__main__':
     main()

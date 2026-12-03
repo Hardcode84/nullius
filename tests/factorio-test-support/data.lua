@@ -1,3 +1,14 @@
+-- One eighth of crafts yield an average of two items on a successful roll.
+local weight_item = "factorio-test-weight-product"
+data:extend({
+  {type="item", name=weight_item, order="nullius-test-weight", stack_size=100,
+    icon="__base__/graphics/icons/copper-plate.png"},
+  {type="recipe", name=weight_item, order="nullius-test-weight", enabled=false,
+    categories={"basic-chemistry"}, ingredients={{type="fluid", name="water", amount=10}},
+    results={{type="item", name=weight_item, amount_min=1, amount_max=2, extra_count_fraction=0.5,
+      independent_probability=0.25, shared_probability={min=0.25, max=0.75}}}},
+})
+
 local category = "factorio-test-innate-productivity"
 local input = "factorio-test-productivity-input"
 local output = "factorio-test-productivity-output"

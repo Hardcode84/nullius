@@ -8,7 +8,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from plan_factorio_factory import (TestFailure, amount, solve_flow, size_factory, available_technologies,
                                   startup_reachability, fluid_ports_fit, read_heat_contract,
-                                  research_schedule, validate_config, recipe_catalog, material_consumption, research_supply_hours, analyze_science_scale, write_executor_fixture, update_markdown_section)
+                                  research_cost, research_schedule, validate_config, recipe_catalog, material_consumption, research_supply_hours, analyze_science_scale, write_executor_fixture, update_markdown_section)
 
 
 def recipe(name, flows, seconds=1, inputs=None, **kwargs):
@@ -122,6 +122,36 @@ class FactoryPlannerTest(unittest.TestCase):
         with self.assertRaisesRegex(TestFailure, "mining fluid"):
             recipe_catalog(data, boundary)
 
+    def test_extraction_needs_fuel_at_startup_and_deducts_it_from_its_own_yield(self):
+        data = {"technology": {}, "recipe": {}, "fluid": {"gas": {"fuel_value": "1kJ"}},
+                "mining-drill": {"miner": {"name": "miner", "type": "mining-drill",
+                    "resource_categories": ["basic-solid"], "mining_speed": 1,
+                    "energy_usage": "1kW", "energy_source": {"type": "fluid", "burns_fluid": True},
+                    "minable": {"result": "miner"}}},
+                "resource": {"ore": {"minable": {"mining_time": 1, "result": "ore"}}}}
+        extractor = {"resource": "ore", "machine": "miner", "yield_fraction": 1}
+        boundary = {"technologies": [], "surface": {}, "fuel": "gas", "machines": [],
+                    "forbid_categories": [], "uncertain_outputs": "exact",
+                    "heat_contract": {"MAX_HEAT": 500}, "extractors": {"ore": extractor}}
+        raw = ["@resource:ore"]
+        rows, _, _ = recipe_catalog(data, boundary)
+        rows.append(recipe("refine", {"ore": -1, "gas": 2}))
+        self.assertNotIn("ore", startup_reachability(rows, {}, raw))
+        self.assertNotIn("ore", startup_reachability(rows, {"gas": 0}, raw))
+        self.assertIn("ore", startup_reachability(rows, {"gas": 1}, raw))
+        boundary["extractors"] = {"gas": extractor}
+        with self.assertRaisesRegex(TestFailure, "does not yield"):
+            recipe_catalog(data, boundary)
+        minable = data["resource"]["ore"]["minable"]
+        del minable["result"]
+        minable["results"] = [{"type": "fluid", "name": "gas", "amount": 1}]
+        rows, _, _ = recipe_catalog(data, boundary)
+        self.assertEqual(rows[0]["flows"]["gas"], 0)
+        self.assertEqual(solve_flow(rows, {"gas": 1}, raw, [])["status"], "infeasible")
+        minable["results"][0]["amount"] = 2
+        rows, _, _ = recipe_catalog(data, boundary)
+        self.assertEqual(solve_flow(rows, {"gas": 1}, raw, [])["status"], "optimal")
+
     def test_exclusion_changes_the_available_production_route(self):
         data = {"technology": {}, "fluid": {"gas": {"fuel_value": "1kJ"}},
                 "assembling-machine": {"m": {"name": "m", "type": "assembling-machine",
@@ -177,7 +207,7 @@ class FactoryPlannerTest(unittest.TestCase):
         self.assertEqual(research_supply_hours({"a": 60, "b": 120}, {"a": 60, "b": 30}), 4 / 60)
 
     def test_research_schedule_uses_supply_and_labs(self):
-        data = {"lab": {"lab": {"researching_speed": 1}}, "technology": {
+        data = {"lab": {"lab": {"researching_speed": 1, "inputs": ["pack"]}}, "technology": {
             "a": {"unit": {"time": 60, "ingredients": [["pack", 1]]}},
             "b": {"prerequisites": ["a"], "unit": {"time": 60, "ingredients": [["pack", 1]]}}}}
         cost = {"packs": {"pack": 120}, "technologies": [
@@ -188,6 +218,30 @@ class FactoryPlannerTest(unittest.TestCase):
         self.assertEqual(result["hours"], 120 / 3600)
         self.assertEqual([r["technology"] for r in result["schedule"]], ["a", "b"])
         self.assertEqual(research_schedule(data, cost, {}, "lab")["status"], "missing_science_supply")
+        data["lab"]["lab"]["inputs"] = ["other-pack"]
+        with self.assertRaisesRegex(TestFailure, "lab cannot accept research packs: pack"):
+            research_schedule(data, cost, {"pack": 60}, "lab")
+
+    def test_ready_queue_preserves_order_and_detects_cycles(self):
+        techs = {"z": {}, "b": {}, "a": {"prerequisites": ["b"]}}
+        data = {"lab": {"lab": {"researching_speed": 1}}, "technology": techs}
+        cost = {"technologies": [{"name": name, "packs": {}} for name in techs]}
+        result = research_schedule(data, cost, {}, "lab")
+        self.assertEqual([r["technology"] for r in result["schedule"]], ["b", "a", "z"])
+        techs["b"]["prerequisites"] = ["a"]
+        with self.assertRaisesRegex(TestFailure, "cyclic research prerequisites"):
+            research_schedule(data, cost, {}, "lab")
+
+    def test_completed_checkpoint_needs_no_pack_supply_or_compatible_lab(self):
+        checkpoint = "nullius-checkpoint-iron-ingot"
+        data = {"lab": {"lab": {"researching_speed": 1, "inputs": ["other"]}}, "technology": {
+            "smelting": {"unit": {"count": 1, "time": 25, "ingredients": [["geology", 1]]}},
+            checkpoint: {"prerequisites": ["smelting"], "unit": {
+                "count": 1, "time": 1, "ingredients": [["geology", 1], ["nullius-checkpoint", 1]]}}}}
+        cost = research_cost(data, [checkpoint], ["smelting"])
+        schedule = research_schedule(data, cost, {}, "lab")
+        self.assertEqual(schedule["schedule"], [{"technology": checkpoint, "finish_seconds": 0}])
+        self.assertEqual(schedule["lab_count"], 0)
 
     def test_configuration_rejects_invalid_rate(self):
         config = {"schema": 1, "uncertain_outputs": "exact",

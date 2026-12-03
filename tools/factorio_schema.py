@@ -21,8 +21,7 @@ def recipe_categories(recipe):
     return tuple(dict.fromkeys(values))
 
 
-def deterministic_product(entry):
-    """Validate probability fields and report whether the product is certain."""
+def _product_probabilities(entry):
     if "probability" in entry and "independent_probability" in entry:
         raise TestFailure("product mixes probability and independent_probability")
     shared = entry.get("shared_probability", {"min": 0, "max": 1})
@@ -35,4 +34,28 @@ def deterministic_product(entry):
             raise TestFailure("product probability must be finite and between 0 and 1")
     if shared["min"] > shared["max"]:
         raise TestFailure("shared_probability min must not exceed max")
-    return probability == 1 and shared == {"min": 0, "max": 1}
+    return probability, shared["min"], shared["max"]
+
+
+def deterministic_product(entry):
+    """Report whether both probability rolls always give the product."""
+    return _product_probabilities(entry) == (1, 0, 1)
+
+
+def product_amount_bounds(entry):
+    """Return possible quantities when the product's probability rolls succeed."""
+    if "amount" in entry:
+        low = high = entry["amount"]
+    else:
+        low = entry["amount_min"]
+        high = max(low, entry["amount_max"])
+    extra = entry.get("extra_count_fraction", 0)
+    if not 0 <= extra <= 1:
+        raise TestFailure("extra_count_fraction must be between 0 and 1")
+    return low + (extra == 1), high + (extra > 0)
+
+
+def possible_product(entry):
+    """Report whether a craft or mining operation can give a positive quantity."""
+    probability, low, high = _product_probabilities(entry)
+    return probability > 0 and low < high and product_amount_bounds(entry)[1] > 0

@@ -91,6 +91,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
         data = {
             "item": {"a-plant": {"name": "a-plant", "place_result": "a-plant"},
                      "z-cell": {"name": "z-cell", "place_result": "z-cell"}},
+            "character": {"character": {"crafting_categories": ["culture"]}},
             "recipe": {"grow": {"name": "grow", "enabled": True, "category": "culture",
                                 "ingredients": [], "results": [{"type": "item", "name": "pack", "amount": 1}]}},
             "assembling-machine": {"a-plant": {"name": "a-plant", "crafting_categories": []},
@@ -103,6 +104,33 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
         report = analyze(data, args)
         self.assertEqual(report["unresolved"], [])
         self.assertEqual([step["executor"]["name"] for step in report["selected_recipes"]], ["z-cell-mode"])
+        args.executor = [("culture", "unknown")]
+        self.assertEqual(analyze(data, args)["unresolved"], ["pack"])
+
+    def test_spoil_path_keeps_power_dependency_and_respects_pinned_recipe(self):
+        args = SimpleNamespace(targets=["waste"], technology=[], surface_property=[], available=[],
+                               available_machine=["factory"], raw=[])
+        data = {"item": {"factory": {"place_result": "factory"}, "fresh": {"spoil_result": "waste"}},
+                "recipe": {"make": {"categories": ["machine-work"], "result": "fresh"},
+                           "locked": {"categories": ["machine-work"], "result": "waste", "enabled": False}},
+                "assembling-machine": {"factory": {"crafting_categories": ["machine-work"],
+                                                   "energy_source": {"type": "electric"}}}}
+        report = analyze(data, args)
+        self.assertEqual(report["unresolved"], [])
+        self.assertEqual([(row["target"], row["product"]) for row in report["electric_required_paths"]],
+                         [("waste", "fresh")])
+        args.recipe = [("waste", "locked")]
+        self.assertEqual(analyze(data, args)["unresolved"], ["waste"])
+
+    def test_zero_chance_recipe_cannot_supply_target(self):
+        args = SimpleNamespace(targets=["ore"], technology=[], surface_property=[], available=[],
+                               available_machine=[], raw=[])
+        data = {"character": {"character": {"crafting_categories": ["crafting"]}},
+                "recipe": {"sift": {"results": [{"name": "ore", "amount": 1, "independent_probability": 0}]}}}
+        self.assertEqual(analyze(data, args)["unresolved"], ["ore"])
+        args.recipe = [("ore", "sift")]
+        with self.assertRaisesRegex(TestFailure, "does not produce ore"):
+            analyze(data, args)
 
     def test_omitted_enabled_uses_factorio_default(self):
         data = {"recipe": {"vent": {"ingredients": [], "results": []},
@@ -256,7 +284,8 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                 "root": technology([], 5, [["pack-a", 1]]),
                 "left": technology(["root"], 10, [["pack-a", 2]]),
                 "right": technology(["root"], 20, [["pack-a", 1], ["pack-b", 3]]),
-                "target": technology(["left", "right"], 1, [["pack-b", 1]]),
+                "target": technology(["left", "right", "nullius-checkpoint-iron-ingot"], 1, [["pack-b", 1]]),
+                "nullius-checkpoint-iron-ingot": technology([], 1, [["pack-b", 1], ["nullius-checkpoint", 1]]),
                 "outside": technology([], 100, [["pack-c", 1]]),
                 "triggered": {"research_trigger": {"type": "craft-item"}},
             }
@@ -267,7 +296,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
 
         self.assertEqual(
             closure["technologies"],
-            ["left", "right", "root", "target", "triggered"],
+            ["left", "nullius-checkpoint-iron-ingot", "right", "root", "target", "triggered"],
         )
         self.assertEqual(closure["triggered_technologies"], ["triggered"])
         self.assertEqual(closure["pack_units"], {"pack-a": 45, "pack-b": 61})

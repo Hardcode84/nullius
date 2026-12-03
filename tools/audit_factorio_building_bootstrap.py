@@ -31,7 +31,7 @@ def audit(data, config, targets, research_roots, checkpoint_check=None):
     for product, extraction in config['raw'].items():
         resource = data['resource'][extraction['resource']]
         drill = data['mining-drill'][extraction['machine']]
-        if product not in {p['name'] for p in prereqs.minable_results(resource)}:
+        if product not in {p['name'] for p in prereqs.minable_results(resource) if prereqs.possible_product(p)}:
             raise prereqs.TestFailure('Resource does not supply ' + product)
         if resource.get('minable', {}).get('required_fluid'):
             raise prereqs.TestFailure('Extraction startup fluid is not modeled: ' + product)
@@ -110,14 +110,13 @@ def audit(data, config, targets, research_roots, checkpoint_check=None):
                                  and fluid_ports_fit(recipe, m)), None)
             if executor is None:
                 continue
-            outputs = prereqs.recipe_results(recipe)
-            uncertain = any(not prereqs.deterministic_product(p) for p in outputs)
+            outputs = [p for p in prereqs.recipe_results(recipe) if prereqs.possible_product(p)]
+            uncertain = any(not prereqs.deterministic_product(p) or prereqs.product_amount_bounds(p)[0] == 0
+                            for p in outputs)
             if uncertain and name not in config['probabilistic_recipes']:
                 continue
             executed.add(name)
             for product in outputs:
-                if product.get('probability', 1) <= 0 or product.get('amount', product.get('amount_max', 0)) <= 0:
-                    continue
                 witness = {'source': name, 'executor': executor, 'round': step,
                            'research': sorted(unlocks.get(name, set()) & researched),
                            'ingredients': [i['name'] for i in ingredients],
@@ -143,13 +142,12 @@ def audit(data, config, targets, research_roots, checkpoint_check=None):
             tech = technologies[name]
             if not set(tech.get('prerequisites', [])) <= researched:
                 continue
-            requirements = [i[0] for i in tech.get('unit', {}).get('ingredients', [])
-                            if i[0] != 'nullius-checkpoint' and not i[0].startswith('nullius-requirement-')]
-            if not set(requirements) <= products.keys():
-                continue
-            if not any((item in supplied or item in products) and set(requirements) <= set(lab.get('inputs', []))
-                       for item, lab in labs.values()):
-                continue
+            if not name.startswith('nullius-checkpoint-'):
+                requirements = {i[0] for i in tech.get('unit', {}).get('ingredients', [])}
+                if not requirements <= products.keys() or not any(
+                        (item in supplied or item in products) and requirements <= set(lab.get('inputs', []))
+                        for item, lab in labs.values()):
+                    continue
             if not all(any(p in products for p in alternatives) for alternatives in checkpoints.get(name, [])):
                 continue
             if checkpoint_check and name.startswith('nullius-checkpoint-'):
@@ -169,7 +167,8 @@ def audit(data, config, targets, research_roots, checkpoint_check=None):
         else:
             producers = {}
             for name, recipe in eligible.items():
-                if target not in {p['name'] for p in prereqs.recipe_results(recipe)}:
+                if not any(p['name'] == target and prereqs.possible_product(p)
+                           for p in prereqs.recipe_results(recipe)):
                     continue
                 producers[name] = {'missing_inputs': sorted({i['name'] for i in recipe.get('ingredients', [])} - products.keys()),
                                    'unresearched_unlocks': sorted(unlocks.get(name, set()) - researched),
@@ -179,7 +178,7 @@ def audit(data, config, targets, research_roots, checkpoint_check=None):
         'prerequisites': sorted(set(technologies[name].get('prerequisites', [])) - researched),
         'checkpoint_products': [group for group in checkpoints.get(name, []) if not any(p in products for p in group)],
         'science': [i[0] for i in technologies[name].get('unit', {}).get('ingredients', [])
-                    if i[0] not in products and i[0] != 'nullius-checkpoint' and not i[0].startswith('nullius-requirement-')]
+                    if not name.startswith('nullius-checkpoint-') and i[0] not in products]
     } for name in sorted(permitted - researched)}
     placeable = {name for entries in data.values() if isinstance(entries, dict)
                  for name, item in entries.items() if isinstance(item, dict) and item.get('place_result')}

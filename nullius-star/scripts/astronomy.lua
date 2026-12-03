@@ -89,22 +89,32 @@ function astronomy.remove(unit)
   if row then refresh(row.surface,row.force) end
 end
 
-function astronomy.built(entity)
-  if not spec.is_dish(entity.name) then return end
-  astronomy.remove(entity.unit_number)
+local function register(entity)
   build_wind_mod_entity(entity,spec.field_prefix)
   storage.nullius_wind_mod_entities[entity.unit_number].dish=true
   local row={entity=entity,surface=entity.surface.index,force=entity.force.index}
   storage.nullius_dishes[entity.unit_number]=row
   members(row.surface,row.force,true)[entity.unit_number]=true
   select_recording(row)
-  refresh(row.surface,row.force)
+end
+
+function astronomy.built(entity)
+  if not spec.is_dish(entity.name) then return end
+  astronomy.remove(entity.unit_number)
+  register(entity)
+  refresh(entity.surface.index,entity.force.index)
 end
 
 function astronomy.cloned(entity)
   if entity.name:find(spec.field_prefix,1,true)==1 then entity.destroy();return true end
   astronomy.built(entity)
   return false
+end
+
+local function refresh_groups()
+  for surface,forces in pairs(storage.nullius_dish_groups) do
+    for force in pairs(forces) do refresh(surface,force) end
+  end
 end
 
 -- Cold path for research and force changes: regroup, reselect, and refresh.
@@ -117,22 +127,21 @@ function astronomy.refresh_all()
       select_recording(row)
     else destroy_wind_mod_entity(unit);storage.nullius_dishes[unit]=nil end
   end
-  for surface,forces in pairs(storage.nullius_dish_groups) do
-    for force in pairs(forces) do refresh(surface,force) end
-  end
+  refresh_groups()
 end
 
 function astronomy.rebuild()
   storage.nullius_dishes={}
   storage.nullius_dish_groups={}
+  astronomy.update_storms()
   for unit,row in pairs(storage.nullius_wind_mod_entities) do
     if row.dish then destroy_wind_mod_entity(unit) end
   end
   for _,surface in pairs(game.surfaces) do
     for _,field in pairs(surface.find_entities_filtered{name={spec.field_prefix.."horizontal",spec.field_prefix.."vertical"}}) do field.destroy() end
-    for _,entity in pairs(surface.find_entities_filtered{name=spec.dishes}) do astronomy.built(entity) end
+    for _,entity in pairs(surface.find_entities_filtered{name=spec.dishes}) do register(entity) end
   end
-  astronomy.update_storms()
+  refresh_groups()
 end
 
 function astronomy.research_changed(event)

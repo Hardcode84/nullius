@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 from run_factorio_tests import (
-    default_dependency_mods, prepare_mods, prepare_config, run_factorio, TestFailure,
+    default_dependency_mods, prepare_mods, prepare_config, run_factorio, TestFailure, tail,
 )
 import run_directories
 
@@ -35,7 +35,7 @@ def command(work, engine, options, label):
                           str(work / "mods"), "--disable-audio", *options],
                          work / (label + ".log"), 180)
     if result.returncode:
-        raise TestFailure(f"{label} failed; artifacts: {work}\n{result.stdout[-5000:]}")
+        raise TestFailure(f"{label} failed; artifacts: {work}\n{tail(work / (label + '.log'))}")
 
 
 def dump(work, engine):

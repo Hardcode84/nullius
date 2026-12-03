@@ -23,15 +23,17 @@ for item_type in pairs(assert(defines.prototypes.item, "item prototype types")) 
 end
 
 local function expected_count(product)
-  local amount = product.amount or (product.amount_min + product.amount_max) / 2
-  return amount * (product.probability or 1) + (product.extra_count_fraction or 0)
+  local amount = product.amount or (product.amount_min + math.max(product.amount_min, product.amount_max)) / 2
+  local shared = product.shared_probability
+  local chance = (product.independent_probability or 1) * (shared and (shared.max - shared.min) or 1)
+  return (amount + (product.extra_count_fraction or 0)) * chance
 end
 
 local producers = {}
 for _, recipe in pairs(data.raw.recipe) do
   if not recipe.hidden and recipe.allow_decomposition ~= false then
     for _, product in pairs(recipe.results or {}) do
-      if product.type == "item" and items[product.name] then
+      if product.type == "item" and items[product.name] and expected_count(product) > 0 then
         local list = producers[product.name] or {}
         producers[product.name] = list
         list[#list + 1] = recipe

@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from plan_factorio_bootstrap import batch_bound, expected_catalog, character_catalog, fleet_placements, buffer_capacities, mode_pools
+from plan_factorio_bootstrap import batch_bound, expected_catalog, character_catalog, fleet_placements, buffer_capacities, mode_pools, scale_extraction
 from plan_factorio_factory import TestFailure
 
 
@@ -14,6 +14,12 @@ def recipe(name, machine, seconds, flows):
 
 
 class BootstrapPlannerTest(unittest.TestCase):
+    def test_extracting_fuel_scales_gross_output(self):
+        row = dict(recipe='<mine:vent>', flows={'gas': 0, 'slurry': 2, '@resource:vent': -1, '@heat:500': 1},
+                   inputs={'gas': 1, '@resource:vent': 1})
+        scale_extraction([row], 3)
+        self.assertEqual(row['flows'], {'gas': 2, 'slurry': 6, '@resource:vent': -1, '@heat:500': 1})
+
     def test_fleet_mode_requires_the_same_supplied_item(self):
         data = {'item': {'assembler': {'place_result': 'normal'}},
                 'assembling-machine': {

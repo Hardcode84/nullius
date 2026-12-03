@@ -18,10 +18,10 @@ function debug.quick_start(player, destination)
   local force = player.force
   local technology = assert(force.technologies[target.technology], "Missing " .. target.technology)
   local completed = research.complete_with_prerequisites(technology)
-  local landing = probe.get_landing(force, target.planet)
+  local landing = probe.get_landing(force, target.planet, player)
   if not landing then
     probe.on_probe_researched("nullius-probe-" .. destination, force)
-    landing = probe.get_landing(force, target.planet)
+    landing = probe.get_landing(force, target.planet, player)
   end
   local android = landing.android
   if not android or not android.valid or android.force ~= force or

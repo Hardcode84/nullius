@@ -3,7 +3,7 @@
 import argparse
 import json
 from pathlib import Path
-from run_factorio_tests import prepare_config, run_factorio, supported_factorio_version, TestFailure
+from run_factorio_tests import prepare_config, run_factorio, supported_factorio_version, TestFailure, tail
 import run_directories
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -55,7 +55,7 @@ def run(factorio, mode):
     ):
         result = run_factorio(common + options, work / f"{label}.log", 180)
         if result.returncode:
-            raise TestFailure(f"{label} failed; artifacts: {work}\n{result.stdout[-5000:]}")
+            raise TestFailure(f"{label} failed; artifacts: {work}\n{tail(work / f'{label}.log')}")
     result = json.loads((work / "script-output/factorio-tests/optional-override-recipes.json").read_text())
     assert result["status"] == "pass" and result["active"] == (mode != "no-mod"), result
     return {"mode": mode, "artifacts": str(work), **result}

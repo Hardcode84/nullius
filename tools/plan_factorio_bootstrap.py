@@ -170,6 +170,16 @@ def buffer_capacities(data, allocation):
     return capacities
 
 
+def scale_extraction(catalog, multiplier):
+    """Scale mined products while preserving resource, fuel, and heat flows."""
+    for row in catalog:
+        if row['recipe'].startswith('<mine:'):
+            for name, net in row['flows'].items():
+                if not name.startswith('@'):
+                    gross = net + row['inputs'].get(name, 0)
+                    row['flows'][name] += gross * (multiplier - 1)
+
+
 def analyze(data, config):
     if config['uncertain_outputs'] != 'guaranteed':
         raise planner.TestFailure('bootstrap catalog requires guaranteed outputs before explicit mean-yield opt-in')
@@ -186,7 +196,6 @@ def analyze(data, config):
     catalog = expected_catalog(guaranteed_catalog, config['expected_recipes'])
     raw = ['@resource:' + s['resource'] for s in config['extractors'].values()]
     reachable = planner.startup_reachability(catalog, {}, raw)
-    catalog = [r for r in catalog if set(r['inputs']) <= reachable]
     buffers = buffer_capacities(data, config['buffer_allocation'])
     solids = set(data.get('item', {})) | set(data.get('tool', {}))
     results = []
@@ -195,12 +204,13 @@ def analyze(data, config):
         research = planner.research_cost(data, target.get('research_roots', []), config['entrance_technologies'])
         if research['unquantified']:
             raise planner.TestFailure('unquantified research cost')
+        planner.require_lab_inputs(config['lab'], data['lab'][config['lab']], research['packs'])
         for p, n in research['packs'].items():
             demand[p] = demand.get(p, 0) + n
         lab_minutes = research['lab_hours_at_speed_one'] * 60 / (
             data['lab'][config['lab']]['researching_speed'] * config['labs'])
         row = {'name': target['name'], 'demands': demand, 'research': research,
-               'blocked_inputs': planner.blocked_inputs(expected_catalog(guaranteed_catalog, config['expected_recipes']), demand, reachable),
+               'blocked_inputs': planner.blocked_inputs(catalog, demand, reachable),
                'lab_minutes_lower_bound': lab_minutes, 'cases': []}
         for case in config['cases']:
             fleet = dict(base_fleet)
@@ -213,12 +223,9 @@ def analyze(data, config):
                 storage = {p: None for p in data['fluid']}
             case_catalog = expected_catalog(guaranteed_catalog, config['expected_recipes'],
                                             case.get('expected_output_amount'))
-            case_catalog = [r for r in case_catalog if set(r['inputs']) <= reachable]
-            for recipe in case_catalog:
-                if recipe['recipe'].startswith('<mine:'):
-                    for p in recipe['flows']:
-                        if not p.startswith('@') and recipe['flows'][p] > 0:
-                            recipe['flows'][p] *= case.get('vent_yield_multiplier', 1)
+            scale_extraction(case_catalog, case.get('vent_yield_multiplier', 1))
+            case_reachable = planner.startup_reachability(case_catalog, {}, raw)
+            case_catalog = [r for r in case_catalog if set(r['inputs']) <= case_reachable]
             try:
                 result = batch_bound(case_catalog, demand, raw, fleet, storage, solids,
                                      case.get('duty', 1), pools)

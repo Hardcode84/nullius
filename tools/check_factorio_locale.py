@@ -93,6 +93,7 @@ class LocaleEntry:
     key: str
     path: Path
     line: int
+    value: str
 
 
 def parse_arguments() -> argparse.Namespace:
@@ -238,7 +239,8 @@ def parse_locale_catalog(locale_directory: Path) -> dict[str, LocaleEntry]:
                 continue
             if "=" not in raw_line:
                 raise TestFailure(f"invalid locale entry: {path}:{line_number}")
-            name = raw_line.split("=", 1)[0].strip()
+            name, value = raw_line.split("=", 1)
+            name = name.strip()
             if not name:
                 raise TestFailure(f"empty locale key: {path}:{line_number}")
             key = f"{section}.{name}" if section is not None else name
@@ -248,7 +250,7 @@ def parse_locale_catalog(locale_directory: Path) -> dict[str, LocaleEntry]:
                     f"duplicate locale key {key}: {previous.path}:{previous.line} "
                     f"and {path}:{line_number}"
                 )
-            entries[key] = LocaleEntry(key, path, line_number)
+            entries[key] = LocaleEntry(key, path, line_number, value)
     return entries
 
 

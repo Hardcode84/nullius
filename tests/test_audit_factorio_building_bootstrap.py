@@ -43,7 +43,8 @@ class BuildingBootstrapTest(unittest.TestCase):
 
     def test_checkpoint_needs_material_before_unlock(self):
         tech = 'nullius-checkpoint-example'
-        self.data['technology'][tech] = dict(unit={'ingredients':[['nullius-checkpoint',1]]}, effects=[])
+        self.config['starter_items'] = []
+        self.data['technology'][tech] = dict(unit={'ingredients':[['science',1], ['nullius-checkpoint',1]]}, effects=[])
         with self.assertRaisesRegex(TestFailure, 'Missing checkpoint'):
             self.check_result([], [tech])
         self.config['checkpoint_products'][tech] = [['part']]
@@ -66,6 +67,14 @@ class BuildingBootstrapTest(unittest.TestCase):
         self.assertEqual(self.check_result(['ore'])['blocked_targets'], ['ore'])
         self.config['probabilistic_recipes'].append('ore')
         self.assertEqual(self.check_result(['ore'])['blocked_targets'], [])
+        self.data['recipe']['ore']['results'][0]['probability'] = 0
+        self.data['recipe']['ore']['results'].append(dict(name='slag', amount=1))
+        self.config['probabilistic_recipes'].clear()
+        report = self.check_result(['ore', 'slag'])
+        self.assertEqual(report['blocked_targets'], ['ore'])
+        self.assertEqual(report['targets']['ore']['producers'], {})
+        self.config['probabilistic_recipes'].append('ore')
+        self.assertEqual(self.check_result(['ore'])['blocked_targets'], ['ore'])
 
     def test_disallowed_machine_surface(self):
         self.config['surface'] = {'magnetic-field':99}

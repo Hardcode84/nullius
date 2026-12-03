@@ -76,6 +76,8 @@ class Tree:
         self.makers = defaultdict(list)
         for name in sorted(self.recipes):
             for product in prereqs.recipe_results(self.recipes[name]):
+                if not prereqs.possible_product(product):
+                    continue
                 self.makers[product['name']].append(name)
         self.planets = {name: prereqs.resolve_surface(data, planet.get('surface_properties') or {})
                         for name, planet in data.get('planet', {}).items()}

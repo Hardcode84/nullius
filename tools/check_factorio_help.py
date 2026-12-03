@@ -30,7 +30,7 @@ def main():
                 errors.append(f'{language}: unused translation {key}')
             if language != 'de' and not key.startswith('tips-and-tricks-'):
                 continue
-            text = entry.path.read_text().splitlines()[entry.line-1].split('=',1)[1]
+            text = entry.value
             for kind, name in re.findall(r'\[(item|entity|fluid|recipe|technology|tile|achievement|tip)=([^\]]+)\]', text):
                 if re.fullmatch(r'__\d+__', name):
                     continue

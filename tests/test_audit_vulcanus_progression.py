@@ -15,12 +15,15 @@ class ProgressionAuditTest(unittest.TestCase):
         data = {"technology": {
             "entrance": tech([], "science", 100),
             "common": tech(["entrance"], "science", 10),
-            "left": tech(["common"], "science", 5),
+            "nullius-checkpoint-iron-ingot": tech(["common"], "science", 1),
+            "left": tech(["nullius-checkpoint-iron-ingot"], "science", 5),
             "right": tech(["common"], "nullius-checkpoint", 1)}}
         result = research_cost(data, ["left", "right"], ["entrance"])
         self.assertEqual(result["packs"], {"science": 30})
         self.assertEqual(result["checkpoint_tokens"], {"nullius-checkpoint": 2})
         self.assertEqual(result["lab_hours_at_speed_one"], 450 / 3600)
+        marker = next(row for row in result["technologies"] if row["name"] == "nullius-checkpoint-iron-ingot")
+        self.assertEqual(marker["packs"], {})
 
     def test_pre_physics_boundary_excludes_descendants_but_keeps_unlock(self):
         technologies = {

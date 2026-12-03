@@ -141,7 +141,8 @@ def main():
             assert all(result[1]["recipes"] == 0 for result in runs)
         results.extend(result[1] for result in runs)
         print(json.dumps(dict(mode=mode, results=[result[1] for result in runs])), flush=True)
-    assert covered
+    if not covered and (not args.mode or set(args.mode) != {"none"}):
+        raise AssertionError("Selected optional-mod configurations produced no recipes")
     print(json.dumps(dict(unique_recipes=len(covered), configurations=len(results))), flush=True)
     # These two legacy mods use prototype names that both supported engines
     # reject. Keep the failure explicit until the dependency exposes valid names.

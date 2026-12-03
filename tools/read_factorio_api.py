@@ -21,11 +21,29 @@ def main():
     filename, owners, fields, types = STAGES[args.stage]
     path = default_factorio().resolve().parents[2] / 'doc-html' / filename
     api = json.loads(path.read_text())
+    classes = {c['name']: c for c in api[owners]}
+
+    def declared_members(cls):
+        return (member for field in fields for member in cls.get(field, []))
+
+    def effective_members(name):
+        members = {}
+        while name:
+            cls = classes[name]
+            for member in declared_members(cls):
+                members.setdefault(member['name'], member)
+            name = cls.get('parent')
+        return members
+
     if args.search:
         needle = args.search.lower()
-        print(json.dumps(sorted(f"{c['name']}.{m['name']}" for c in api[owners]
-                                if args.class_name in ('*', c['name'])
-                                for field in fields for m in c.get(field, [])
+        if args.class_name == '*':
+            candidates = ((name, m) for name, cls in classes.items() for m in declared_members(cls))
+        elif args.class_name in classes:
+            candidates = ((args.class_name, m) for m in effective_members(args.class_name).values())
+        else:
+            parser.error('Unknown class: ' + args.class_name)
+        print(json.dumps(sorted(f"{name}.{m['name']}" for name, m in candidates
                                 if needle in m['name'].lower() or needle in m.get('description', '').lower()),
                          indent=2))
         return
@@ -35,11 +53,9 @@ def main():
             parser.error('Supply a class and member names, or a type or event name')
         print(json.dumps(matches[0], indent=2))
         return
-    classes = {c['name']: c for c in api[owners]}
     if args.class_name not in classes:
         parser.error('Unknown class: ' + args.class_name)
-    cls = classes[args.class_name]
-    members = {m['name']: m for field in fields for m in cls.get(field, [])}
+    members = effective_members(args.class_name)
     if any(name not in members for name in args.member):
         parser.error('Unknown members: ' + ', '.join(n for n in args.member if n not in members))
     print(json.dumps({'version': api['application_version'], 'members':

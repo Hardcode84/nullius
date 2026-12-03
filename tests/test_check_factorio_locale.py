@@ -32,7 +32,7 @@ class CheckFactorioLocaleTest(unittest.TestCase):
             locale = Path(temporary)
             path = locale / "items.cfg"
             path.write_text(
-                "root=Root\n; comment\n[item-name]\nnullius-a=Alpha\n",
+                "root=Root\n; comment\n[item-name]\nnullius-a=Alpha=Beta\n",
                 encoding="utf-8",
             )
 
@@ -41,6 +41,7 @@ class CheckFactorioLocaleTest(unittest.TestCase):
         self.assertEqual(entries["item-name.nullius-a"].path, path)
         self.assertEqual(entries["root"].line, 1)
         self.assertEqual(entries["item-name.nullius-a"].line, 4)
+        self.assertEqual(entries["item-name.nullius-a"].value, "Alpha=Beta")
 
     def test_collects_nested_localised_string_keys(self) -> None:
         references = collect_locale_references(
@@ -303,10 +304,10 @@ class CheckFactorioLocaleTest(unittest.TestCase):
         }
         catalog = {
             "item-name.nullius-good": LocaleEntry(
-                "item-name.nullius-good", Path("item.cfg"), 1
+                "item-name.nullius-good", Path("item.cfg"), 1, "Good"
             ),
             "item-name.nullius-unused": LocaleEntry(
-                "item-name.nullius-unused", Path("item.cfg"), 2
+                "item-name.nullius-unused", Path("item.cfg"), 2, "Unused"
             ),
         }
 

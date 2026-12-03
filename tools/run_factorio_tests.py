@@ -219,22 +219,18 @@ def free_udp_port() -> int:
 def run_factorio(
     command: list[str], log_path: Path, timeout_seconds: int
 ) -> subprocess.CompletedProcess[str]:
-    completed = subprocess.run(
-        command,
-        preexec_fn=die_with_parent,
-        cwd=REPOSITORY,
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        timeout=timeout_seconds,
-        check=False,
-    )
-    log_path.write_text(completed.stdout, encoding="utf-8")
-    return completed
+    with log_path.open("wb") as log:
+        return subprocess.run(
+            command, preexec_fn=die_with_parent, cwd=REPOSITORY,
+            stdout=log, stderr=subprocess.STDOUT, timeout=timeout_seconds, check=False,
+        )
 
 
 def tail(path: Path, lines: int = 40) -> str:
-    return "\n".join(path.read_text(encoding="utf-8").splitlines()[-lines:])
+    with path.open("rb") as stream:
+        end = stream.seek(0, os.SEEK_END)
+        stream.seek(max(0, end - 65536))
+        return "\n".join(stream.read().decode("utf-8", errors="replace").splitlines()[-lines:])
 
 
 def discover_cases() -> list[str]:
@@ -291,8 +287,8 @@ def timeout_for(args: argparse.Namespace, metadata: dict) -> int:
     return metadata.get("timeout_seconds", 300)
 
 
-def deadline_for(args: argparse.Namespace, case: str) -> int:
-    until_tick = metadata_for(case)["until_tick"]
+def deadline_for(args: argparse.Namespace, metadata: dict) -> int:
+    until_tick = metadata["until_tick"]
     if args.until_tick is not None:
         return validate_until_tick(args.until_tick, "--until-tick")
     return until_tick
@@ -324,8 +320,8 @@ def execute(
     target = workspace_target(factorio, subject)
     prepare_mods(run_mods, dependency_mods, subject, target)
 
-    until_tick = deadline_for(args, case)
     metadata = metadata_for(case)
+    until_tick = deadline_for(args, metadata)
     timeout_seconds = timeout_for(args, metadata)
     if str(REPOSITORY) not in sys.path:
         sys.path.insert(0, str(REPOSITORY))
@@ -424,14 +420,19 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("--timeout-seconds", type=int,
                         help="override the scenario wall-clock limit (default 300 seconds)")
     parser.add_argument("--keep-run-directory", action="store_true")
-    parser.add_argument(
+    scheduling = parser.add_mutually_exclusive_group()
+    scheduling.add_argument(
         "-n",
         "--workers",
         type=parse_worker_count,
         default=1,
         metavar="WORKERS",
         help="run tests in parallel; use a positive integer or 'auto' "
-             f"(one per core, at most {MAX_AUTO_WORKERS})",
+             f"(up to {MAX_AUTO_WORKERS} worker slots, {MULTIPLAYER_SLOTS} per multiplayer case)",
+    )
+    scheduling.add_argument(
+        "--worker-slots", type=positive_worker_count, metavar="SLOTS",
+        help="use automatic scheduling within a caller-supplied slot budget",
     )
     parser.add_argument(
         "--json",
@@ -465,24 +466,33 @@ def format_duration(seconds: float) -> str:
 # one worker per core oversubscribes the machine: on 192 cores the suite ran
 # slower with 192 workers than with 12. 48 workers is the chosen default cap.
 MAX_AUTO_WORKERS = 48
+# On eight cores, running two graphical scenarios together took the grid meter
+# from 96 to 147 seconds. Reserve that capacity through client joins and reloads.
+MULTIPLAYER_SLOTS = 8
 
 
-def parse_worker_count(value: str) -> int:
-    if value == "auto":
-        if hasattr(os, "sched_getaffinity"):
-            return min(len(os.sched_getaffinity(0)), MAX_AUTO_WORKERS)
-        return min(os.cpu_count() or 1, MAX_AUTO_WORKERS)
+def auto_worker_budget() -> int:
+    if hasattr(os, "sched_getaffinity"):
+        return min(len(os.sched_getaffinity(0)), MAX_AUTO_WORKERS)
+    return min(os.cpu_count() or 1, MAX_AUTO_WORKERS)
+
+
+def positive_worker_count(value: str) -> int:
     try:
         workers = int(value)
     except ValueError as error:
         raise argparse.ArgumentTypeError(
-            "worker count must be a positive integer or 'auto'"
+            "worker count must be a positive integer"
         ) from error
     if workers < 1:
         raise argparse.ArgumentTypeError(
-            "worker count must be a positive integer or 'auto'"
+            "worker count must be a positive integer"
         )
     return workers
+
+
+def parse_worker_count(value: str) -> int | str:
+    return value if value == "auto" else positive_worker_count(value)
 
 
 def write_result_json(path: Path | None, result: dict[str, object]) -> None:
@@ -553,28 +563,30 @@ def main() -> int:
         suite = json.loads(args.read_result.read_text())
         if args.json_output:
             print(json.dumps(suite, indent=2))
-            return 0 if suite["failed"] == 0 else 1
-        for index, result in enumerate(suite["results"], 1):
-            if result["status"] != "pass":
-                print_case_result(index, len(suite["results"]), result["case"], result)
-        print(f"Result: {suite['passed']} passed, {suite['failed']} failed")
-        return 0 if suite["failed"] == 0 else 1
+        elif "error" in suite:
+            print(f"ERROR: {suite['error']}", file=sys.stderr)
+        else:
+            for index, result in enumerate(suite["results"], 1):
+                if result["status"] != "pass":
+                    print_case_result(index, len(suite["results"]), result["case"], result)
+            print(f"Result: {suite['passed']} passed, {suite['failed']} failed")
+        return 0 if suite["status"] == "pass" else 1
     try:
         cases = args.cases or discover_cases()
+        if not cases:
+            raise TestFailure("no scenario tests discovered")
+        automatic = args.workers == "auto" or args.worker_slots is not None
+        budget = args.worker_slots or (auto_worker_budget() if automatic else args.workers)
+        deadlines = []
+        costs = []
         for case in cases:
-            deadline_for(args, case)
+            metadata = metadata_for(case)
+            deadlines.append(deadline_for(args, metadata))
+            multiplayer = automatic and metadata.get("multiplayer")
+            costs.append(min(MULTIPLAYER_SLOTS, budget) if multiplayer else 1)
     except (TestFailure, OSError) as error:
-        failure = {"status": "fail", "error": str(error)}
-        write_result_json(args.result_json, failure)
-        if args.json_output:
-            print(json.dumps(failure))
-        else:
-            print(f"ERROR: {error}", file=sys.stderr)
-        return 1
-
-    if not cases:
-        error = "no scenario tests discovered"
-        failure = {"status": "fail", "error": error}
+        failure = {"status": "fail", "error": str(error), "results": [], "passed": 0, "failed": 0,
+                   "wall_time_seconds": time.perf_counter() - suite_started}
         write_result_json(args.result_json, failure)
         if args.json_output:
             print(json.dumps(failure))
@@ -583,52 +595,41 @@ def main() -> int:
         return 1
 
     total = len(cases)
-    worker_count = min(args.workers, total)
+    worker_count = min(budget, total)
     results: list[dict[str, object] | None] = [None] * total
     if not args.json_output:
         noun = "test" if total == 1 else "tests"
-        workers = f" with {worker_count} workers" if worker_count > 1 else ""
+        if automatic:
+            workers = f" with {budget} automatic worker slots"
+        else:
+            workers = f" with {worker_count} workers" if worker_count > 1 else ""
         print(f"Running {total} Factorio scenario {noun}{workers}\n")
 
-    pending_cases = iter(enumerate(cases))
-    futures: dict[Future[dict[str, object]], tuple[int, str]] = {}
+    available = budget
+    next_index = 0
+    futures: dict[Future[dict[str, object]], int] = {}
     with ThreadPoolExecutor(max_workers=worker_count) as executor:
-        while len(futures) < worker_count:
-            try:
-                index, case = next(pending_cases)
-            except StopIteration:
-                break
-            if not args.json_output:
-                print(
-                    f"[{index + 1}/{total}] RUN  {case} "
-                    f"(deadline tick {deadline_for(args, case)})",
-                    flush=True,
-                )
-            futures[executor.submit(run_case, args, case)] = (index, case)
+        while next_index < total or futures:
+            while next_index < total and costs[next_index] <= available:
+                case = cases[next_index]
+                if not args.json_output:
+                    print(
+                        f"[{next_index + 1}/{total}] RUN  {case} "
+                        f"(deadline tick {deadlines[next_index]})",
+                        flush=True,
+                    )
+                futures[executor.submit(run_case, args, case)] = next_index
+                available -= costs[next_index]
+                next_index += 1
 
-        while futures:
             completed, _ = wait(futures, return_when=FIRST_COMPLETED)
             for future in completed:
-                index, case = futures.pop(future)
+                index = futures.pop(future)
+                available += costs[index]
                 result = future.result()
                 results[index] = result
                 if not args.json_output:
-                    print_case_result(index + 1, total, case, result)
-
-                try:
-                    next_index, next_case = next(pending_cases)
-                except StopIteration:
-                    continue
-                if not args.json_output:
-                    print(
-                        f"[{next_index + 1}/{total}] RUN  {next_case} "
-                        f"(deadline tick {deadline_for(args, next_case)})",
-                        flush=True,
-                    )
-                futures[executor.submit(run_case, args, next_case)] = (
-                    next_index,
-                    next_case,
-                )
+                    print_case_result(index + 1, total, cases[index], result)
 
     completed_results = [result for result in results if result is not None]
     passed = sum(result.get("status") == "pass" for result in completed_results)

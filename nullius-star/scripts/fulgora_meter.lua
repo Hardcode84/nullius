@@ -104,13 +104,8 @@ function meter.destroyed(event)
   end
   return false
 end
-local function network_key(network)
-  local id=math.huge
-  for _,sub in pairs(network.sub_networks) do id=math.min(id,sub.id) end
-  return id
-end
 -- Each online network is sampled once; offline meters keep their last values.
-function meter.update(nodes,samples)
+function meter.update(nodes,samples,network_key)
   for id,row in pairs(storage.nullius_grid_meters) do
     if not eligible(row.entity) then
       if row.output.valid then row.output.destroy() end
@@ -126,7 +121,7 @@ function meter.update(nodes,samples)
       end
       row.output.force=row.entity.force
       local sub=row.entity.electric_network
-      local key=sub and network_key(sub.parent_network)
+      local key=sub and network_key(sub)
       if not (key and nodes[key] and nodes[key].group.offline) then
         local flow=key and samples[key]
         if not flow and sub then flow=sub.parent_network.flow_last_tick;samples[key]=flow end

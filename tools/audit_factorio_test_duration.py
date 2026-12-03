@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Compare scenario deadlines and measured duration with the suite budget."""
 import argparse
+from collections import defaultdict
 import json
 from pathlib import Path
 
@@ -11,17 +12,29 @@ else:
 
 
 def audit(result, max_ticks, max_seconds):
-    measured = {row['case']: row for row in result['results']}
+    if 'error' in result:
+        raise ValueError(f"Suite stopped before collecting durations: {result['error']}")
+    measured = defaultdict(list)
+    for run in result['results']:
+        measured[run['case']].append(run)
     rows = []
+    runs = []
     for path in sorted(SCENARIOS.glob('*/test.json')):
         name = path.parent.name
         metadata = json.loads(path.read_text())
-        run = measured.get(name, {})
-        rows.append(dict(case=name, deadline=metadata['until_tick'],
-                         timeout_seconds=metadata.get('timeout_seconds', 300),
-                         multiplayer=metadata.get('multiplayer', False),
-                         status=run.get('status', 'not_run'), tick=run.get('tick'),
-                         seconds=run.get('duration_seconds')))
+        case = dict(case=name, deadline=metadata['until_tick'],
+                    timeout_seconds=metadata.get('timeout_seconds', 300),
+                    multiplayer=metadata.get('multiplayer', False))
+        attempts = [dict(case, status=run['status'], tick=run.get('tick'),
+                         seconds=run.get('duration_seconds')) for run in measured.get(name, [])]
+        runs.extend(attempts)
+        worst = max(attempts, key=lambda row: row['tick'] or 0, default=None)
+        case.update(status='not_run', tick=None, seconds=None)
+        if worst:
+            case.update(worst)
+            if any(row['status'] == 'fail' for row in attempts):
+                case['status'] = 'fail'
+        rows.append(case)
     unknown = sorted(set(measured) - {row['case'] for row in rows})
     if unknown:
         raise ValueError('Results contain undiscovered scenarios: ' + ', '.join(unknown))
@@ -31,9 +44,9 @@ def audit(result, max_ticks, max_seconds):
                 missing=[row['case'] for row in rows if row['status'] == 'not_run'],
                 failed=[row['case'] for row in rows if row['status'] == 'fail'],
                 long_deadlines=[row for row in rows if row['deadline'] > max_ticks],
-                long_runs=sorted([row for row in rows if row['tick'] is not None and row['tick'] > max_ticks],
+                long_runs=sorted([row for row in runs if row['tick'] is not None and row['tick'] > max_ticks],
                                  key=lambda row: -row['tick']),
-                slowest=sorted([row for row in rows if row['seconds'] is not None],
+                slowest=sorted([row for row in runs if row['seconds'] is not None],
                                key=lambda row: -row['seconds'])[:15],
                 excessive_timeouts=[row for row in rows if row['timeout_seconds'] > max_seconds])
 
@@ -45,7 +58,10 @@ def main():
     parser.add_argument('--max-ticks', type=int, default=MAX_UNTIL_TICK)
     parser.add_argument('--max-suite-seconds', type=int, default=300)
     args = parser.parse_args()
-    report = audit(json.loads(args.result.read_text()), args.max_ticks, args.max_suite_seconds)
+    try:
+        report = audit(json.loads(args.result.read_text()), args.max_ticks, args.max_suite_seconds)
+    except ValueError as error:
+        parser.exit(1, f"{error}\n")
     args.output.write_text(json.dumps(report, indent=2) + '\n')
     print(f"Suite: {report['suite_seconds']:.1f}s / {args.max_suite_seconds}s; "
           f"{report['scenarios']} scenarios; {len(report['failed'])} failed; {len(report['missing'])} not run")

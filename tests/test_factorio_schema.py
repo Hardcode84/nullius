@@ -6,8 +6,8 @@ from types import SimpleNamespace
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from factorio_schema import recipe_categories, deterministic_product, TestFailure
-from analyze_factorio_prereqs import analyze, deterministic_amount
+from factorio_schema import recipe_categories, deterministic_product, possible_product, TestFailure
+from analyze_factorio_prereqs import analyze, deterministic_amount, minable_results
 from plan_factorio_factory import amount, recipe_catalog, fluid_ports_fit
 
 
@@ -42,6 +42,26 @@ class SchemaTests(unittest.TestCase):
                        {"shared_probability": {"min": .8, "max": .2}}):
             with self.assertRaises(TestFailure):
                 deterministic_product(fields)
+
+    def test_possible_product_requires_a_positive_yield(self):
+        for entry in ({"amount": 0}, {"amount_min": 0, "amount_max": 0},
+                      {"amount": 1, "independent_probability": 0},
+                      {"amount": 1, "shared_probability": {"min": .5, "max": .5}}):
+            with self.subTest(entry=entry):
+                self.assertFalse(possible_product(entry))
+        for entry in ({"amount": 0, "extra_count_fraction": .5},
+                      {"amount_min": 0, "amount_max": 1, "independent_probability": .1}):
+            self.assertTrue(possible_product(entry))
+        ore = minable_results({"minable": {"result": "ore", "count": 0}})[0]
+        self.assertFalse(possible_product(ore))
+        for extra, minimum, maximum in ((.5, 2, 3), (1, 3, 3)):
+            product = {"name": "ore", "amount": 2, "extra_count_fraction": extra}
+            self.assertEqual(amount(product, "guaranteed"), minimum)
+            if maximum == minimum:
+                self.assertEqual(deterministic_amount(product), minimum)
+            else:
+                with self.assertRaisesRegex(TestFailure, "ranged"):
+                    deterministic_amount(product)
 
     def test_alternative_executor_and_forbidden_category(self):
         data = {"item": {"m": {"name": "m", "place_result": "m"}}, "technology": {},

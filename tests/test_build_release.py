@@ -3,6 +3,8 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import sys
+import time
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -24,6 +26,14 @@ def engine_archive(root: Path, name: str, binary: bool) -> Path:
     archive = root / (name + ".tar.xz")
     subprocess.run(["tar", "-cJf", str(archive), "-C", str(staging), "factorio"], check=True)
     return archive
+
+
+class ValidationWorkersTests(unittest.TestCase):
+    def test_release_reserves_check_capacity_and_keeps_the_requested_scheduling_mode(self):
+        with patch.object(build_release, "auto_worker_budget", return_value=48):
+            self.assertEqual(build_release.validation_workers("auto"), (48, 4, ["--worker-slots", "44"]))
+        self.assertEqual(build_release.validation_workers(48), (48, 4, ["-n", "44"]))
+        self.assertEqual(build_release.validation_workers(1), (1, 1, ["-n", "1"]))
 
 
 class HistoricalEngineTests(unittest.TestCase):
@@ -69,20 +79,98 @@ class ReleaseBuilderTests(unittest.TestCase):
                     self.assertEqual([row for row in entries if row["name"] == "quality"],
                                      [{"name": "quality", "enabled": historical}])
 
-    def test_progression_runs_declared_contracts_only(self):
+    def test_progression_checks_one_packaged_dump(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            (root / "release.json").write_text(json.dumps({"contracts": ["endpoint.args"]}))
-            (root / "endpoint.args").touch()
-            (root / "arrival-diagnostic.args").touch()
+            (root / "release.json").write_text(json.dumps({"contracts": ["first.args", "second.args"]}))
             with patch("tools.build_release.PROGRESSION_CONTRACTS", root), \
                  patch("tools.build_release.run_checked") as run:
-                self.assertEqual(run_progression_contracts(root / "dump.json", 10), 1)
-                self.assertIn("@" + str(root / "endpoint.args"), run.call_args.args[0])
-                self.assertEqual(run.call_count, 1)
+                self.assertEqual(run_progression_contracts(root / "dump.json", 10), 2)
+                command, label, timeout = run.call_args.args
+                self.assertIn("run_progression_contracts.py", command[1])
+                self.assertEqual(command[2:], ["--data-raw", str(root / "dump.json"), "--timeout-seconds", "10"])
+                self.assertGreaterEqual(timeout, 20)
+                run.assert_called_once()
                 run.side_effect = TestFailure("blocked endpoint")
                 with self.assertRaisesRegex(TestFailure, "blocked endpoint"):
                     run_progression_contracts(root / "dump.json", 10)
+
+    def test_batch_isolates_each_contract_overlay(self):
+        with patch.object(sys, "path", [str(build_release.REPOSITORY / "tools"), *sys.path]):
+            import run_progression_contracts as batch
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            base = {"technology": {}}
+            contracts = []
+            for name in ("first", "second"):
+                overlay = root / (name + ".json")
+                overlay.write_text(json.dumps({"technology": {"new-tech": {"name": "new-tech"}}}))
+                contract = root / (name + ".args")
+                contract.write_text(f"--prototype-overlay\n{overlay}\n--describe-technology\nnew-tech\n")
+                contracts.append(contract)
+            self.assertEqual(batch.check_contracts(base, contracts, 5), 2)
+            self.assertEqual(base, {"technology": {}})
+
+    def test_batch_deadline_still_runs_the_next_contract(self):
+        with patch.object(sys, "path", [str(build_release.REPOSITORY / "tools"), *sys.path]):
+            import run_progression_contracts as batch
+        def analyze(args, *, resolved_data):
+            if args[0] == "@slow":
+                time.sleep(20)
+            return 0
+        with patch.object(batch.prereqs, "main", side_effect=analyze) as analyzer:
+            with self.assertRaisesRegex(batch.TestFailure, "slow: exceeded 1 seconds"):
+                batch.check_contracts({}, [Path("slow"), Path("next")], 1)
+            self.assertEqual(analyzer.call_count, 2)
+
+    def test_validation_failure_keeps_published_pair(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            archive = output / "nullius-star_0.0.7.zip"
+            manifest = archive.with_suffix(".json")
+            archive.write_bytes(b"released bytes")
+            manifest.write_text("released manifest")
+
+            def build(staging, metadata):
+                candidate = staging / archive.name
+                candidate.write_bytes(b"candidate")
+                return candidate
+
+            args = SimpleNamespace(dry_run=False, output_directory=output, factorio_version="2.1",
+                                   factorio=Path("factorio"), timeout_seconds=30)
+            with (patch.object(build_release, "parse_arguments", return_value=args),
+                  patch.object(build_release, "require_clean_checkout", return_value="commit"),
+                  patch.object(build_release, "read_metadata", return_value={"dependencies": []}),
+                  patch("tools.factorio_package.engine_series", return_value="2.1"),
+                  patch.object(build_release, "run_checked"),
+                  patch.object(build_release, "build_archive", side_effect=build),
+                  patch.object(build_release, "run_validation", side_effect=TestFailure("gate failed")),
+                  open(output / "log", "w") as log, patch("sys.stdout", log)):
+                self.assertEqual(build_release.main(), 1)
+            self.assertEqual(archive.read_bytes(), b"released bytes")
+            self.assertEqual(manifest.read_text(), "released manifest")
+
+    def test_publish_replaces_the_pair_and_restores_it_if_manifest_install_fails(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            for install_marker in (True, False):
+                with self.subTest(install_marker=install_marker), tempfile.TemporaryDirectory(dir=output) as temp:
+                    stage = Path(temp)
+                    candidate = stage / "release.zip"
+                    marker = stage / "release.json"
+                    candidate.write_text("candidate")
+                    (output / candidate.name).write_text("previous archive")
+                    (output / marker.name).write_text("previous manifest")
+                    if install_marker:
+                        marker.write_text("candidate manifest")
+                        build_release.publish_release(candidate, marker, output)
+                        self.assertEqual((output / candidate.name).read_text(), "candidate")
+                        self.assertEqual((output / marker.name).read_text(), "candidate manifest")
+                    else:
+                        with self.assertRaises(FileNotFoundError):
+                            build_release.publish_release(candidate, marker, output)
+                        self.assertEqual((output / candidate.name).read_text(), "previous archive")
+                        self.assertEqual((output / marker.name).read_text(), "previous manifest")
 
     def test_unlock_audits_check_declared_configs_against_packaged_dump(self):
         with tempfile.TemporaryDirectory() as temporary:

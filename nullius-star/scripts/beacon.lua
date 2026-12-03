@@ -101,12 +101,12 @@ function create_collision_box(surface, pos, force, box_name,
   return collision
 end
 
-function create_interference(entity, dir, xoffs, yoffs, xsz, ysz)
+local function create_interference(entity, fields, dir, xoffs, yoffs, xsz, ysz)
   local ret = create_collision_box(entity.surface, entity.position,
       entity.force, "nullius-beacon-interference-"..dir,
 	  xoffs, yoffs, xsz, ysz, "layer-42")
   storage.nullius_interference_fields[ret.unit_number] = entity.unit_number
-  return ret
+  fields[ret.unit_number] = ret
 end
 
 
@@ -121,10 +121,10 @@ function build_large_beacon(entity)
 	surface = entity.surface,
 	interference = { }
   }
-  entry.interference[1] = create_interference(entity, "horizontal", 6, -8, 8, 6)
-  entry.interference[2] = create_interference(entity, "horizontal", -6, 8, 8, 6)
-  entry.interference[3] = create_interference(entity, "vertical", 8, 6, 6, 8)
-  entry.interference[4] = create_interference(entity, "vertical", -8, -6, 6, 8)
+  create_interference(entity, entry.interference, "horizontal", 6, -8, 8, 6)
+  create_interference(entity, entry.interference, "horizontal", -6, 8, 8, 6)
+  create_interference(entity, entry.interference, "vertical", 8, 6, 6, 8)
+  create_interference(entity, entry.interference, "vertical", -8, -6, 6, 8)
 
   storage.nullius_beacons[entity.unit_number] = entry
   script.register_on_object_destroyed(entity)
@@ -145,12 +145,10 @@ function remove_beacon(unit)
   local entry = storage.nullius_beacons[unit]
   if (entry == nil) then return false end
   storage.nullius_beacons[unit] = nil
-  for _,field in pairs(entry.interference) do
-    if (field.valid) then
-	  storage.nullius_interference_fields[field.unit_number] = nil
-	  field.destroy()
-	end
+  for id, field in pairs(entry.interference) do
+    storage.nullius_interference_fields[id] = nil
+    if field.valid then field.destroy() end
   end
-  update_small_beacons(entry.position, entry.surface)
+  if entry.surface.valid then update_small_beacons(entry.position, entry.surface) end
   return true
 end

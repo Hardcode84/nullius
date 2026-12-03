@@ -72,7 +72,7 @@ def audit(data, runtime, config):
             if not isinstance(prototype, dict):
                 continue
             if kind in ('resource', 'simple-entity', 'tree', 'fish'):
-                extracted.update(p['name'] for p in prereqs.minable_results(prototype))
+                extracted.update(p['name'] for p in prereqs.minable_results(prototype) if prereqs.possible_product(p))
             if prototype.get('minable') or prototype.get('placeable_by') or kind == 'character':
                 entities[name] = prototype
     placements = {p['place_result']: n for entries in data.values() if isinstance(entries, dict)
@@ -85,7 +85,7 @@ def audit(data, runtime, config):
         if recipe.get('hidden'):
             continue
         for product in prereqs.recipe_results(recipe):
-            if product.get('amount', product.get('amount_max', 0)) > 0 and product.get('probability', 1) > 0:
+            if prereqs.possible_product(product):
                 producers[product['name']].add(name)
         for ingredient in recipe.get('ingredients', []):
             consumers[ingredient['name']].add(name)

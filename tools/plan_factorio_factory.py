@@ -6,6 +6,7 @@ import argparse
 from collections import defaultdict
 from copy import deepcopy
 import hashlib
+import heapq
 import json
 import math
 import re
@@ -56,12 +57,9 @@ def amount(entry, policy):
         if policy != "guaranteed":
             raise TestFailure(f"probabilistic output: {entry['name']}")
         return 0.0
-    if "amount" in entry:
-        return float(entry["amount"])
-    if entry.get("amount_min") == entry.get("amount_max"):
-        return float(entry["amount_min"])
-    if policy == "guaranteed" and "amount_min" in entry:
-        return float(entry["amount_min"])
+    low, high = prereqs.product_amount_bounds(entry)
+    if low == high or policy == "guaranteed":
+        return float(low)
     raise TestFailure(f"ranged output: {entry['name']}")
 
 
@@ -78,7 +76,8 @@ def expected_catalog(catalog, names, output_amount=None):
         if row['native_productivity']:
             raise TestFailure('expected-output recipes must have zero productivity')
         for product in row['uncertain_outputs']:
-            if 'amount' not in product or product.get('shared_probability', {'min': 0, 'max': 1}) != {'min': 0, 'max': 1}:
+            if ('amount' not in product or product.get('extra_count_fraction', 0)
+                    or product.get('shared_probability', {'min': 0, 'max': 1}) != {'min': 0, 'max': 1}):
                 raise TestFailure('expected output needs fixed amounts and independent probability')
             probability = product.get('independent_probability', product.get('probability', 1))
             # Guaranteed mode contributed zero for uncertain products.
@@ -197,7 +196,7 @@ def available_technologies(data, boundary):
     if unavailable - science:
         raise TestFailure("unknown unavailable science: " + ", ".join(sorted(unavailable - science)))
     blocked = {name for name, technology in data["technology"].items()
-               if any(ingredient[0] in unavailable
+               if not name.startswith("nullius-checkpoint-") and any(ingredient[0] in unavailable
                       for ingredient in technology.get("unit", {}).get("ingredients", []))}
     while True:
         descendants = {name for name, technology in data["technology"].items()
@@ -278,7 +277,8 @@ def recipe_catalog(data, boundary):
             uncertain = []
             for product in prereqs.recipe_results(recipe):
                 quantity = amount(product, boundary["uncertain_outputs"])
-                if not prereqs.deterministic_product(product) or "amount_min" in product:
+                low, high = prereqs.product_amount_bounds(product)
+                if not prereqs.deterministic_product(product) or low != high:
                     uncertain.append(product)
                 bonus = max(0, quantity - product.get("ignored_by_productivity", 0)) * productivity
                 flows[product["name"]] += quantity + bonus
@@ -331,17 +331,21 @@ def recipe_catalog(data, boundary):
         if resource["minable"].get("required_fluid"):
             raise TestFailure("extractor mining fluid needs an explicit input model")
         natural = "@resource:" + spec["resource"]
-        flows = {natural: -1, fuel_name: -fuel}
+        inputs = {natural: 1}
+        if fuel:
+            inputs[fuel_name] = fuel
+        flows = {name: -amount for name, amount in inputs.items()}
         products = prereqs.minable_results(resource)
-        for output in products:
-            flows[output["name"]] = amount(output, "exact") * yield_factor
-        if product not in flows:
+        if product not in {output["name"] for output in products if prereqs.possible_product(output)}:
             raise TestFailure(f"resource does not yield {product}")
+        for output in products:
+            name = output["name"]
+            flows[name] = flows.get(name, 0) + amount(output, "exact") * yield_factor
         generated_heat = heat_output(data, machine, seconds, heat_contract)
         flows["@heat:" + str(heat_contract["MAX_HEAT"])] = generated_heat
         catalog.append({"recipe": "<mine:" + spec["resource"] + ">", "machine": machine["name"],
                         "item": place_item(data, machine), "seconds": seconds, "flows": flows,
-                        "inputs": {natural: 1}, "joules": joules, "energy_type": source["type"], "electric_priority": source.get("usage_priority"), "fuel": fuel,
+                        "inputs": inputs, "joules": joules, "energy_type": source["type"], "electric_priority": source.get("usage_priority"), "fuel": fuel,
                         "drain_watts": prereqs.parse_energy(source.get("drain", "0W"), "W"),
                         "generated_heat_mj": generated_heat, "native_productivity": 0,
                         "uncertain_outputs": [], "unlock_technologies": []})
@@ -463,7 +467,7 @@ def size_factory(solution):
 
 def startup_reachability(catalog, stock, raw):
     """Check material startup separately from steady-state circulation."""
-    reachable = set(stock) | set(raw)
+    reachable = {name for name, count in stock.items() if count > 0} | set(raw)
     while True:
         expanded = reachable | {name for row in catalog if set(row["inputs"]) <= reachable
                                 for name, quantity in row["flows"].items() if quantity > 0}
@@ -521,29 +525,44 @@ def research_supply_hours(packs, supplies):
     return max((count / supplies[name] / 60 for name, count in packs.items() if count > 0), default=0)
 
 
+def require_lab_inputs(lab_name, lab, packs):
+    missing = sorted(set(packs) - set(lab["inputs"]))
+    if missing:
+        raise TestFailure(f"{lab_name} cannot accept research packs: " + ", ".join(missing))
+
+
 def research_schedule(data, cost, supplies, lab_name):
     lab = data["lab"][lab_name]
     speed = lab["researching_speed"]
     pending = {r["name"]: r for r in cost["technologies"]}
+    remaining = {}
+    children = defaultdict(list)
+    ready = []
     max_labs = 0
     for name, row in pending.items():
-        unit = data["technology"][name].get("unit", {})
-        ingredients = [(p, q) for p, q in unit.get("ingredients", []) if p in cost["packs"]]
+        technology = data["technology"][name]
+        parents = [parent for parent in technology.get("prerequisites", []) if parent in pending]
+        remaining[name] = len(parents)
+        for parent in parents:
+            children[parent].append(name)
+        if not parents:
+            ready.append(name)
+        unit = technology.get("unit", {})
+        ingredients = [(p, q) for p, q in unit.get("ingredients", []) if p in row["packs"]]
         if ingredients:
             if any(supplies.get(p, 0) <= 0 for p, _ in ingredients):
                 return {"status": "missing_science_supply", "technology": name}
+            require_lab_inputs(lab_name, lab, row["packs"])
             units_per_second = min(supplies[p] / 60 / q for p, q in ingredients)
             max_labs = max(max_labs, math.ceil(unit["time"] * units_per_second / speed - 1e-9))
     stocks = defaultdict(float)
     elapsed = 0
     schedule = []
-    while pending:
-        ready = sorted(name for name in pending if not set(data["technology"][name].get("prerequisites", [])) & set(pending))
-        if not ready:
-            raise TestFailure("cyclic research prerequisites")
-        name = ready[0]
+    heapq.heapify(ready)
+    while ready:
+        name = heapq.heappop(ready)
         row = pending.pop(name)
-        packs = {p: amount for p, amount in row["packs"].items() if p in cost["packs"]}
+        packs = row["packs"]
         duration = 0
         if packs:
             duration = max(row["lab_seconds_at_speed_one"] / (max_labs * speed),
@@ -552,6 +571,12 @@ def research_schedule(data, cost, supplies, lab_name):
             stocks[p] += duration * rate / 60 - packs.get(p, 0)
         elapsed += duration
         schedule.append({"technology": name, "finish_seconds": elapsed})
+        for child in children[name]:
+            remaining[child] -= 1
+            if remaining[child] == 0:
+                heapq.heappush(ready, child)
+    if pending:
+        raise TestFailure("cyclic research prerequisites")
     return {"status": "scheduled", "lab": lab_name, "lab_count": max_labs,
             "hours": elapsed / 3600, "schedule": schedule,
             "interpretation": "Configured science lines and labs are online at time zero. Script checkpoints and research triggers are assumed satisfied when reached. No human construction time is inferred."}

@@ -7,6 +7,7 @@ import argparse
 import contextlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+import fcntl
 import functools
 import hashlib
 import json
@@ -30,6 +31,8 @@ if __package__:
         default_factorio,
         find_archive,
         format_duration,
+        parse_worker_count,
+        auto_worker_budget,
         prepare_config,
         safe_archive_members,
     )
@@ -43,6 +46,8 @@ else:
         default_factorio,
         find_archive,
         format_duration,
+        parse_worker_count,
+        auto_worker_budget,
         prepare_config,
         safe_archive_members,
     )
@@ -92,11 +97,13 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument(
         "-n",
         "--workers",
-        default="auto",
-        help="scenario workers: a positive integer or 'auto'",
+        type=parse_worker_count, default="auto",
+        help="maximum concurrent validation workers: a positive integer or 'auto'",
     )
     parser.add_argument("--timeout-seconds", type=int, default=300)
     args = parser.parse_args()
+    if args.timeout_seconds < 1:
+        parser.error("--timeout-seconds must be positive")
     if args.dry_run and args.output_directory:
         parser.error("--dry-run writes nothing, so it takes no --output-directory")
     return args
@@ -211,9 +218,9 @@ def build_archive(output_directory: Path, metadata: dict[str, object]) -> Path:
     output_directory.mkdir(parents=True, exist_ok=True)
     version = str(metadata["version"])
     destination = output_directory / f"nullius-star_{version}.zip"
-    temporary = destination.with_suffix(".zip.tmp")
     timestamp = zip_timestamp()
-    try:
+    with tempfile.TemporaryDirectory(prefix=".archive-", dir=output_directory) as work:
+        temporary = Path(work) / destination.name
         with zipfile.ZipFile(
             temporary, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9
         ) as archive:
@@ -226,14 +233,12 @@ def build_archive(output_directory: Path, metadata: dict[str, object]) -> Path:
                 if relative.as_posix() == "nullius-star/info.json":
                     payload = (json.dumps(metadata, indent=2) + "\n").encode("utf-8")
                 archive.writestr(info, payload, compresslevel=9)
+        with zipfile.ZipFile(temporary) as archive:
+            safe_archive_members(archive, "nullius-star")
+            bad = archive.testzip()
+            if bad is not None:
+                raise TestFailure(f"corrupt release archive member: {bad}")
         temporary.replace(destination)
-    finally:
-        temporary.unlink(missing_ok=True)
-    with zipfile.ZipFile(destination) as archive:
-        safe_archive_members(archive, "nullius-star")
-        bad = archive.testzip()
-        if bad is not None:
-            raise TestFailure(f"corrupt release archive member: {bad}")
     return destination
 
 
@@ -275,7 +280,7 @@ def run_checked(command: list[str], label: str, timeout: int) -> str:
     return completed.stdout
 
 
-def run_streaming(command: list[str], label: str, timeout: int) -> None:
+def run_streaming(command: list[str], label: str, timeout: int | None) -> None:
     completed = subprocess.run(
         command,
         preexec_fn=die_with_parent,
@@ -342,13 +347,13 @@ def validate_factorio_archive(
 VALIDATION_ERRORS = (TestFailure, OSError, ValueError, subprocess.TimeoutExpired)
 
 
-def run_jobs(jobs: dict[str, object]) -> dict[str, object]:
+def run_jobs(jobs: dict[str, object], workers: int) -> dict[str, object]:
     """Run independent validation jobs at once and report every failure.
 
     Each job is a callable that runs child processes; all of them finish
     before the failures, if any, are raised together.
     """
-    with ThreadPoolExecutor(max_workers=len(jobs)) as executor:
+    with ThreadPoolExecutor(max_workers=min(len(jobs), workers)) as executor:
         futures = {label: executor.submit(job) for label, job in jobs.items()}
     results: dict[str, object] = {}
     failures = []
@@ -367,16 +372,9 @@ def run_progression_contracts(data_raw: Path, timeout: int) -> int:
     contracts = [PROGRESSION_CONTRACTS / name for name in contract_names]
     if not contracts:
         raise TestFailure("no progression contracts found")
-    analyzer = REPOSITORY / "tools" / "analyze_factorio_prereqs.py"
-    run_jobs({
-        contract.name: functools.partial(
-            run_checked,
-            [sys.executable, str(analyzer), f"@{contract}", "--data-raw", str(data_raw), "--json"],
-            f"progression contract {contract.name}",
-            timeout,
-        )
-        for contract in contracts
-    })
+    run_checked([sys.executable, str(REPOSITORY / "tools/run_progression_contracts.py"),
+                 "--data-raw", str(data_raw), "--timeout-seconds", str(timeout)],
+                "progression contracts", timeout * (len(contracts) + 1))
     return len(contracts)
 
 
@@ -459,6 +457,15 @@ def historical_engine(path: Path, cache: Path) -> Path:
     return binary
 
 
+def validation_workers(requested: int | str) -> tuple[int, int, list[str]]:
+    """Divide the validation budget between release checks and scenario tests."""
+    automatic = requested == "auto"
+    total = auto_worker_budget() if automatic else requested
+    checks = min(4, max(1, total // 2))
+    scenarios = max(1, total - checks)
+    return total, checks, ["--worker-slots" if automatic else "-n", str(scenarios)]
+
+
 def run_validation(args: argparse.Namespace, archive: Path) -> dict[str, object]:
     factorio = args.factorio.expanduser().resolve()
     dependencies = args.dependency_mod_directory.expanduser().resolve()
@@ -504,10 +511,6 @@ def run_validation(args: argparse.Namespace, archive: Path) -> dict[str, object]
                 "check_factorio_locale.py", "--mod", str(extracted_mod), "--factorio", str(factorio),
                 "--dependency-mod-directory", str(dependencies), "--timeout-seconds", str(timeout)),
                 "prototype locale audit", timeout * 2),
-            "Factorio scenario suite": functools.partial(run_streaming, tool(
-                "run_factorio_tests.py", "--mod-under-test", str(archive), "--factorio", str(factorio),
-                "--dependency-mod-directory", str(dependencies), "-n", args.workers,
-                "--result-json", str(scenario_result)), "Factorio scenario suite", timeout * 3),
         }
         upgrades = {"0.0.1": (args.upgrade_factorio, args.upgrade_dependency_mod_directory),
                     "0.0.2": (args.upgrade_factorio, args.upgrade_dependency_mod_directory),
@@ -520,7 +523,18 @@ def run_validation(args: argparse.Namespace, archive: Path) -> dict[str, object]
         for version, (engine, mods) in upgrades.items():
             jobs[f"{version} upgrade"] = functools.partial(
                 check_upgrade, archive, factorio, dependencies, timeout, version, engine, mods)
-        results = run_jobs(jobs)
+        # Reserve slots for the full-dump checks and historical engines while
+        # the scenario runner uses the remainder. One worker runs both in order.
+        workers, check_workers, scenario_workers = validation_workers(args.workers)
+        phases = {
+            "release checks": functools.partial(run_jobs, jobs, check_workers),
+            "Factorio scenario suite": functools.partial(
+                run_streaming, tool("run_factorio_tests.py", "--mod-under-test", str(extracted_mod),
+                                    "--factorio", str(factorio), "--dependency-mod-directory", str(dependencies),
+                                    *scenario_workers, "--result-json", str(scenario_result)),
+                "Factorio scenario suite", None),
+        }
+        results = run_jobs(phases, workers)["release checks"]
         if not scenario_result.is_file():
             raise TestFailure("Factorio scenario suite wrote no structured result")
         scenario_suite = json.loads(scenario_result.read_text(encoding="utf-8"))
@@ -533,6 +547,34 @@ def run_validation(args: argparse.Namespace, archive: Path) -> dict[str, object]
         "scenario_tests": scenario_suite["passed"],
         "scenario_wall_time_seconds": scenario_suite["wall_time_seconds"],
     }
+
+
+def publish_release(archive: Path, manifest: Path, destination: Path) -> None:
+    """Publish a validated archive. The manifest marks the completed release."""
+    target = destination / archive.name
+    marker = destination / manifest.name
+    previous = archive.parent / "previous.zip"
+    previous_marker = archive.parent / "previous.json"
+    directory_fd = os.open(destination, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(directory_fd, fcntl.LOCK_EX)
+        if target.exists():
+            os.link(target, previous)
+        if marker.exists():
+            marker.replace(previous_marker)
+        try:
+            archive.replace(target)
+            manifest.replace(marker)
+        except BaseException:
+            if previous.exists():
+                previous.replace(target)
+            elif not archive.exists():
+                target.unlink()
+            if previous_marker.exists():
+                previous_marker.replace(marker)
+            raise
+    finally:
+        os.close(directory_fd)
 
 
 def main() -> int:
@@ -553,25 +595,22 @@ def main() -> int:
             raise TestFailure("release target does not match the selected Factorio engine")
         print("[1/5] PASS checkout and metadata")
 
-        print("[2/5] RUN  Python unit tests, alongside the archive and validation")
-        unit_tests = functools.partial(run_checked, [
-            sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py",
-        ], "Python unit tests", args.timeout_seconds)
-
-        def package_and_validate() -> tuple[Path, str, dict[str, object]]:
-            print("[3/5] RUN  deterministic release archive")
-            archive = build_archive(output_directory(args, stack), metadata)
-            digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-            print(f"[3/5] PASS deterministic release archive - {archive}")
-            print("[4/5] RUN  packaged Factorio and progression validation")
-            validation = run_validation(args, archive)
-            print("[4/5] PASS packaged Factorio and progression validation")
-            return archive, digest, validation
-
-        archive, digest, validation = run_jobs({
-            "Python unit tests": unit_tests, "release": package_and_validate})["release"]
+        print("[2/5] RUN  Python unit tests")
+        run_checked([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"],
+                    "Python unit tests", args.timeout_seconds)
         print("[2/5] PASS Python unit tests")
 
+        destination = output_directory(args, stack)
+        destination.mkdir(parents=True, exist_ok=True)
+        stage = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix=".release-", dir=destination)))
+        print("[3/5] RUN  deterministic release archive")
+        archive = build_archive(stage, metadata)
+        with archive.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        print("[3/5] PASS deterministic release archive")
+        print("[4/5] RUN  packaged Factorio and progression validation")
+        validation = run_validation(args, archive)
+        print("[4/5] PASS packaged Factorio and progression validation")
         if args.dry_run:
             print("[5/5] SKIP release manifest - dry run")
             print(f"\nRelease validation PASS in {format_duration(time.perf_counter() - started)}; "
@@ -594,7 +633,9 @@ def main() -> int:
         manifest_path.write_text(
             json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
-        print(f"[5/5] PASS release manifest - {manifest_path}")
+        publish_release(archive, manifest_path, destination)
+        archive = destination / archive.name
+        print(f"[5/5] PASS release manifest - {destination / manifest_path.name}")
         print(f"\nRelease PASS in {format_duration(time.perf_counter() - started)}")
         print(f"SHA-256 {digest}  {archive.name}")
         return 0

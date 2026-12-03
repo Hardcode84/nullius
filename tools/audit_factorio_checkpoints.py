@@ -45,8 +45,8 @@ def action_rows(data, surface, requirements, products, executed, supplied):
                         recipe = data['recipe'][recipe_name]
                         if recipe.get('hide_from_stats'):
                             continue
-                        if any(p['name'] == name and p.get('amount', p.get('amount_max', 0)) > 0
-                               and p.get('probability', 1) > 0 for p in prereqs.recipe_results(recipe)):
+                        if any(p['name'] == name and prereqs.possible_product(p)
+                                for p in prereqs.recipe_results(recipe)):
                             witness = dict(action='produce', recipe=recipe_name)
                             break
             elif mode == 2 and name in products:

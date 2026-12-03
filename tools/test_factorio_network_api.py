@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from tools.run_factorio_tests import prepare_config, run_factorio
+from tools.run_factorio_tests import prepare_config, run_factorio, tail
 import run_directories
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,7 +44,7 @@ def run_case(factorio, case):
     for phase, options in commands:
         completed = run_factorio(common + options, work / f"{phase}.log", 120)
         if completed.returncode:
-            raise RuntimeError(f"{case}: {phase} failed; artifacts: {work}\n{completed.stdout[-6000:]}")
+            raise RuntimeError(f"{case}: {phase} failed; artifacts: {work}\n{tail(work / f'{phase}.log')}")
     result = json.loads((work / "script-output" / "factorio-tests" / f"{case}.json").read_text())
     if result["status"] != "pass":
         raise RuntimeError(f"{case}: assertions failed: {result}; artifacts: {work}")

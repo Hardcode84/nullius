@@ -38,13 +38,15 @@ def research_cost(data, roots, entrance):
             if not isinstance(count, (int, float)) or count < 0:
                 errors.append({"technology": name, "unit": unit})
             else:
-                for ingredient in unit["ingredients"]:
-                    amount = count * ingredient[1]
-                    target = tokens if ingredient[0] == "nullius-checkpoint" or ingredient[0].startswith("nullius-requirement-") else packs
-                    target[ingredient[0]] += amount
-                    row["packs"][ingredient[0]] = amount
-                row["lab_seconds_at_speed_one"] = count * unit["time"]
-                if any(name in packs for name in row["packs"]):
+                for pack, quantity in unit["ingredients"]:
+                    amount = count * quantity
+                    if pack == "nullius-checkpoint" or pack.startswith("nullius-requirement-"):
+                        tokens[pack] += amount
+                    elif not name.startswith("nullius-checkpoint-"):
+                        packs[pack] += amount
+                        row["packs"][pack] = amount
+                if row["packs"]:
+                    row["lab_seconds_at_speed_one"] = count * unit["time"]
                     lab_seconds += row["lab_seconds_at_speed_one"]
         rows.append(row)
     return {"technology_count": len(required), "packs": dict(packs),
@@ -57,7 +59,8 @@ def research_cost(data, roots, entrance):
 def pre_physics_technologies(technologies):
     blocked = {name for name, tech in technologies.items()
                if tech.get("hidden") or not tech.get("enabled", True)
-               or any(i[0] == "nullius-physics-pack" for i in tech.get("unit", {}).get("ingredients", []))}
+               or (not name.startswith("nullius-checkpoint-")
+                   and any(i[0] == "nullius-physics-pack" for i in tech.get("unit", {}).get("ingredients", [])))}
     while True:
         expanded = blocked | {name for name, tech in technologies.items()
                               if set(tech.get("prerequisites", [])) & blocked}

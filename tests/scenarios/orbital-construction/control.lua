@@ -7,9 +7,18 @@
 -- vanilla propellant and asteroid recipes stay disabled; conversion has no productivity.
 local CASE='orbital-construction'
 local fluids=require('__nullius-star__/scenarios/fluid-api')
-local names={'space-platform-foundation','space-platform-starter-pack','cargo-bay','thruster',
- 'nullius-box-space-platform-foundation','nullius-unbox-space-platform-foundation',
- 'nullius-canister-propellant','nullius-boxed-canister-propellant','nullius-hydrogen-propellant','nullius-oxygen-propellant'}
+local recipes = {
+  {"space-platform-foundation", {["space-platform-foundation"]=1}},
+  {"space-platform-starter-pack", {["space-platform-starter-pack"]=1}},
+  {"cargo-bay", {["cargo-bay"]=1}},
+  {"thruster", {thruster=1}},
+  {"nullius-box-space-platform-foundation", {["nullius-box-space-platform-foundation"]=4}},
+  {"nullius-unbox-space-platform-foundation", {["space-platform-foundation"]=5}},
+  {"nullius-canister-propellant", {["thruster-fuel"]=150, ["thruster-oxidizer"]=150, ["nullius-canister"]=1}},
+  {"nullius-boxed-canister-propellant", {["thruster-fuel"]=750, ["thruster-oxidizer"]=750, ["nullius-box-canister"]=1}},
+  {"nullius-hydrogen-propellant", {["thruster-fuel"]=10}},
+  {"nullius-oxygen-propellant", {["thruster-oxidizer"]=10}},
+}
 local function check(ok,msg) storage.assertions=storage.assertions+1;assert(ok,msg) end
 script.on_init(function()
  storage.assertions=0;storage.rows={}
@@ -19,13 +28,14 @@ script.on_init(function()
  for _,e in pairs(surface.find_entities_filtered{area={{-10,-10},{230,10}}}) do e.destroy() end
  local tiles={};for x=-10,230 do for y=-10,10 do tiles[#tiles+1]={name='grass-1',position={x,y}} end end
  surface.set_tiles(tiles)
- for _,name in ipairs(names) do check(not force.recipes[name].enabled,'locked '..name) end
+ for _,spec in ipairs(recipes) do check(not force.recipes[spec[1]].enabled,'locked '..spec[1]) end
  check(not force.is_space_platforms_unlocked(),'platform button locked')
  check(not force.is_space_location_unlocked('nauvis'),'home route locked before research')
  force.technologies['nullius-orbital-construction'].researched=true
  check(force.is_space_platforms_unlocked(),'platform button unlocked')
  check(force.is_space_location_unlocked('nauvis'),'home route unlocked')
- for index,name in ipairs(names) do
+ for index,spec in ipairs(recipes) do
+  local name, expected = spec[1], spec[2]
   check(force.recipes[name].enabled,'unlocked '..name)
   local owners={}
   for tn,t in pairs(prototypes.technology) do
@@ -47,8 +57,10 @@ script.on_init(function()
    if input.type=='item' then check(machine.insert{name=input.name,count=input.amount}==input.amount,'input '..input.name)
    else check(machine.insert_fluid{name=input.name,amount=input.amount}==input.amount,'fluid input '..input.name) end
   end
+  check(#recipe.products == table_size(expected), 'product count '..name)
   local oi=0
   for _,output in pairs(recipe.products) do
+   check(expected[output.name] == output.amount, 'declared output '..name..' '..output.name)
    if output.type=='fluid' then
     oi=oi+1
     for y=2,4 do local pipe=build('pipe',oi==1 and -1 or 1,y);row.outputs[output.name]=pipe end
@@ -63,14 +75,16 @@ script.on_init(function()
   check(not force.recipes[name].enabled and prototypes.recipe[name].hidden,'disabled vanilla '..name)
  end
 end)
-script.on_nth_tick(30,function()
+script.on_nth_tick(30,function(event)
+ if event.tick == 0 then return end
  local done=true;for _,row in ipairs(storage.rows) do if row.machine.products_finished<1 then done=false end end
  if not done then return end
- for _,row in ipairs(storage.rows) do
+ for index,row in ipairs(storage.rows) do
   check(row.machine.products_finished==1,'one batch '..row.recipe)
-  for _,output in pairs(prototypes.recipe[row.recipe].products) do
-   local count=output.type=='fluid' and (fluids.segment_contents(row.outputs[output.name],1)[output.name] or 0) or row.machine.get_item_count(output.name)
-   check(math.abs(count-output.amount)<0.001,'exact output '..row.recipe..' '..output.name..' '..count)
+  for name,amount in pairs(recipes[index][2]) do
+   local pipe = row.outputs[name]
+   local count = pipe and (fluids.segment_contents(pipe,1)[name] or 0) or row.machine.get_item_count(name)
+   check(math.abs(count-amount)<0.001,'exact output '..row.recipe..' '..name..' '..count)
   end
  end
  helpers.write_file('factorio-tests/'..CASE..'.json',helpers.table_to_json{schema=1,case=CASE,status='pass',assertions=storage.assertions,

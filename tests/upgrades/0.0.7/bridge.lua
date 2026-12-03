@@ -34,11 +34,41 @@ remote.add_interface("release-upgrade", {
     furnace.set_recipe("nullius-gypsum-decomposition")
     storage.alkali_machines = {{entity = plant, recipe = "nullius-causticization"},
       {entity = leacher, recipe = "nullius-gravel-leaching"}, {entity = furnace, recipe = "nullius-gypsum-decomposition"}}
+    force.technologies["nullius-probe-vulcanus"].researched = true
+    probe.on_probe_researched("nullius-probe-vulcanus", force)
+    local body = assert(probe.get_landing(force)).android
+    storage.upgrade_probe_unit = body.unit_number
+    local beacon = assert(surface.create_entity{name="nullius-large-beacon-1",
+      position={88, 88}, force=force})
+    build_beacon(beacon)
+    storage.upgrade_beacon_unit = beacon.unit_number
+    assert(storage.nullius_beacons[beacon.unit_number], "released beacon was not registered")
+    local source = game.create_force("probe-merged")
+    probe.on_probe_researched("nullius-probe-fulgora", source)
+    local inherited = assert(probe.get_landing(source, "nullius-fulgora")).android
+    storage.upgrade_inherited_probe = inherited.unit_number
+    -- Alignment transfers entities before it finishes absorbing the force.
+    inherited.force = force
+    game.merge_forces(source, force)
     game.create_force("alkali-control")
   end,
   verify = function()
     assert(script.active_mods["nullius-star"] == candidate_version, "candidate was not loaded")
     local force = game.forces.player
+    local body = assert(probe.get_landing(force)).android
+    assert(body.valid and body.unit_number == storage.upgrade_probe_unit, "upgrade replaced the probe")
+    local inherited = assert(probe.get_landing(force, "nullius-fulgora")).android
+    assert(inherited.valid and inherited.unit_number == storage.upgrade_inherited_probe,
+      "upgrade lost the merged force's probe")
+    assert(not probe.get_landing(game.forces["alkali-control"], "nullius-fulgora"),
+      "upgrade assigned a probe to the wrong force")
+    local unit = storage.upgrade_beacon_unit
+    local fields = assert(storage.nullius_beacons[unit]).interference
+    assert(table_size(fields) == 4, "upgrade lost beacon fields")
+    for id, field in pairs(fields) do
+      assert(field.valid and field.unit_number == id and storage.nullius_interference_fields[id] == unit,
+        "upgrade lost beacon field ownership")
+    end
     assert_alkali(force)
     for _, seeded in ipairs(storage.alkali_machines) do
       assert(seeded.entity.valid, "lost the machine set to " .. seeded.recipe)

@@ -28,6 +28,28 @@ class DurationAuditTest(unittest.TestCase):
             self.assertEqual(report['missing'], ['missing'])
             self.assertEqual([row['case'] for row in report['excessive_timeouts']], ['missing'])
 
+    def test_repeated_case_keeps_failure_and_largest_measurements(self):
+        with tempfile.TemporaryDirectory() as temporary, \
+             patch('tools.audit_factorio_test_duration.SCENARIOS', Path(temporary)):
+            case = Path(temporary, 'retried')
+            case.mkdir()
+            (case / 'test.json').write_text('{"until_tick": 40}')
+            result = {'wall_time_seconds': 5, 'results': [
+                {'case': 'retried', 'status': 'fail', 'tick': 38, 'duration_seconds': 2},
+                {'case': 'retried', 'status': 'pass', 'tick': 25, 'duration_seconds': 3},
+            ]}
+            report = audit(result, 30, 60)
+        self.assertEqual(report['failed'], ['retried'])
+        self.assertEqual(report['long_runs'][0]['tick'], 38)
+        self.assertEqual(report['slowest'][0]['seconds'], 3)
+        self.assertEqual(report['slowest'][0]['tick'], 25)
+        self.assertEqual(report['long_runs'][0]['seconds'], 2)
+        self.assertEqual(report['scenarios'], 1)
+
+    def test_preflight_error_preserves_reason(self):
+        with self.assertRaisesRegex(ValueError, 'scenario not found'):
+            audit({'status': 'fail', 'error': 'scenario not found'}, 9000, 300)
+
     def test_unknown_scenario_is_rejected(self):
         with tempfile.TemporaryDirectory() as temporary, \
              patch('tools.audit_factorio_test_duration.SCENARIOS', Path(temporary)):

@@ -268,6 +268,7 @@ end
 local function align_update_absorb_entity(entry)
   local oldforce = entry.oldforce
   local newforce = entry.newforce
+  probe.release_tags(oldforce)
   for _, surface in pairs(game.surfaces) do
     local entities = surface.find_entities_filtered{force = oldforce}
 	for _, entity in pairs(entities) do
@@ -276,6 +277,7 @@ local function align_update_absorb_entity(entry)
 	  end
 	end
   end
+  probe.merge_landings(oldforce.index, newforce)
   return true
 end
 
