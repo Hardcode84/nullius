@@ -3967,14 +3967,7 @@ return {
         },
       },
       machine = "nullius-chimney-1",
-      outputs = {
-        {
-          amount = 1,
-          independent_probability = 0,
-          name = "nullius-gas-void",
-          type = "item",
-        },
-      },
+      outputs = {},
       productivity = 0,
       recipe = "nullius-void-carbon-dioxide",
       seconds_per_cycle = 2.0,
@@ -3992,14 +3985,7 @@ return {
         },
       },
       machine = "nullius-chimney-1",
-      outputs = {
-        {
-          amount = 1,
-          independent_probability = 0,
-          name = "nullius-gas-void",
-          type = "item",
-        },
-      },
+      outputs = {},
       productivity = 0,
       recipe = "nullius-void-compressed-trace-gas",
       seconds_per_cycle = 2.0,
@@ -4017,14 +4003,7 @@ return {
         },
       },
       machine = "nullius-chimney-1",
-      outputs = {
-        {
-          amount = 1,
-          independent_probability = 0,
-          name = "nullius-gas-void",
-          type = "item",
-        },
-      },
+      outputs = {},
       productivity = 0,
       recipe = "nullius-void-sulfur-dioxide",
       seconds_per_cycle = 2.0,

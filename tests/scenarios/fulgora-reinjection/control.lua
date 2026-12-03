@@ -68,8 +68,7 @@ script.on_nth_tick(1,function()
   for _,fluid in ipairs({'filtered-hydrocarbons','sludge','wastewater','brine'}) do
     local name='nullius-reinject-'..fluid
     check(force.recipes[name].enabled,'reinjection unlock '..fluid)
-    local product=prototypes.recipe[name].products[1]
-    check(product.name=='nullius-gas-void' and product.independent_probability==0,'sink output probability')
+    check(#prototypes.recipe[name].products==0,'sink has no output')
     check(not prototypes.recipe['nullius-boxed-reinject-'..fluid],'unexpected boxed reinjection')
   end
   -- Invalid real and ghost placements refund exactly one item or remove the ghost.

@@ -422,7 +422,7 @@ the lime output in the mineral balance; surplus SO2 can use the existing vent.
 | Entity | `nullius-extractor-N-reinjection`: assembling-machine shell with the extractor collision box (3.4 x 3.4, 4 x 4 tiles) and fast-replace group; the extractor output connection becomes an input; placed and mined as the extractor item |
 | Switch | Ctrl+R on an extractor whose mining area contains a `nullius-hydrocarbon-vent`, on Fulgora, after Primitive Filtration; extractors on other resources have no reinjection mode |
 | Vent use | Exclusive by construction: the vent hosts one extractor in either mode |
-| Recipes | Filtered hydrocarbons, sludge, wastewater, brine; 20 units per 2 s; result `nullius-gas-void` with probability 0; `magnetic-field >= 99`; no productivity or boxed variant |
+| Recipes | Filtered hydrocarbons, sludge, wastewater, brine; 20 units per 2 s; no result; `magnetic-field >= 99`; no productivity or boxed variant |
 | Rate | 10 units/s on every extractor tier; independent of vent yield |
 | Modules, beacons, quality | None |
 | Power | 390 kW plus 10 kW drain, as extractor 1 |

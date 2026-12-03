@@ -29,9 +29,7 @@ script.on_nth_tick(1,function()
         recycling=recycling or category=='recycling' or category=='recycling-or-hand-crafting'
       end
       if recycling then
-        for _,product in pairs(recipe.products) do
-          check(product.probability==0 or product.name=='nullius-gas-void','recycling output '..name)
-        end
+        check(#recipe.products==0,'recycling output '..name)
       end
     end
     local function amounts(entries)

@@ -10253,14 +10253,7 @@ return {
         },
       },
       machine = "nullius-chimney-1",
-      outputs = {
-        {
-          amount = 1,
-          independent_probability = 0,
-          name = "nullius-gas-void",
-          type = "item",
-        },
-      },
+      outputs = {},
       productivity = 0,
       recipe = "nullius-void-compressed-carbon-monoxide",
       seconds_per_cycle = 2.0,
@@ -10278,14 +10271,7 @@ return {
         },
       },
       machine = "nullius-chimney-1",
-      outputs = {
-        {
-          amount = 1,
-          independent_probability = 0,
-          name = "nullius-gas-void",
-          type = "item",
-        },
-      },
+      outputs = {},
       productivity = 0,
       recipe = "nullius-void-compressed-methane",
       seconds_per_cycle = 2.0,
@@ -10303,14 +10289,7 @@ return {
         },
       },
       machine = "nullius-chimney-1",
-      outputs = {
-        {
-          amount = 1,
-          independent_probability = 0,
-          name = "nullius-gas-void",
-          type = "item",
-        },
-      },
+      outputs = {},
       productivity = 0,
       recipe = "nullius-void-compressed-nitrogen",
       seconds_per_cycle = 2.0,

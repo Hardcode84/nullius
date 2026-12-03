@@ -31,10 +31,11 @@ end
 for _,fluid in ipairs({"filtered-hydrocarbons","sludge","wastewater","brine"}) do
   local recipe=add("reinject-"..fluid,"nullius-reinjection",2,
     {{type="fluid",name="nullius-"..fluid,amount=20}},
-    {{type="item",name="nullius-gas-void",amount=1,[probability]=0}},
+    {},
     "__nullius-star__/graphics/icons/fluid/sludge.png",false)
   recipe.localised_name={"recipe-name.nullius-reinjection",{"fluid-name.nullius-"..fluid}}
-  recipe.icons=table.deepcopy(data.raw.fluid["nullius-"..fluid].icons)
+  local source=data.raw.fluid["nullius-"..fluid]
+  recipe.icons=table.deepcopy(source.icons or {{icon=source.icon,icon_size=source.icon_size}})
   recipe.surface_conditions={{property="magnetic-field",min=99}}
 end
 local magnetic={}

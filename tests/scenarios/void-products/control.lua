@@ -1,13 +1,22 @@
--- given: five batches of each declared fluid and 42 void-powered executors
--- place: one executor per recipe, eight tiles apart on an empty surface
--- connect: one finite fluid buffer and a void-powered pump to each input
--- act: select each recipe and insert its five input batches
+-- given: five batches of each declared fluid and 42 void-powered executors; two batches
+--   for a shipped chimney, outfall and turbine vent
+-- place: one executor per recipe, eight tiles apart on an empty surface; the shipped
+--   disposal machines beside them
+-- connect: one finite fluid buffer and a void-powered pump to each executor input; the
+--   shipped machines receive their batches in their own input fluidbox
+-- act: select each executor recipe and insert its five input batches; the shipped machines
+--   select their recipe from the fluid
 -- run: 2000 ticks
--- expect: five crafts each, all fluid consumed, and no output items
+-- expect: recipes without results; five crafts per executor, two per shipped machine, all
+--   fluid consumed, no output items, and no output slot on the shipped machines
 local cases = require("__nullius-star__/scenarios/void-products/fixture")
 local fluid_api = require("__nullius-star__/scenarios/fluid-api")
 local modern = require("__nullius-star__/factorio-version").is_2_1
-local probability = modern and "independent_probability" or "probability"
+local SHIPPED = {
+  {entity="nullius-chimney-1", recipe="nullius-void-air"},
+  {entity="nullius-outfall-1", recipe="nullius-void-water"},
+  {entity="nullius-turbine-vent-1", recipe="nullius-void-energy"},
+}
 local assertions = 0
 local function check(ok, message)
   assertions = assertions + 1
@@ -23,13 +32,11 @@ script.on_nth_tick(1, function()
   for i, case in ipairs(cases) do
     local recipe = prototypes.recipe[case.name]
     local categories=modern and recipe.categories or {recipe.category}
-    check(#categories==1 and categories[1]==case.product,case.name .. " exact category")
+    check(#categories==1 and categories[1]==case.category,case.name .. " exact category")
     check(recipe.energy == case.seconds, case.name .. " craft time")
     check(#recipe.ingredients == 1 and recipe.ingredients[1].name == case.fluid
       and recipe.ingredients[1].amount == case.amount, case.name .. " input")
-    check(#recipe.products == 1 and recipe.products[1].name == case.product
-      and recipe.products[1].amount == 1 and recipe.products[1][probability] == 0,
-      case.name .. " zero output probability")
+    check(#recipe.products == 0, case.name .. " has no result")
     local machine = surface.create_entity{name="factorio-test-void-products",
       position={((i-1)%8)*8-32, math.floor((i-1)/8)*8-24}, force="player"}
     check(machine ~= nil, case.name .. " placed")
@@ -46,6 +53,17 @@ script.on_nth_tick(1, function()
       temperature=prototypes.fluid[case.fluid].default_temperature})
     check(fluid_api.get(buffer,1).amount == 5*case.amount, case.name .. " input stock")
     storage.rows[i] = {machine=machine,buffer=buffer,pump=pump}
+  end
+  storage.shipped = {}
+  for i, row in ipairs(SHIPPED) do
+    local fluid = prototypes.recipe[row.recipe].ingredients[1]
+    local machine = surface.create_entity{name=row.entity, position={(i-1)*8-32, 24}, force="player"}
+    check(machine ~= nil, row.entity .. " placed")
+    check(#machine.get_output_inventory() == 0, row.entity .. " has no output slot")
+    fluid_api.set(machine, 1, {name=fluid.name, amount=2*fluid.amount,
+      temperature=prototypes.fluid[fluid.name].default_temperature})
+    check(fluid_api.get(machine,1).amount == 2*fluid.amount, row.entity .. " input stock")
+    storage.shipped[i] = machine
   end
   storage.assertions = assertions
 end)
@@ -65,8 +83,13 @@ script.on_nth_tick(2000, function(event)
     end
     check(machine.get_output_inventory().is_empty(), case.name .. " no output items")
   end
+  for i, row in ipairs(SHIPPED) do
+    local machine = storage.shipped[i]
+    check(machine.products_finished == 2, row.entity .. " two crafts: " .. machine.products_finished)
+    check(fluid_api.get(machine,1) == nil, row.entity .. " all input consumed")
+  end
   helpers.write_file("factorio-tests/void-products.json", helpers.table_to_json({
     schema=1,case="void-products",status="pass",factorio_version=script.active_mods.base,
-    tick=game.tick,assertions=assertions,recipes=#cases,crafts=5*#cases,failure_count=0,failures={}
+    tick=game.tick,assertions=assertions,recipes=#cases,crafts=5*#cases+2*#SHIPPED,failure_count=0,failures={}
   }),false)
 end)

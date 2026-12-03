@@ -202,7 +202,7 @@ for name, recipe in pairs(data.raw.recipe) do
   if generated_recycling[name] then
     recipe.hidden = true
     recipe.enabled = false
-    recipe.results = {{type="item",name="nullius-gas-void",amount=1,independent_probability=0}}
+    recipe.results = {}
     recipe.main_product = nil
     recipe.maximum_productivity = 0
   end
