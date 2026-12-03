@@ -121,7 +121,7 @@ The boxed contract declares the boxer and medium assembler available. On the Gle
 
 | Contract | Result |
 |---|---|
-| `gleba-physics-production.args` | 25 physics packs, 20 Stirling Engine 2s, 11 Lab 2s, Nanofabricator 1, Combustion Chamber 3, Substation 2, Drone Launcher 1, 15 missiles, Large Assembler 1, the boxer and Small Assembler 2 close in 239 steps on the Gleba boundary at Physics without electricity. Sodium comes from carbothermic reduction in a nutrient Medium Furnace 2 and oxygen from gypsum decomposition. Without Physics the contract requires Physics and its closure |
+| `gleba-physics-production.args` | 25 physics packs, 20 Stirling Engine 2s, 11 Lab 2s, Nanofabricator 1, Combustion Chamber 3, Substation 2, Drone Launcher 1, 15 missiles, Large Assembler 1, the boxer and Small Assembler 2 close in 237 steps on the Gleba boundary at Physics without electricity. Sodium comes from carbothermic reduction in a nutrient Medium Furnace 2 and oxygen from gypsum decomposition. Without Physics the contract requires Physics and its closure |
 | `gleba-boxed-sodium.args` | Boxed carbothermic sodium closes at Biogeochemistry and Bulk Alkali Processing on the Gleba boundary without electricity; without Bulk Alkali Processing it requires that research, Mass Production 5 and their closure |
 | `vulcanus-boxed-carbothermic-sodium.args` | Boxed carbothermic sodium closes at Bulk Alkali Processing in a high-temperature radiator without electricity; at Sodium Processing alone it fails |
 
@@ -141,6 +141,16 @@ python tools/audit_factorio_checkpoints.py --config tests/progression/gleba-chec
 | Physics research | Reachable |
 
 Executors run on burner or void energy; a burner runs once a fuel it accepts is made. Mat samples are hand-mined; Gleba rock is mined by the nutrient Small Miner 1 once goop exists. Lab 2 and Chemical Plant 2 count by placement, Stirling engines by production, subsurface fluid extraction by Gleba air separation, and robot checkpoints by made robots and placed roboports. The audit proves an action route for each checkpoint; it does not measure quantities, goop supply or elapsed time.
+
+## Rocket fuel
+
+`gleba-rocket-fuel`, Factorio 2.1.25 (27 assertions, tick 2,600): at Rocket Science 1 and Composites 2 the loose and boxed rocket fuel and carbon composite recipes are open. Five driven Car 1s on Gleba, each fuelled with one rocket fuel, start burning it on the next tick; Gleba statistics count five consumed, the rocket fuel checkpoint counts them, and polling completes it. Rocket Science 2 then has every prerequisite and can be researched.
+
+| Contract | Result |
+|---|---|
+| `gleba-rocket-science.args` | Five rocket fuel, boxed rocket fuel, loose and boxed carbon composite and five Car 1s close in 130 steps on the Gleba boundary at Rocket Science 1 and Composites 2 without electricity; without either research the contract requires it |
+
+`gleba-physics-production.args` and `gleba-rocket-science.args` share the Gleba executors and route pins in `gleba-industry-routes.args`.
 
 ## Biochemistry 1
 

@@ -1,0 +1,10 @@
+@tests/progression/gleba-industry-routes.args
+--technology
+nullius-rocket-science-1
+--technology
+nullius-composites-2
+rocket-fuel=5
+nullius-box-rocket-fuel=1
+nullius-carbon-composite=1
+nullius-box-carbon-composite=1
+nullius-car-1=5
