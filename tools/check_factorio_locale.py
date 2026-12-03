@@ -66,12 +66,13 @@ LOCALE_DOMAINS: dict[str, tuple[str, str | None]] = {
     "tile": ("tile-name", "tile-description"),
     "virtual-signal": ("virtual-signal-name", None),
 }
+UNIT_SECTION = "surface-property-unit"
 PROTOTYPE_SECTIONS = {
     section
     for sections in LOCALE_DOMAINS.values()
     for section in sections
     if section is not None
-}
+} | {UNIT_SECTION}
 PROTOTYPE_DOMAIN_ROOTS = {
     "AchievementPrototype": "achievement",
     "DecorativePrototype": "decorative",
@@ -513,6 +514,14 @@ def audit_locale(
             merge_references(explicit_references, paths)
             if visible_in_ui(prototype, prototype_type):
                 merge_references(visible_explicit_references, paths)
+    # Factorio formats every surface property value it shows, in surface
+    # conditions and surface tooltips, with the property's unit key: the string
+    # localised_unit_key or surface-property-unit.<name>.
+    for name, prototype in sorted(prototype_tables.get("surface-property", {}).items()):
+        key = prototype.get("localised_unit_key", f"{UNIT_SECTION}.{name}")
+        path = f"surface-property.{name}.<unit>"
+        explicit_references[key].append(path)
+        visible_explicit_references[key].append(path)
     used_references: dict[str, list[str]] = defaultdict(list)
     merge_references(used_references, explicit_references)
     if source_references is not None:

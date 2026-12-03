@@ -258,6 +258,29 @@ class CheckFactorioLocaleTest(unittest.TestCase):
             },
         )
 
+    def test_surface_property_needs_its_unit_key(self) -> None:
+        data_raw = {"surface-property": {
+            "nullius-default-unit": {"type": "surface-property", "name": "nullius-default-unit"},
+            "nullius-explicit-unit": {"type": "surface-property", "name": "nullius-explicit-unit",
+                                      "localised_unit_key": "surface-property-unit.nullius-shared"},
+            "nullius-unitless": {"type": "surface-property", "name": "nullius-unitless"},
+        }}
+        dumps = {
+            domain: {"names": {}, "descriptions": {}}
+            for domain in __import__("check_factorio_locale").LOCALE_DOMAINS
+        }
+        catalog = {key: LocaleEntry(key, Path("misc.cfg"), line, "__1__") for line, key in enumerate([
+            "surface-property-unit.nullius-default-unit", "surface-property-unit.nullius-shared",
+            "surface-property-unit.nullius-stale"], 1)}
+
+        report = audit_locale(data_raw, dumps, catalog, "nullius-", {})
+
+        self.assertEqual(report["missing_keys"], [{
+            "key": "surface-property-unit.nullius-unitless",
+            "references": ["surface-property.nullius-unitless.<unit>"]}])
+        self.assertEqual([entry["key"] for entry in report["unused_keys"]],
+                         ["surface-property-unit.nullius-stale"])
+
     def test_reports_missing_and_unused_entries(self) -> None:
         data_raw = {
             "item": {
