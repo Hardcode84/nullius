@@ -2,7 +2,7 @@ require("__nullius-star__/scenarios/vulcanus-manifest-runner"){
   case = "vulcanus-boric-acid",
   contract = require("manifest"),
   initial_technologies = {
-    "nullius-sulfur-processing-2",
+    "nullius-volcanic-gas-decompression",
     "nullius-pneumatic-technology",
   },
   deadline = 600,

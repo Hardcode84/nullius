@@ -479,28 +479,28 @@
       "name": "nullius-air-separation-fulgora-2",
       "classification": "surface-specific atmospheric utility",
       "requires": [
-        "nullius-air-separation-2"
+        "nullius-fulgora-air-separation-2"
       ]
     },
     {
       "name": "nullius-residual-separation-fulgora",
       "classification": "surface-specific atmospheric utility",
       "requires": [
-        "nullius-air-separation-2"
+        "nullius-fulgora-air-separation-2"
       ]
     },
     {
       "name": "nullius-pressure-air-separation-fulgora",
       "classification": "surface-specific atmospheric utility",
       "requires": [
-        "nullius-high-pressure-chemistry"
+        "nullius-fulgora-pressure-separation"
       ]
     },
     {
       "name": "nullius-pressure-residual-separation-fulgora",
       "classification": "surface-specific atmospheric utility",
       "requires": [
-        "nullius-high-pressure-chemistry"
+        "nullius-fulgora-pressure-separation"
       ]
     },
     {

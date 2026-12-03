@@ -1,0 +1,9 @@
+@tests/progression/vulcanus-raw-boundary.args
+--technology
+nullius-bulk-vulcanus-science
+--recipe
+nullius-box-geology-pack=nullius-boxed-geology-pack-vulcanus-2
+--recipe
+nullius-box-climatology-pack=nullius-boxed-climatology-pack-vulcanus-2
+nullius-box-geology-pack
+nullius-box-climatology-pack

@@ -1,0 +1,8 @@
+@tests/progression/fulgora-bootstrap-boundary.args
+--technology
+nullius-fulgora-pressure-separation
+--recipe
+nullius-compressed-argon=nullius-pressure-residual-separation-fulgora
+--recipe
+nullius-compressed-residual-gas=nullius-pressure-air-separation-fulgora
+nullius-compressed-argon

@@ -123,6 +123,10 @@ Water Filtration 3. Verify a complete water and oxygen balance before changing
 these unlocks. Inspect the routes with
 `@tests/progression/planner/fulgora-bootstrap-liquid-inspection.args`.
 
+## Planet research
+
+Fulgora Air Separation 2 and Fulgora Pressure Separation unlock the Fulgora air and residual separation variants after Air Separation 2 and High Pressure Chemistry; `fulgora-air-separation` checks that the ordinary research alone leaves them locked. The rule and results are in [Vulcanus planet research](vulcanus.md#planet-research).
+
 ## Helium
 
 Validation: `tests/progression/fulgora-launch-closure-helium.args` checks that the

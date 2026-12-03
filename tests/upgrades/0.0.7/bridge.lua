@@ -8,22 +8,32 @@ local function assert_alkali(force)
   end
 end
 
--- Boxed Vulcanus-only recipes left mass production research for Vulcanus bulk research.
-local BULK = {
+-- Planet-only recipes left ordinary and mass production research for planet research.
+local PLANET = {
   ["nullius-bulk-water-quenching"] = {"nullius-boxed-quenched-iron-plate", "nullius-boxed-quenched-aluminum-rod"},
-  ["nullius-bulk-polymer-free-parts-1"] = {"nullius-boxed-motor-2-vulcanus", "nullius-boxed-thermite-explosive"},
-  ["nullius-bulk-polymer-free-parts-2"] = {"nullius-boxed-transformer-vulcanus", "nullius-boxed-belt-2-vulcanus"},
-  ["nullius-bulk-polymer-free-parts-3"] = {"nullius-boxed-medium-tank-2-vulcanus"},
-  ["nullius-bulk-refractory-materials-2"] = {"nullius-boxed-heat-pipe-2-vulcanus"},
+  ["nullius-bulk-polymer-free-parts-1"] = {"nullius-boxed-motor-2-vulcanus"},
+  ["nullius-bulk-polymer-free-parts-2"] = {"nullius-boxed-transformer-vulcanus", "nullius-boxed-thermite-explosive"},
+  ["nullius-bulk-polymer-free-parts-3"] = {"nullius-boxed-medium-tank-2-vulcanus", "nullius-boxed-solar-panel-1-vulcanus"},
+  ["nullius-bulk-refractory-materials"] = {"nullius-boxed-heat-pipe-2-vulcanus"},
+  ["nullius-vulcanus-geology-2"] = {"nullius-geology-pack-vulcanus-2"},
+  ["nullius-vulcanus-climatology-2"] = {"nullius-climatology-pack-vulcanus-2"},
   ["nullius-bulk-vulcanus-science"] = {"nullius-boxed-geology-pack-vulcanus-2", "nullius-boxed-climatology-pack-vulcanus-2"},
+  ["nullius-vulcanus-argon"] = {"nullius-vulcanus-residual-gas"},
+  ["nullius-volcanic-gas-decompression"] = {"nullius-decompress-volcanic-gas"},
+  ["nullius-high-temperature-resin"] = {"nullius-high-temperature-resin"},
+  ["nullius-vulcanus-alignment"] = {"nullius-align-identification-card-vulcanus"},
+  ["nullius-fulgora-air-separation-2"] = {"nullius-air-separation-fulgora-2", "nullius-residual-separation-fulgora"},
+  ["nullius-fulgora-pressure-separation"] = {"nullius-pressure-air-separation-fulgora"},
 }
-local MASS_PRODUCTION = {"nullius-mass-production-4", "nullius-mass-production-5", "nullius-mass-production-6",
-  "nullius-mass-production-7"}
-local VULCANUS_RESEARCH = {"nullius-pneumatic-technology", "nullius-water-quenching",
-  "nullius-vulcanus-refractory-engineering", "nullius-bulk-refractory-materials"}
+local ORDINARY_RESEARCH = {"nullius-mass-production-4", "nullius-mass-production-5", "nullius-mass-production-6",
+  "nullius-mass-production-7", "nullius-air-separation-2", "nullius-high-pressure-chemistry",
+  "nullius-sulfur-processing-2", "nullius-organic-chemistry-5", "nullius-limestone-processing-1",
+  "nullius-pressure-containment", "nullius-alignment-1"}
+local PLANET_RESEARCH = {"nullius-pneumatic-technology", "nullius-water-quenching",
+  "nullius-vulcanus-refractory-engineering", "nullius-bulk-refractory-materials", "nullius-primitive-filtration"}
 
-local function assert_bulk(force, kept)
-  for technology, recipes in pairs(BULK) do
+local function assert_planet(force, kept)
+  for technology, recipes in pairs(PLANET) do
     assert(force.technologies[technology].researched == kept,
       force.name .. (kept and " lost " or " gained ") .. technology)
     for _, recipe in ipairs(recipes) do
@@ -75,15 +85,20 @@ remote.add_interface("release-upgrade", {
     inherited.force = force
     game.merge_forces(source, force)
     game.create_force("alkali-control")
-    -- Both forces had every boxed Vulcanus recipe from mass production; only one has the
-    -- Vulcanus research the bulk research now follows.
-    local bulk_control = game.create_force("bulk-control")
-    for _, name in ipairs(MASS_PRODUCTION) do
+    -- Both forces had every moved recipe from the ordinary research; only one has the
+    -- planet research the new research now follows.
+    local planet_control = game.create_force("planet-control")
+    for _, name in ipairs(ORDINARY_RESEARCH) do
       force.technologies[name].researched = true
-      bulk_control.technologies[name].researched = true
+      planet_control.technologies[name].researched = true
     end
-    for _, name in ipairs(VULCANUS_RESEARCH) do force.technologies[name].researched = true end
-    assert(bulk_control.recipes["nullius-boxed-motor-2-vulcanus"].enabled, "released mass production lacks Vulcanus boxes")
+    for _, name in ipairs(PLANET_RESEARCH) do force.technologies[name].researched = true end
+    for _, recipes in pairs(PLANET) do
+      for _, recipe in ipairs(recipes) do
+        assert(force.recipes[recipe].enabled, "released research lacks " .. recipe)
+      end
+    end
+    assert(planet_control.recipes["nullius-boxed-motor-2-vulcanus"].enabled, "released mass production lacks Vulcanus boxes")
   end,
   verify = function()
     assert(script.active_mods["nullius-star"] == candidate_version, "candidate was not loaded")
@@ -109,15 +124,15 @@ remote.add_interface("release-upgrade", {
       assert(recipe and recipe.name == seeded.recipe, seeded.entity.name .. " lost its recipe " .. seeded.recipe)
     end
     assert_control()
-    assert_bulk(force, true)
-    assert_bulk(game.forces["bulk-control"], false)
+    assert_planet(force, true)
+    assert_planet(game.forces["planet-control"], false)
     force.reset_technology_effects()
-    game.forces["bulk-control"].reset_technology_effects()
+    game.forces["planet-control"].reset_technology_effects()
     assert_alkali(force)
     assert_control()
-    assert_bulk(force, true)
-    assert_bulk(game.forces["bulk-control"], false)
+    assert_planet(force, true)
+    assert_planet(game.forces["planet-control"], false)
     helpers.write_file("upgrade-result.json", helpers.table_to_json{status = "pass", alkali_research = true,
-      machine_recipe = true, control_force = true, vulcanus_bulk = true}, false)
+      machine_recipe = true, control_force = true, planet_research = true}, false)
   end,
 })

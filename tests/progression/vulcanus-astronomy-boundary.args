@@ -151,3 +151,5 @@ nullius-vulcanus-radio-astronomy
 --require-no-additional-technologies
 --recipe
 nullius-hydrogen=nullius-vulcanus-cracking
+--technology
+nullius-high-temperature-resin

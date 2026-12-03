@@ -146,7 +146,8 @@ and water. Bulk water remains an import incentive.
 
 Compressed volcanic gas can also be decompressed in a pneumatic barrel pump
 and separated into boric acid, sulfur dioxide, ordinary air, and carbon
-monoxide. This preserves the existing volcanic-gas chemistry without requiring
+monoxide. Volcanic Gas Decompression, after Sulfur Processing 2, unlocks it. This
+preserves the existing volcanic-gas chemistry without requiring
 an electric compressor or electrolyzer.
 
 ### Sodium
@@ -203,16 +204,18 @@ Polymer-free alternatives cover the construction and intermediate families
 required by local progression, including barrels, wires, circuits, capacitors,
 motors, filters, pumps, belts, logistics, vehicles, electrical components, and
 their boxed production families.
-Vulcanus tier 2 geology unlocks with Limestone Processing 1, which supplies lime;
-tier 2 climatology unlocks with Pressure Containment, which supplies compressed
-gases. Boxed refractory insulation unlocks with Bulk Refractory Materials, after
-Mass Production 5 and Vulcanus refractory engineering; boxed refractory heat pipes
-unlock with Bulk Refractory Materials 2, after it and Mass Production 6.
+Vulcanus tier 2 geology unlocks after Limestone Processing 1, which supplies lime;
+tier 2 climatology unlocks after Pressure Containment, which supplies compressed
+gases. Boxed refractory insulation and heat pipes unlock with Bulk Refractory
+Materials, after Mass Production 6 and Vulcanus refractory engineering.
 
-Vulcanus bulk research unlocks every boxed Vulcanus-only recipe; Nauvis mass
-production research unlocks none. Bulk Polymer-Free Parts 1, 2 and 3 follow
-Pneumatic Technology and Mass Production 5, 6 and 7 in turn, and unlock the boxed
-substitutes that the same mass production tier opened before.
+Vulcanus research unlocks every Vulcanus-only recipe; ordinary and mass production
+research unlock none. Each Vulcanus-only variant of an ordinary recipe has its own
+Vulcanus research after Pneumatic Technology and the ordinary research. Bulk
+Polymer-Free Parts 1, 2 and 3 follow Pneumatic Technology and Mass Production 5, 6
+and 7 in turn; each unlocks the boxed substitutes whose ordinary boxed recipes open
+at the same mass production tier. No boxed Vulcanus recipe opens before its ordinary
+boxed counterpart.
 
 Rocket fuel uses the polymer-free route in
 [Aluminum-CO2 rocket fuel](#aluminum-co2-rocket-fuel).
@@ -289,7 +292,8 @@ new_single_use_substances: none
 ```
 
 The alternative keeps the existing epoxy product and downstream recipes while
-replacing the ambient-incompatible BPA branch.
+replacing the ambient-incompatible BPA branch. High-Temperature Resin, after Organic
+Chemistry 5, unlocks it.
 
 ## Industry and energy
 
@@ -436,9 +440,10 @@ continue in parallel.
 ### Local science upgrades
 
 Tier 2 recipes require additional processing of local materials. The ordinary
-recipes unlock with Limestone Processing 1 and Pressure Containment. The boxed
-recipes unlock with Bulk Vulcanus Science, after Pneumatic Technology and Mass
-Production 7, which boxes the ordinary science packs. All four local recipes require ambient temperature of at least 100.
+recipes unlock with Vulcanus Geology 2, after Limestone Processing 1, and Vulcanus
+Climatology 2, after Pressure Containment. The boxed recipes unlock with Bulk
+Vulcanus Science, after both and Mass Production 7, which boxes the ordinary
+science packs. All four local recipes require ambient temperature of at least 100.
 They allow productivity and preserve the existing science-pack items.
 
 | Recipe | Inputs per craft | Output | Time |
@@ -455,8 +460,8 @@ through sludge recovery; ordinary climatology 2 can consume surplus wastewater.
 
 ### Argon
 
-The argon route uses 150 air to produce 120 CO2, 10 SO2 and 3 residual gas. Air
-separation 2 unlocks it on Vulcanus. It replaces nitrogen collection and produces
+The argon route uses 150 air to produce 120 CO2, 10 SO2 and 3 residual gas.
+Vulcanus Argon, after Air Separation 2, unlocks it. It replaces nitrogen collection and produces
 no oxygen. Existing barrel recipes handle residual gas; there is no boxed fluid.
 This supplies the argon for local physics packs.
 

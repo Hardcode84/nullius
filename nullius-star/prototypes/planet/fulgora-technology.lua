@@ -1,4 +1,5 @@
 local launch_research = require("prototypes.planet.launch-research")
+local variant_research = require("prototypes.planet.planet-variant-research")
 for _,process in ipairs({
     {name="slurry-filtration", recipe="hydrocarbon-slurry-filtration", icon="fluid-handling"},
     {name="hydrocarbon-cracking", recipe="hydrocarbon-cracking", icon="oil-processing"},
@@ -161,3 +162,15 @@ data:extend({{
   },
   unit = launch_research("nullius-electromagnetic-pack"),
 }})
+
+-- Fulgora-only variants of ordinary recipes unlock with Fulgora research after the
+-- ordinary research, never with the ordinary research itself.
+local FULGORA = {research = "nullius-primitive-filtration", pack = "nullius-electromagnetic-pack"}
+data:extend({
+  variant_research("nullius-fulgora-air-separation-2", "nullius-dg-air-separation-2", FULGORA,
+    "nullius-air-separation-2", {"nullius-air-separation-fulgora-2", "nullius-residual-separation-fulgora"}),
+  variant_research("nullius-fulgora-pressure-separation", "nullius-dg-pressure-separation", FULGORA,
+    "nullius-high-pressure-chemistry", {
+      "nullius-pressure-air-separation-fulgora", "nullius-pressure-residual-separation-fulgora",
+    }, {"nullius-fulgora-air-separation-2"}),
+})

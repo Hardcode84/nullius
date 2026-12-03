@@ -54,12 +54,12 @@
     },
     {
       "boundary": "tests/progression/vulcanus-basic-science.args",
-      "technology": "nullius-pressure-containment",
+      "technology": "nullius-vulcanus-climatology-2",
       "recipe": "nullius-climatology-pack-vulcanus-2"
     },
     {
       "boundary": "tests/progression/vulcanus-basic-science.args",
-      "technology": "nullius-limestone-processing-1",
+      "technology": "nullius-vulcanus-geology-2",
       "recipe": "nullius-geology-pack-vulcanus-2"
     },
     {

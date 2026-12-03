@@ -60,7 +60,7 @@ class VulcanusResinContractTest(unittest.TestCase):
             "property": "nullius-ambient-temperature",
             "min": 200,
         }])
-        self.assertEqual(hot["unlock_technologies"], ["nullius-organic-chemistry-5"])
+        self.assertEqual(hot["unlock_technologies"], ["nullius-high-temperature-resin"])
         self.assertEqual(
             {(item["name"], item["amount"]) for item in hot["ingredients"]},
             {

@@ -63,13 +63,15 @@ function init_alignment()
   end
 end
 
+local ALIGNMENT_TECHNOLOGIES = {"nullius-vulcanus-alignment"}
+for i = 1, 7 do ALIGNMENT_TECHNOLOGIES[#ALIGNMENT_TECHNOLOGIES + 1] = "nullius-alignment-" .. i end
+
+-- The alignment startup setting decides whether these technologies exist.
 function init_alignment_force(force)
   init_alignment()
-  for i = 1, 7 do
-    local tech = force.technologies["nullius-alignment-" .. i]
-	if ((tech ~= nil) and tech.valid) then
-	  tech.enabled = storage.nullius_alignment
-	end
+  for _, name in ipairs(ALIGNMENT_TECHNOLOGIES) do
+    local tech = force.technologies[name]
+    if tech then tech.enabled = storage.nullius_alignment end
   end
 end
 

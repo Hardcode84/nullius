@@ -18,6 +18,7 @@ Release `0.0.7`, reviewed 2026-11-17.
 |---|---|---|
 | Space Age load | Nullius* requires Factorio and Space Age 2.1.20 or later in the 2.1 series. Quality is incompatible. | Strict prototype load |
 | Planet access | Probe research gives access to Vulcanus, Fulgora and Gleba. Each force gets one wreck and one shared android on each planet it unlocks. The quick-start command transfers its caller. | Activation and shared-body scenarios |
+| [Planet research](validation/vulcanus.md#planet-research) | Planet research unlocks every planet-only recipe after the ordinary or mass production research for the same capability; no boxed planet recipe opens before its ordinary boxed counterpart | Research tree `planet_unlocks` and `planet_boxed_bypasses`, unlock scenarios, 0.0.7 upgrade bridge |
 | Bootstrap | Free lava intake and diminishing-return gas vent prime a net-positive lava-gas loop | Vent-prime and gas-self-power scenarios |
 | Pneumatic factory | Eligible non-heavy-industry machines switch on Vulcanus through the common transition system; working machines expose correctly sized process-heat interfaces | Pneumatic lifecycle scenarios |
 | Local materials | Lava separation, bloom cooling, aluminum reduction, sulfur catalysis, inorganic barrels, renewable graphite, alkali, lubricant, glass, concrete, sulfuric acid, boric acid, and metallic sodium are reachable without seawater, organic chemistry, or electricity | Production scenarios and prerequisite manifests |

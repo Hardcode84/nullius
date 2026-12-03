@@ -196,13 +196,23 @@ local function run()
     check(not identification_card.enabled,
       "Vulcanus identification card is available before Alignment 1")
   end
-  local alignment = game.forces.player.technologies["nullius-alignment-1"]
+  local technologies = game.forces.player.technologies
+  local alignment = technologies["nullius-alignment-1"]
+  local vulcanus_alignment = technologies["nullius-vulcanus-alignment"]
   check(alignment ~= nil, "missing Alignment 1 technology")
-  if alignment then
+  check(vulcanus_alignment ~= nil, "missing Vulcanus identification technology")
+  if alignment and vulcanus_alignment then
+    check(vulcanus_alignment.enabled == alignment.enabled,
+      "Vulcanus identification availability differs from Alignment 1")
     alignment.enabled = true
     alignment.researched = true
+    technologies["nullius-pneumatic-technology"].researched = true
+    check(identification_card and not identification_card.enabled,
+      "Alignment 1 alone unlocked the Vulcanus identification card")
+    vulcanus_alignment.enabled = true
+    vulcanus_alignment.researched = true
     check(identification_card and identification_card.enabled,
-      "Alignment 1 did not unlock the Vulcanus identification card")
+      "Vulcanus identification did not unlock the Vulcanus identification card")
   end
   for name, spec in pairs(specs) do
     local recipe = recipes[name]

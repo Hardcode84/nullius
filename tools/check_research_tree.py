@@ -23,17 +23,24 @@ Violations:
   redundant_unlocks: research unlocks a recipe that its own prerequisites
     already unlock. Independent unlockers are alternative entry points.
   never_unlocked: a disabled, visible Nullius recipe that no research unlocks.
-  planet_boxed_unlocks: research unlocks a recipe using or making a box that
-    runs only off the starting planet, and its closure opens none of the
-    planets the recipe runs on. Planet bulk research, after the planet's own
-    research and the mass production tier, unlocks such recipes; a boxed recipe
-    that runs on no planet is reported with an empty planet list.
+  planet_unlocks: research unlocks a recipe that cannot run on the starting
+    planet, and its closure opens none of the surfaces the recipe runs on.
+    Planet research, after the ordinary research for the same capability,
+    unlocks such recipes; a recipe that runs nowhere has an empty surface list.
+  planet_boxed_bypasses: research unlocks a boxed recipe that cannot run on
+    the starting planet, a boxed recipe that runs there makes the same items,
+    and no research in the closure unlocks that counterpart. Packaging recipes,
+    which box finished items, are not counterparts. Loose planet variants may
+    precede their ordinary counterparts; bulk production never does.
 
-A recipe runs on a planet when its surface conditions allow it, a character or
-a machine allowed there has its category, and every fluid ingredient exists
-there. Fluids stay where a recipe that runs there makes them; unbarrelling makes
-a barrelled fluid wherever the unbarrelling recipe runs. Fluids from resources,
-tiles, offshore pumps and entity outputs count as present on every planet.
+Surfaces are the planets and space platforms. A planet opens with research
+unlocking its space location, platforms with research unlocking space
+platforms, and the starting planet is always open. A recipe runs on a surface
+when its surface conditions allow it, a character or a machine allowed there
+has its category, and every fluid ingredient exists there. Fluids stay where a
+recipe that runs there makes them; unbarrelling makes a barrelled fluid
+wherever the unbarrelling recipe runs. Fluids from resources, tiles, offshore
+pumps and entity outputs count as present on every surface.
 """
 import argparse
 import json
@@ -48,6 +55,7 @@ import analyze_factorio_prereqs as prereqs
 PREFIX = 'nullius-'
 CHECKPOINT_PREFIX = 'nullius-checkpoint-'
 BOX_PREFIX = 'nullius-box-'
+PACKAGING = 'packaging'
 STARTING_PLANET = 'nauvis'
 SERIES = re.compile(r'^(?P<base>.+)-(?P<level>\d+)$')
 # Numbered levels that deliberately do not follow their predecessor.
@@ -93,6 +101,9 @@ class Tree:
                 self.makers[product['name']].append(name)
         self.planets = {name: prereqs.resolve_surface(data, planet.get('surface_properties') or {})
                         for name, planet in data.get('planet', {}).items()}
+        self.platforms = {name: prereqs.resolve_surface(data, surface.get('surface_properties') or {})
+                          for name, surface in data.get('surface', {}).items()}
+        self.surfaces = {**self.planets, **self.platforms}
         self.machines = defaultdict(list)
         for prototype_type in ('assembling-machine', 'furnace', 'rocket-silo'):
             for machine in data.get(prototype_type, {}).values():
@@ -100,7 +111,7 @@ class Tree:
                     self.machines[category].append(machine)
         self.hand_categories = {category for character in data.get('character', {}).values()
                                 for category in character.get('crafting_categories') or []}
-        self.recipe_planets = self.planet_fixpoint(data)
+        self.recipe_surfaces = self.planet_fixpoint(data)
         self.labs = [n for n in self.names if not is_checkpoint(n) and self.all[n].get('unit')]
         self.packs = sorted({p for n in self.labs for p in unit_packs(self.all[n])})
         self.first_unlocks = {pack: self.earliest_unlocks(pack) for pack in self.packs}
@@ -117,26 +128,32 @@ class Tree:
                                      if effect['type'] == 'unlock-space-location'}
         return names & self.planets.keys()
 
+    def opened_surfaces(self, technologies):
+        """Return the opened planets and, once space platforms unlock, the platform surfaces."""
+        platforms = any(effect['type'] == 'unlock-space-platforms' for t in technologies
+                        for effect in self.all[t].get('effects') or [])
+        return self.opened_planets(technologies) | (set(self.platforms) if platforms else set())
+
     def reachable_planets(self, technologies):
         """Return the surfaces of the starting planet and the planets these technologies unlock."""
         return [self.planets[n] for n in sorted(self.opened_planets(technologies))]
 
-    def executable_planets(self, recipe):
-        """Return the planets where the recipe and a machine or character for it may run."""
+    def executable_surfaces(self, recipe):
+        """Return the surfaces where the recipe and a machine or character for it may run."""
         categories = recipe.get('categories') or [recipe.get('category', 'crafting')]
-        return {name for name, surface in self.planets.items()
+        return {name for name, surface in self.surfaces.items()
                 if prereqs.allowed_on_surface(recipe, surface)
                 and any(category in self.hand_categories
                         or any(prereqs.allowed_on_surface(m, surface) for m in self.machines[category])
                         for category in categories)}
 
     def planet_fixpoint(self, data):
-        """Return the planets each recipe runs on once its fluid ingredients are present."""
-        everywhere = set(self.planets)
+        """Return the surfaces each recipe runs on once its fluid ingredients are present."""
+        everywhere = set(self.surfaces)
         fluids = defaultdict(set)
         for fluid in natural_fluids(data):
             fluids[fluid] = set(everywhere)
-        executable = {name: self.executable_planets(recipe) for name, recipe in self.recipes.items()}
+        executable = {name: self.executable_surfaces(recipe) for name, recipe in self.recipes.items()}
         inputs = {name: [i['name'] for i in recipe.get('ingredients') or [] if i.get('type') == 'fluid']
                   for name, recipe in self.recipes.items()}
         outputs = {name: [r['name'] for r in prereqs.recipe_results(recipe) if r.get('type') == 'fluid']
@@ -213,16 +230,38 @@ def boxed(recipe):
                for entry in [*(recipe.get('ingredients') or []), *prereqs.recipe_results(recipe)])
 
 
-def planet_boxed_unlocks(tree):
+def planet_only(tree):
+    """Return the unlocked recipes that cannot run on the starting planet."""
+    return {name: tree.recipe_surfaces[name] for name in sorted(tree.owners)
+            if STARTING_PLANET not in tree.recipe_surfaces[name]}
+
+
+def planet_unlocks(tree):
+    return [{'recipe': name, 'technology': owner, 'surfaces': sorted(surfaces)}
+            for name, surfaces in planet_only(tree).items() for owner in tree.owners[name]
+            if not surfaces & tree.opened_surfaces(tree.closures[owner])]
+
+
+def planet_boxed_bypasses(tree):
+    def products(recipe):
+        return frozenset(r['name'] for r in prereqs.recipe_results(recipe) if r.get('type', 'item') == 'item')
+    ordinary = defaultdict(list)
+    for name, recipe in tree.recipes.items():
+        categories = recipe.get('categories') or [recipe.get('category', 'crafting')]
+        if (STARTING_PLANET in tree.recipe_surfaces[name] and boxed(recipe) and not recipe.get('hidden')
+                and PACKAGING not in categories):
+            ordinary[products(recipe)].append(name)
     rows = []
-    for name, owners in sorted(tree.owners.items()):
+    for name in planet_only(tree):
         if not boxed(tree.recipes[name]):
             continue
-        planets = tree.recipe_planets[name]
-        if STARTING_PLANET in planets:
+        counterparts = sorted(ordinary.get(products(tree.recipes[name]), []))
+        if not counterparts or any(tree.recipes[c].get('enabled', True) for c in counterparts):
             continue
-        rows += [{'recipe': name, 'technology': owner, 'planets': sorted(planets)} for owner in owners
-                 if not planets & tree.opened_planets(tree.closures[owner])]
+        unlockers = {o for c in counterparts for o in tree.owners.get(c, [])}
+        rows += [{'recipe': name, 'technology': owner, 'counterparts': counterparts,
+                  'counterpart_unlocks': sorted(unlockers)}
+                 for owner in tree.owners[name] if not unlockers & tree.closures[owner]]
     return rows
 
 
@@ -257,7 +296,8 @@ def violations(data):
         'never_unlocked': sorted(n for n, r in tree.recipes.items()
                                  if n.startswith(PREFIX) and r.get('enabled', True) is False
                                  and not r.get('hidden') and n not in tree.owners),
-        'planet_boxed_unlocks': planet_boxed_unlocks(tree),
+        'planet_unlocks': planet_unlocks(tree),
+        'planet_boxed_bypasses': planet_boxed_bypasses(tree),
     }
 
 

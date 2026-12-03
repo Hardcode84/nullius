@@ -257,11 +257,11 @@ class ReleaseBuilderTests(unittest.TestCase):
                 "nullius-star/migrations/antiproton-capture.lua",
                 "nullius-star/migrations/beacon-fields.lua",
                 "nullius-star/migrations/nuclear-reactor.lua",
+                "nullius-star/migrations/planet-research.lua",
                 "nullius-star/migrations/radio-astronomy.lua",
                 "nullius-star/migrations/upstream-progression.json",
                 "nullius-star/migrations/upstream-progression.lua",
                 "nullius-star/migrations/uranium-enrichment.lua",
-                "nullius-star/migrations/vulcanus-bulk-research.lua",
             })
             self.assertNotIn("nullius-star/scripts/migrate.lua", names)
             self.assertNotIn("nullius-star/legacyMirror.lua", names)

@@ -11,6 +11,7 @@ return {
     "nullius-air-filtration-2",
     "nullius-air-separation-1",
     "nullius-air-separation-2",
+    "nullius-alkali-processing",
     "nullius-aluminum-production",
     "nullius-aluminum-production-2",
     "nullius-aluminum-working-1",
@@ -32,6 +33,7 @@ return {
     "nullius-braking-5",
     "nullius-broadcasting-1",
     "nullius-broadcasting-2",
+    "nullius-bulk-alkali-processing",
     "nullius-bulk-hydrocarbon-cracking",
     "nullius-bulk-ice-and-salt-processing",
     "nullius-bulk-polymer-processing",
@@ -71,6 +73,7 @@ return {
     "nullius-checkpoint-lab-2",
     "nullius-checkpoint-large-beacon",
     "nullius-checkpoint-large-furnace",
+    "nullius-checkpoint-large-miner",
     "nullius-checkpoint-large-tank",
     "nullius-checkpoint-limestone",
     "nullius-checkpoint-logistic-robot",
@@ -158,6 +161,8 @@ return {
     "nullius-freight-logistics",
     "nullius-freight-transportation-1",
     "nullius-freight-transportation-2",
+    "nullius-fulgora-air-separation-2",
+    "nullius-fulgora-pressure-separation",
     "nullius-geology-1",
     "nullius-geology-2",
     "nullius-geothermal-power-1",
@@ -170,6 +175,7 @@ return {
     "nullius-hydrocarbon-combustion-2",
     "nullius-hydrocarbon-combustion-3",
     "nullius-hydrocarbon-productivity-1",
+    "nullius-hydrocarbon-protein",
     "nullius-hydrology-1",
     "nullius-illumination-1",
     "nullius-illumination-2",
@@ -243,6 +249,7 @@ return {
     "nullius-nanotechnology-1",
     "nullius-nitrogen-chemistry-1",
     "nullius-nitrogen-chemistry-2",
+    "nullius-nutrient-technology",
     "nullius-optimization-1",
     "nullius-optimization-2",
     "nullius-optimization-3",
@@ -276,6 +283,7 @@ return {
     "nullius-pressure-containment",
     "nullius-primitive-filtration",
     "nullius-probe-fulgora",
+    "nullius-probe-gleba",
     "nullius-probe-vulcanus",
     "nullius-projection-1",
     "nullius-pumping-1",
@@ -324,7 +332,6 @@ return {
     "nullius-traffic-control",
     "nullius-venting-1",
     "nullius-venting-2",
-    "nullius-alkali-processing",
     "nullius-volcanism-1",
     "nullius-waste-management",
     "nullius-waste-reclamation",
@@ -372,6 +379,40 @@ return {
       productivity = 0.2,
       recipe = "arithmetic-combinator",
       seconds_per_cycle = 6.0,
+    },
+    {
+      cycles = 3,
+      electric = true,
+      fuel_per_cycle = 0,
+      heat = false,
+      ingredients = {
+        {
+          amount = 1,
+          name = "medium-electric-pole",
+          type = "item",
+        },
+        {
+          amount = 3,
+          name = "copper-cable",
+          type = "item",
+        },
+        {
+          amount = 2,
+          name = "nullius-steel-beam",
+          type = "item",
+        },
+      },
+      machine = "nullius-large-assembler-1",
+      outputs = {
+        {
+          amount = 1,
+          name = "big-electric-pole",
+          type = "item",
+        },
+      },
+      productivity = 0,
+      recipe = "big-electric-pole",
+      seconds_per_cycle = 1.0,
     },
     {
       cycles = 5,
@@ -858,6 +899,40 @@ return {
       seconds_per_cycle = 6.0,
     },
     {
+      cycles = 5,
+      electric = true,
+      fuel_per_cycle = 0,
+      heat = false,
+      ingredients = {
+        {
+          amount = 1,
+          name = "small-electric-pole",
+          type = "item",
+        },
+        {
+          amount = 2,
+          name = "copper-cable",
+          type = "item",
+        },
+        {
+          amount = 1,
+          name = "nullius-aluminum-rod",
+          type = "item",
+        },
+      },
+      machine = "nullius-small-assembler-1-overcharged",
+      outputs = {
+        {
+          amount = 1,
+          name = "medium-electric-pole",
+          type = "item",
+        },
+      },
+      productivity = 0.2,
+      recipe = "medium-electric-pole",
+      seconds_per_cycle = 6.0,
+    },
+    {
       cycles = 3,
       electric = true,
       fuel_per_cycle = 0,
@@ -1324,35 +1399,6 @@ return {
       heat = false,
       ingredients = {
         {
-          amount = 2,
-          name = "nullius-aluminum-wire",
-          type = "item",
-        },
-        {
-          amount = 12,
-          name = "nullius-nitrogen",
-          type = "fluid",
-        },
-      },
-      machine = "nullius-crusher-2",
-      outputs = {
-        {
-          amount = 3,
-          name = "nullius-aluminum-powder",
-          type = "item",
-        },
-      },
-      productivity = 0,
-      recipe = "nullius-aluminum-powder",
-      seconds_per_cycle = 1.5,
-    },
-    {
-      cycles = 3,
-      electric = true,
-      fuel_per_cycle = 0,
-      heat = false,
-      ingredients = {
-        {
           amount = 5,
           name = "nullius-aluminum-ingot",
           type = "item",
@@ -1622,6 +1668,50 @@ return {
       ingredients = {
         {
           amount = 1,
+          name = "programmable-speaker",
+          type = "item",
+        },
+        {
+          amount = 2,
+          name = "constant-combinator",
+          type = "item",
+        },
+        {
+          amount = 1,
+          name = "medium-electric-pole",
+          type = "item",
+        },
+        {
+          amount = 2,
+          name = "nullius-iron-sheet",
+          type = "item",
+        },
+        {
+          amount = 1,
+          name = "nullius-capacitor",
+          type = "item",
+        },
+      },
+      machine = "nullius-large-assembler-1",
+      outputs = {
+        {
+          amount = 1,
+          name = "nullius-beacon-1",
+          type = "item",
+        },
+      },
+      productivity = 0,
+      recipe = "nullius-beacon-1",
+      seconds_per_cycle = 5.0,
+    },
+    {
+      cycles = 3,
+      electric = true,
+      fuel_per_cycle = 0,
+      heat = false,
+      ingredients = {
+        {
+          amount = 1,
           name = "nullius-ceramic-powder",
           type = "item",
         },
@@ -1845,30 +1935,6 @@ return {
       ingredients = {
         {
           amount = 20,
-          name = "programmable-speaker",
-          type = "item",
-        },
-      },
-      machine = "nullius-small-assembler-1",
-      outputs = {
-        {
-          amount = 4,
-          name = "nullius-box-antenna",
-          type = "item",
-        },
-      },
-      productivity = 0,
-      recipe = "nullius-box-antenna",
-      seconds_per_cycle = 2.0,
-    },
-    {
-      cycles = 3,
-      electric = true,
-      fuel_per_cycle = 0,
-      heat = false,
-      ingredients = {
-        {
-          amount = 20,
           name = "nullius-capacitor",
           type = "item",
         },
@@ -1940,6 +2006,30 @@ return {
       heat = false,
       ingredients = {
         {
+          amount = 40,
+          name = "concrete",
+          type = "item",
+        },
+      },
+      machine = "nullius-small-assembler-1",
+      outputs = {
+        {
+          amount = 4,
+          name = "nullius-box-concrete",
+          type = "item",
+        },
+      },
+      productivity = 0,
+      recipe = "nullius-box-concrete",
+      seconds_per_cycle = 2.0,
+    },
+    {
+      cycles = 3,
+      electric = true,
+      fuel_per_cycle = 0,
+      heat = false,
+      ingredients = {
+        {
           amount = 20,
           name = "nullius-crushed-bauxite",
           type = "item",
@@ -1979,30 +2069,6 @@ return {
       },
       productivity = 0,
       recipe = "nullius-box-crushed-iron-ore",
-      seconds_per_cycle = 2.0,
-    },
-    {
-      cycles = 3,
-      electric = true,
-      fuel_per_cycle = 0,
-      heat = false,
-      ingredients = {
-        {
-          amount = 20,
-          name = "nullius-crushed-limestone",
-          type = "item",
-        },
-      },
-      machine = "nullius-small-assembler-1",
-      outputs = {
-        {
-          amount = 4,
-          name = "nullius-box-crushed-limestone",
-          type = "item",
-        },
-      },
-      productivity = 0,
-      recipe = "nullius-box-crushed-limestone",
       seconds_per_cycle = 2.0,
     },
     {
@@ -2109,6 +2175,30 @@ return {
       ingredients = {
         {
           amount = 20,
+          name = "nullius-lime",
+          type = "item",
+        },
+      },
+      machine = "nullius-small-assembler-1",
+      outputs = {
+        {
+          amount = 4,
+          name = "nullius-box-lime",
+          type = "item",
+        },
+      },
+      productivity = 0,
+      recipe = "nullius-box-lime",
+      seconds_per_cycle = 2.0,
+    },
+    {
+      cycles = 3,
+      electric = true,
+      fuel_per_cycle = 0,
+      heat = false,
+      ingredients = {
+        {
+          amount = 20,
           name = "decider-combinator",
           type = "item",
         },
@@ -2123,30 +2213,6 @@ return {
       },
       productivity = 0,
       recipe = "nullius-box-logic-circuit",
-      seconds_per_cycle = 2.0,
-    },
-    {
-      cycles = 3,
-      electric = true,
-      fuel_per_cycle = 0,
-      heat = false,
-      ingredients = {
-        {
-          amount = 20,
-          name = "constant-combinator",
-          type = "item",
-        },
-      },
-      machine = "nullius-small-assembler-1",
-      outputs = {
-        {
-          amount = 4,
-          name = "nullius-box-memory-circuit",
-          type = "item",
-        },
-      },
-      productivity = 0,
-      recipe = "nullius-box-memory-circuit",
       seconds_per_cycle = 2.0,
     },
     {
@@ -2205,30 +2271,6 @@ return {
       ingredients = {
         {
           amount = 20,
-          name = "nullius-steel-beam",
-          type = "item",
-        },
-      },
-      machine = "nullius-small-assembler-1",
-      outputs = {
-        {
-          amount = 4,
-          name = "nullius-box-steel-beam",
-          type = "item",
-        },
-      },
-      productivity = 0,
-      recipe = "nullius-box-steel-beam",
-      seconds_per_cycle = 2.0,
-    },
-    {
-      cycles = 3,
-      electric = true,
-      fuel_per_cycle = 0,
-      heat = false,
-      ingredients = {
-        {
-          amount = 20,
           name = "nullius-steel-ingot",
           type = "item",
         },
@@ -2243,6 +2285,30 @@ return {
       },
       productivity = 0,
       recipe = "nullius-box-steel-ingot",
+      seconds_per_cycle = 2.0,
+    },
+    {
+      cycles = 3,
+      electric = true,
+      fuel_per_cycle = 0,
+      heat = false,
+      ingredients = {
+        {
+          amount = 20,
+          name = "nullius-steel-plate",
+          type = "item",
+        },
+      },
+      machine = "nullius-small-assembler-1",
+      outputs = {
+        {
+          amount = 4,
+          name = "nullius-box-steel-plate",
+          type = "item",
+        },
+      },
+      productivity = 0,
+      recipe = "nullius-box-steel-plate",
       seconds_per_cycle = 2.0,
     },
     {
@@ -2421,50 +2487,6 @@ return {
       heat = false,
       ingredients = {
         {
-          amount = 1,
-          name = "nullius-box-antenna",
-          type = "item",
-        },
-        {
-          amount = 2,
-          name = "nullius-box-memory-circuit",
-          type = "item",
-        },
-        {
-          amount = 1,
-          name = "nullius-box-power-pole-2",
-          type = "item",
-        },
-        {
-          amount = 2,
-          name = "nullius-box-iron-sheet",
-          type = "item",
-        },
-        {
-          amount = 1,
-          name = "nullius-box-capacitor",
-          type = "item",
-        },
-      },
-      machine = "nullius-large-assembler-1",
-      outputs = {
-        {
-          amount = 5,
-          name = "nullius-beacon-1",
-          type = "item",
-        },
-      },
-      productivity = 0,
-      recipe = "nullius-boxed-beacon-1",
-      seconds_per_cycle = 22.5,
-    },
-    {
-      cycles = 3,
-      electric = true,
-      fuel_per_cycle = 0,
-      heat = false,
-      ingredients = {
-        {
           amount = 200,
           name = "nullius-propene",
           type = "fluid",
@@ -2537,6 +2559,45 @@ return {
       productivity = 0,
       recipe = "nullius-boxed-brine-electrolysis",
       seconds_per_cycle = 10.0,
+    },
+    {
+      cycles = 3,
+      electric = true,
+      fuel_per_cycle = 0,
+      heat = false,
+      ingredients = {
+        {
+          amount = 2,
+          name = "nullius-box-aluminum-sheet",
+          type = "item",
+        },
+        {
+          amount = 3,
+          name = "nullius-box-plastic",
+          type = "item",
+        },
+        {
+          amount = 1,
+          name = "nullius-box-alumina",
+          type = "item",
+        },
+        {
+          amount = 1,
+          name = "nullius-box-graphite",
+          type = "item",
+        },
+      },
+      machine = "nullius-foundry-2",
+      outputs = {
+        {
+          amount = 2,
+          name = "nullius-box-capacitor",
+          type = "item",
+        },
+      },
+      productivity = 0,
+      recipe = "nullius-boxed-capacitor",
+      seconds_per_cycle = 12.5,
     },
     {
       cycles = 3,
@@ -3141,6 +3202,46 @@ return {
       heat = false,
       ingredients = {
         {
+          amount = 500,
+          name = "nullius-sludge",
+          type = "fluid",
+        },
+        {
+          amount = 400,
+          name = "nullius-caustic-solution",
+          type = "fluid",
+        },
+      },
+      machine = "nullius-flotation-cell-2",
+      outputs = {
+        {
+          amount = 4,
+          name = "nullius-box-crushed-iron-ore",
+          type = "item",
+        },
+        {
+          amount = 2,
+          name = "nullius-box-crushed-limestone",
+          type = "item",
+        },
+        {
+          amount = 375,
+          fluidbox_index = 1,
+          name = "nullius-wastewater",
+          type = "fluid",
+        },
+      },
+      productivity = 0,
+      recipe = "nullius-boxed-iron-recovery",
+      seconds_per_cycle = 25.0,
+    },
+    {
+      cycles = 3,
+      electric = true,
+      fuel_per_cycle = 0,
+      heat = false,
+      ingredients = {
+        {
           amount = 5,
           name = "nullius-box-iron-ingot",
           type = "item",
@@ -3238,6 +3339,45 @@ return {
       heat = false,
       ingredients = {
         {
+          amount = 4,
+          name = "nullius-box-lime",
+          type = "item",
+        },
+        {
+          amount = 500,
+          name = "nullius-carbon-dioxide",
+          type = "fluid",
+        },
+        {
+          amount = 125,
+          name = "nullius-water",
+          type = "fluid",
+        },
+      },
+      machine = "nullius-flotation-cell-2",
+      outputs = {
+        {
+          amount = 4,
+          name = "nullius-box-crushed-limestone",
+          type = "item",
+        },
+        {
+          amount = 125,
+          name = "nullius-wastewater",
+          type = "fluid",
+        },
+      },
+      productivity = 0,
+      recipe = "nullius-boxed-limestone-precipitation",
+      seconds_per_cycle = 15.0,
+    },
+    {
+      cycles = 3,
+      electric = true,
+      fuel_per_cycle = 0,
+      heat = false,
+      ingredients = {
+        {
           amount = 1,
           name = "nullius-box-motor-1",
           type = "item",
@@ -3259,6 +3399,124 @@ return {
       productivity = 0,
       recipe = "nullius-boxed-mechanical-pack-1",
       seconds_per_cycle = 18.75,
+    },
+    {
+      cycles = 3,
+      electric = true,
+      fuel_per_cycle = 0,
+      heat = false,
+      ingredients = {
+        {
+          amount = 2,
+          name = "nullius-box-iron-sheet",
+          type = "item",
+        },
+        {
+          amount = 1,
+          name = "nullius-box-iron-rod",
+          type = "item",
+        },
+        {
+          amount = 3,
+          name = "nullius-box-pipe-1",
+          type = "item",
+        },
+      },
+      machine = "nullius-large-assembler-1",
+      outputs = {
+        {
+          amount = 1,
+          name = "nullius-box-medium-tank-1",
+          type = "item",
+        },
+      },
+      productivity = 0,
+      recipe = "nullius-boxed-medium-tank-1",
+      seconds_per_cycle = 7.5,
+    },
+    {
+      cycles = 3,
+      electric = true,
+      fuel_per_cycle = 0,
+      heat = false,
+      ingredients = {
+        {
+          amount = 1,
+          name = "nullius-box-medium-tank-1",
+          type = "item",
+        },
+        {
+          amount = 2,
+          name = "nullius-box-steel-sheet",
+          type = "item",
+        },
+        {
+          amount = 1,
+          name = "nullius-box-steel-rod",
+          type = "item",
+        },
+        {
+          amount = 2,
+          name = "nullius-box-plastic",
+          type = "item",
+        },
+        {
+          amount = 3,
+          name = "nullius-box-pipe-2",
+          type = "item",
+        },
+      },
+      machine = "nullius-large-assembler-1",
+      outputs = {
+        {
+          amount = 1,
+          name = "nullius-box-medium-tank-2",
+          type = "item",
+        },
+      },
+      productivity = 0,
+      recipe = "nullius-boxed-medium-tank-2",
+      seconds_per_cycle = 12.5,
+    },
+    {
+      cycles = 3,
+      electric = true,
+      fuel_per_cycle = 0,
+      heat = false,
+      ingredients = {
+        {
+          amount = 1,
+          name = "nullius-box-medium-tank-2",
+          type = "item",
+        },
+        {
+          amount = 3,
+          name = "nullius-box-fiberglass",
+          type = "item",
+        },
+        {
+          amount = 2,
+          name = "nullius-box-pipe-3",
+          type = "item",
+        },
+        {
+          amount = 10,
+          fluidbox_index = 1,
+          name = "nullius-epoxy",
+          type = "fluid",
+        },
+      },
+      machine = "nullius-large-assembler-1",
+      outputs = {
+        {
+          amount = 1,
+          name = "nullius-box-medium-tank-3",
+          type = "item",
+        },
+      },
+      productivity = 0,
+      recipe = "nullius-boxed-medium-tank-3",
+      seconds_per_cycle = 25.0,
     },
     {
       cycles = 3,
@@ -3423,50 +3681,6 @@ return {
       heat = false,
       ingredients = {
         {
-          amount = 325,
-          name = "nullius-ethylene",
-          type = "fluid",
-        },
-        {
-          amount = 50,
-          name = "nullius-hydrogen-chloride",
-          type = "fluid",
-        },
-        {
-          amount = 1,
-          name = "nullius-silicon-ingot",
-          type = "item",
-        },
-        {
-          amount = 2,
-          name = "nullius-aluminum-powder",
-          type = "item",
-        },
-      },
-      machine = "nullius-chemical-plant-2",
-      outputs = {
-        {
-          amount = 9,
-          name = "nullius-box-plastic",
-          type = "item",
-        },
-        {
-          amount = 40,
-          name = "nullius-sludge",
-          type = "fluid",
-        },
-      },
-      productivity = 0,
-      recipe = "nullius-boxed-plastic-pex",
-      seconds_per_cycle = 30.0,
-    },
-    {
-      cycles = 3,
-      electric = true,
-      fuel_per_cycle = 0,
-      heat = false,
-      ingredients = {
-        {
           amount = 2,
           name = "nullius-box-insulated-wire",
           type = "item",
@@ -3488,74 +3702,6 @@ return {
       productivity = 0,
       recipe = "nullius-boxed-power-pole-1",
       seconds_per_cycle = 1.25,
-    },
-    {
-      cycles = 3,
-      electric = true,
-      fuel_per_cycle = 0,
-      heat = false,
-      ingredients = {
-        {
-          amount = 1,
-          name = "nullius-box-power-pole-1",
-          type = "item",
-        },
-        {
-          amount = 2,
-          name = "nullius-box-insulated-wire",
-          type = "item",
-        },
-        {
-          amount = 1,
-          name = "nullius-box-aluminum-rod",
-          type = "item",
-        },
-      },
-      machine = "nullius-large-assembler-1",
-      outputs = {
-        {
-          amount = 1,
-          name = "nullius-box-power-pole-2",
-          type = "item",
-        },
-      },
-      productivity = 0,
-      recipe = "nullius-boxed-power-pole-2",
-      seconds_per_cycle = 3.75,
-    },
-    {
-      cycles = 3,
-      electric = true,
-      fuel_per_cycle = 0,
-      heat = false,
-      ingredients = {
-        {
-          amount = 1,
-          name = "nullius-box-power-pole-2",
-          type = "item",
-        },
-        {
-          amount = 3,
-          name = "nullius-box-insulated-wire",
-          type = "item",
-        },
-        {
-          amount = 2,
-          name = "nullius-box-steel-beam",
-          type = "item",
-        },
-      },
-      machine = "nullius-large-assembler-1",
-      outputs = {
-        {
-          amount = 1,
-          name = "nullius-box-pylon-1",
-          type = "item",
-        },
-      },
-      productivity = 0,
-      recipe = "nullius-boxed-pylon-1",
-      seconds_per_cycle = 5.0,
     },
     {
       cycles = 3,
@@ -3667,50 +3813,6 @@ return {
       productivity = 0,
       recipe = "nullius-boxed-salt-dissolution",
       seconds_per_cycle = 2.5,
-    },
-    {
-      cycles = 3,
-      electric = true,
-      fuel_per_cycle = 0,
-      heat = false,
-      ingredients = {
-        {
-          amount = 500,
-          name = "nullius-sludge",
-          type = "fluid",
-        },
-        {
-          amount = 450,
-          name = "nullius-acid-hydrochloric",
-          type = "fluid",
-        },
-      },
-      machine = "nullius-flotation-cell-2",
-      outputs = {
-        {
-          amount = 4,
-          name = "nullius-box-sand",
-          type = "item",
-        },
-        {
-          amount = 2,
-          name = "nullius-box-crushed-iron-ore",
-          type = "item",
-        },
-        {
-          amount = 375,
-          name = "nullius-wastewater",
-          type = "fluid",
-        },
-        {
-          amount = 250,
-          name = "nullius-carbon-dioxide",
-          type = "fluid",
-        },
-      },
-      productivity = 0,
-      recipe = "nullius-boxed-sand-recovery",
-      seconds_per_cycle = 25.0,
     },
     {
       cycles = 3,
@@ -3911,6 +4013,35 @@ return {
       heat = false,
       ingredients = {
         {
+          amount = 5,
+          name = "nullius-box-steel-plate",
+          type = "item",
+        },
+        {
+          amount = 10,
+          name = "nullius-lubricant",
+          type = "fluid",
+        },
+      },
+      machine = "nullius-foundry-2",
+      outputs = {
+        {
+          amount = 7,
+          name = "nullius-box-steel-sheet",
+          type = "item",
+        },
+      },
+      productivity = 0,
+      recipe = "nullius-boxed-steel-sheet",
+      seconds_per_cycle = 12.5,
+    },
+    {
+      cycles = 3,
+      electric = true,
+      fuel_per_cycle = 0,
+      heat = false,
+      ingredients = {
+        {
           amount = 4,
           name = "nullius-box-stone",
           type = "item",
@@ -4029,6 +4160,35 @@ return {
       productivity = 0,
       recipe = "nullius-boxed-underground-pipe-2",
       seconds_per_cycle = 12.5,
+    },
+    {
+      cycles = 3,
+      electric = true,
+      fuel_per_cycle = 0,
+      heat = false,
+      ingredients = {
+        {
+          amount = 10,
+          name = "nullius-box-pipe-3",
+          type = "item",
+        },
+        {
+          amount = 2,
+          name = "nullius-box-concrete",
+          type = "item",
+        },
+      },
+      machine = "nullius-large-assembler-1",
+      outputs = {
+        {
+          amount = 2,
+          name = "nullius-box-underground-pipe-3",
+          type = "item",
+        },
+      },
+      productivity = 0,
+      recipe = "nullius-boxed-underground-pipe-3",
+      seconds_per_cycle = 25.0,
     },
     {
       cycles = 3,
@@ -4866,30 +5026,6 @@ return {
       heat = false,
       ingredients = {
         {
-          amount = 960,
-          name = "nullius-oxygen",
-          type = "fluid",
-        },
-      },
-      machine = "nullius-surge-compressor-1",
-      outputs = {
-        {
-          amount = 240,
-          name = "nullius-compressed-oxygen",
-          type = "fluid",
-        },
-      },
-      productivity = 0,
-      recipe = "nullius-compressed-oxygen",
-      seconds_per_cycle = 1.0,
-    },
-    {
-      cycles = 3,
-      electric = true,
-      fuel_per_cycle = 0,
-      heat = false,
-      ingredients = {
-        {
           amount = 200,
           name = "nullius-residual-gas",
           type = "fluid",
@@ -5041,30 +5177,6 @@ return {
       heat = false,
       ingredients = {
         {
-          amount = 1500,
-          name = "nullius-steam",
-          type = "fluid",
-        },
-      },
-      machine = "nullius-distillery-2",
-      outputs = {
-        {
-          amount = 300,
-          name = "nullius-water",
-          type = "fluid",
-        },
-      },
-      productivity = 0,
-      recipe = "nullius-condensation",
-      seconds_per_cycle = 0.25,
-    },
-    {
-      cycles = 3,
-      electric = true,
-      fuel_per_cycle = 0,
-      heat = false,
-      ingredients = {
-        {
           amount = 3,
           name = "nullius-box-alumina",
           type = "item",
@@ -5200,6 +5312,40 @@ return {
       productivity = 0,
       recipe = "nullius-crusher-1",
       seconds_per_cycle = 1.25,
+    },
+    {
+      cycles = 3,
+      electric = true,
+      fuel_per_cycle = 0,
+      heat = false,
+      ingredients = {
+        {
+          amount = 60,
+          name = "nullius-hydrogen-chloride",
+          type = "fluid",
+        },
+        {
+          amount = 15,
+          name = "nullius-oxygen",
+          type = "fluid",
+        },
+      },
+      machine = "nullius-chemical-plant-2",
+      outputs = {
+        {
+          amount = 30,
+          name = "nullius-chlorine",
+          type = "fluid",
+        },
+        {
+          amount = 30,
+          name = "nullius-water",
+          type = "fluid",
+        },
+      },
+      productivity = 0,
+      recipe = "nullius-deacon-process",
+      seconds_per_cycle = 2.0,
     },
     {
       cycles = 3,
@@ -5980,6 +6126,11 @@ return {
         {
           amount = 10,
           name = "nullius-sulfur-dioxide",
+          type = "fluid",
+        },
+        {
+          amount = 10,
+          name = "nullius-oxygen",
           type = "fluid",
         },
       },
@@ -6896,6 +7047,45 @@ return {
       heat = false,
       ingredients = {
         {
+          amount = 4,
+          name = "nullius-lime",
+          type = "item",
+        },
+        {
+          amount = 100,
+          name = "nullius-carbon-dioxide",
+          type = "fluid",
+        },
+        {
+          amount = 25,
+          name = "nullius-water",
+          type = "fluid",
+        },
+      },
+      machine = "nullius-flotation-cell-2",
+      outputs = {
+        {
+          amount = 4,
+          name = "nullius-crushed-limestone",
+          type = "item",
+        },
+        {
+          amount = 25,
+          name = "nullius-wastewater",
+          type = "fluid",
+        },
+      },
+      productivity = 0,
+      recipe = "nullius-limestone-precipitation",
+      seconds_per_cycle = 3.0,
+    },
+    {
+      cycles = 3,
+      electric = true,
+      fuel_per_cycle = 0,
+      heat = false,
+      ingredients = {
+        {
           amount = 1,
           name = "nullius-silicon-ingot",
           type = "item",
@@ -7041,46 +7231,6 @@ return {
       productivity = 0,
       recipe = "nullius-medium-tank-2",
       seconds_per_cycle = 2.5,
-    },
-    {
-      cycles = 3,
-      electric = true,
-      fuel_per_cycle = 0,
-      heat = false,
-      ingredients = {
-        {
-          amount = 1,
-          name = "nullius-medium-tank-2",
-          type = "item",
-        },
-        {
-          amount = 3,
-          name = "nullius-fiberglass",
-          type = "item",
-        },
-        {
-          amount = 2,
-          name = "nullius-pipe-3",
-          type = "item",
-        },
-        {
-          amount = 2,
-          fluidbox_index = 1,
-          name = "nullius-epoxy",
-          type = "fluid",
-        },
-      },
-      machine = "nullius-large-assembler-1",
-      outputs = {
-        {
-          amount = 1,
-          name = "nullius-medium-tank-3",
-          type = "item",
-        },
-      },
-      productivity = 0,
-      recipe = "nullius-medium-tank-3",
-      seconds_per_cycle = 5.0,
     },
     {
       cycles = 3,
@@ -7398,7 +7548,7 @@ return {
       seconds_per_cycle = 10.0,
     },
     {
-      cycles = 5,
+      cycles = 3,
       electric = true,
       fuel_per_cycle = 0,
       heat = false,
@@ -7419,7 +7569,7 @@ return {
           type = "item",
         },
       },
-      machine = "nullius-small-assembler-1-overcharged",
+      machine = "nullius-medium-assembler-2",
       outputs = {
         {
           amount = 5,
@@ -7427,9 +7577,9 @@ return {
           type = "item",
         },
       },
-      productivity = 0.2,
+      productivity = 0,
       recipe = "nullius-one-way-valve-2",
-      seconds_per_cycle = 12.0,
+      seconds_per_cycle = 3.0,
     },
     {
       cycles = 3,
@@ -7906,6 +8056,37 @@ return {
       productivity = 0,
       recipe = "nullius-pressure-solvent",
       seconds_per_cycle = 1.5,
+    },
+    {
+      cycles = 3,
+      electric = true,
+      fuel_per_cycle = 0,
+      heat = false,
+      ingredients = {
+        {
+          amount = 55,
+          name = "nullius-water",
+          type = "fluid",
+        },
+      },
+      machine = "nullius-priority-electrolyzer-1",
+      outputs = {
+        {
+          amount = 32,
+          fluidbox_index = 1,
+          name = "nullius-compressed-hydrogen",
+          type = "fluid",
+        },
+        {
+          amount = 16,
+          fluidbox_index = 3,
+          name = "nullius-compressed-oxygen",
+          type = "fluid",
+        },
+      },
+      productivity = 0,
+      recipe = "nullius-pressure-water-electrolysis",
+      seconds_per_cycle = 2.0,
     },
     {
       cycles = 3,
@@ -9755,6 +9936,30 @@ return {
       ingredients = {
         {
           amount = 1,
+          name = "nullius-box-medium-tank-3",
+          type = "item",
+        },
+      },
+      machine = "nullius-small-assembler-1",
+      outputs = {
+        {
+          amount = 5,
+          name = "nullius-medium-tank-3",
+          type = "item",
+        },
+      },
+      productivity = 0,
+      recipe = "nullius-unbox-medium-tank-3",
+      seconds_per_cycle = 0.4,
+    },
+    {
+      cycles = 3,
+      electric = true,
+      fuel_per_cycle = 0,
+      heat = false,
+      ingredients = {
+        {
+          amount = 1,
           name = "nullius-box-motor-1",
           type = "item",
         },
@@ -9899,54 +10104,6 @@ return {
       ingredients = {
         {
           amount = 1,
-          name = "nullius-box-power-pole-2",
-          type = "item",
-        },
-      },
-      machine = "nullius-small-assembler-1",
-      outputs = {
-        {
-          amount = 5,
-          name = "medium-electric-pole",
-          type = "item",
-        },
-      },
-      productivity = 0,
-      recipe = "nullius-unbox-power-pole-2",
-      seconds_per_cycle = 0.4,
-    },
-    {
-      cycles = 3,
-      electric = true,
-      fuel_per_cycle = 0,
-      heat = false,
-      ingredients = {
-        {
-          amount = 1,
-          name = "nullius-box-pylon-1",
-          type = "item",
-        },
-      },
-      machine = "nullius-small-assembler-1",
-      outputs = {
-        {
-          amount = 5,
-          name = "big-electric-pole",
-          type = "item",
-        },
-      },
-      productivity = 0,
-      recipe = "nullius-unbox-pylon-1",
-      seconds_per_cycle = 0.4,
-    },
-    {
-      cycles = 3,
-      electric = true,
-      fuel_per_cycle = 0,
-      heat = false,
-      ingredients = {
-        {
-          amount = 1,
           name = "nullius-box-red-wire",
           type = "item",
         },
@@ -10060,33 +10217,28 @@ return {
       seconds_per_cycle = 0.4,
     },
     {
-      cycles = 5,
+      cycles = 3,
       electric = true,
       fuel_per_cycle = 0,
       heat = false,
       ingredients = {
         {
-          amount = 10,
-          name = "nullius-pipe-3",
-          type = "item",
-        },
-        {
-          amount = 4,
-          name = "concrete",
+          amount = 1,
+          name = "nullius-box-underground-pipe-3",
           type = "item",
         },
       },
-      machine = "nullius-small-assembler-1-overcharged",
+      machine = "nullius-small-assembler-1",
       outputs = {
         {
-          amount = 2,
+          amount = 5,
           name = "nullius-underground-pipe-3",
           type = "item",
         },
       },
-      productivity = 0.2,
-      recipe = "nullius-underground-pipe-3",
-      seconds_per_cycle = 40.0,
+      productivity = 0,
+      recipe = "nullius-unbox-underground-pipe-3",
+      seconds_per_cycle = 0.4,
     },
     {
       cycles = 3,
@@ -10162,50 +10314,6 @@ return {
       productivity = 0,
       recipe = "nullius-void-compressed-nitrogen",
       seconds_per_cycle = 2.0,
-    },
-    {
-      cycles = 3,
-      electric = true,
-      fuel_per_cycle = 0,
-      heat = false,
-      ingredients = {
-        {
-          amount = 10,
-          name = "nullius-gravel",
-          type = "item",
-        },
-        {
-          amount = 50,
-          name = "nullius-hydrogen-chloride",
-          type = "fluid",
-        },
-        {
-          amount = 100,
-          name = "nullius-water",
-          type = "fluid",
-        },
-      },
-      machine = "nullius-chemical-plant-2",
-      outputs = {
-        {
-          amount = 70,
-          name = "nullius-saline",
-          type = "fluid",
-        },
-        {
-          amount = 4,
-          name = "nullius-silica",
-          type = "item",
-        },
-        {
-          amount = 5,
-          name = "nullius-mineral-dust",
-          type = "item",
-        },
-      },
-      productivity = 0,
-      recipe = "nullius-gravel-leaching",
-      seconds_per_cycle = 4.0,
     },
     {
       cycles = 3,
@@ -10774,6 +10882,8 @@ return {
     gravity = 10.0,
     ["magnetic-field"] = 99.0,
     ["nullius-ambient-temperature"] = 25.0,
+    ["nullius-hydrogen-sulfide"] = 0.0,
+    ["nullius-storm-intensity"] = 100.0,
     pressure = 800.0,
     ["robot-energy-usage"] = 1.0,
     ["solar-power"] = 100.0,

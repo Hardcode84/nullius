@@ -61,3 +61,5 @@ water-pumping
 --technology
 nullius-fulgora-radio-astronomy
 --require-no-additional-technologies
+--technology
+nullius-fulgora-air-separation-2

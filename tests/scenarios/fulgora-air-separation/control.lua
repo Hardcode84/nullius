@@ -32,11 +32,18 @@ script.on_nth_tick(1,function()
   check(not force.recipes['nullius-air-separation-fulgora-2'].enabled,'premature advanced unlock')
   check(not force.recipes['nullius-residual-separation-fulgora'].enabled,'premature argon unlock')
   force.technologies['nullius-air-separation-2'].researched=true
+  check(not force.recipes['nullius-air-separation-fulgora-2'].enabled,'advanced unlock at air separation 2 alone')
+  check(not force.recipes['nullius-residual-separation-fulgora'].enabled,'argon unlock at air separation 2 alone')
+  force.technologies['nullius-fulgora-air-separation-2'].researched=true
   check(force.recipes['nullius-air-separation-fulgora-2'].enabled,'advanced unlock')
   check(force.recipes['nullius-residual-separation-fulgora'].enabled,'argon unlock')
   check(not force.recipes['nullius-pressure-air-separation-fulgora'].enabled,'premature pressure unlock')
   check(not force.recipes['nullius-pressure-residual-separation-fulgora'].enabled,'premature pressure argon unlock')
   force.technologies['nullius-high-pressure-chemistry'].researched=true
+  check(not force.recipes['nullius-pressure-air-separation-fulgora'].enabled,'pressure unlock at high pressure chemistry alone')
+  check(not force.recipes['nullius-pressure-residual-separation-fulgora'].enabled,
+    'pressure argon unlock at high pressure chemistry alone')
+  force.technologies['nullius-fulgora-pressure-separation'].researched=true
   check(force.recipes['nullius-pressure-air-separation-fulgora'].enabled,'pressure unlock')
   check(force.recipes['nullius-pressure-residual-separation-fulgora'].enabled,'pressure argon unlock')
   force.research_all_technologies()

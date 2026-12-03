@@ -60,3 +60,5 @@ nullius-brine=nullius-salt-dissolution
 seawater-pumping
 --forbid-category
 water-pumping
+--technology
+nullius-fulgora-air-separation-2

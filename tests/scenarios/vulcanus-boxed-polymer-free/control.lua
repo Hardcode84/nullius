@@ -10,6 +10,7 @@ local specs = {
     products = { ["nullius-box-barrel"] = 3 },
   },
   ["nullius-boxed-thermite-explosive"] = {
+    technology = "nullius-bulk-polymer-free-parts-2",
     energy = 150,
     ingredients = { ["nullius-chlorine-barrel"] = 5,
       ["nullius-sulfur-dioxide-barrel"] = 5,
@@ -73,6 +74,7 @@ local specs = {
     products = { ["nullius-box-display-panel"] = 1 },
   },
   ["nullius-boxed-battery-1-vulcanus"] = {
+    technology = "nullius-bulk-polymer-free-parts-2",
     energy = 50,
     ingredients = { ["nullius-box-sodium"] = 2,
       ["nullius-box-iron-oxide"] = 2,
@@ -100,6 +102,7 @@ local specs = {
     products = { ["nullius-box-repair-pack"] = 1 },
   },
   ["nullius-boxed-levitation-field-1-vulcanus"] = {
+    technology = "nullius-bulk-polymer-free-parts-3",
     energy = 60,
     ingredients = { ["nullius-box-insulated-wire"] = 6,
       ["nullius-silicon-insulation"] = 20,
@@ -116,6 +119,7 @@ local specs = {
     products = { ["nullius-box-medium-tank-2"] = 1 },
   },
   ["nullius-boxed-optical-cable-vulcanus"] = {
+    technology = "nullius-bulk-polymer-free-parts-2",
     energy = 15,
     ingredients = { ["nullius-box-red-wire"] = 2,
       ["nullius-box-glass-fiber"] = 1,
@@ -131,6 +135,7 @@ local specs = {
     products = { ["nullius-box-rail"] = 3 },
   },
   ["nullius-boxed-solar-panel-1-vulcanus"] = {
+    technology = "nullius-bulk-polymer-free-parts-3",
     energy = 40,
     ingredients = { ["nullius-box-polycrystalline-silicon"] = 6,
       ["nullius-box-glass"] = 4, ["nullius-box-aluminum-sheet"] = 3,

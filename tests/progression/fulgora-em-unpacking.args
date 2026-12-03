@@ -6,3 +6,5 @@ nullius-box-electromagnetic-pack=nullius-boxed-electromagnetic-pack
 --recipe
 nullius-electromagnetic-pack=nullius-unbox-electromagnetic-pack
 nullius-electromagnetic-pack
+--technology
+nullius-fulgora-air-separation-2

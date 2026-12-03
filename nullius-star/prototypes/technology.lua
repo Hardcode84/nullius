@@ -2961,7 +2961,6 @@ data:extend({
         type = "unlock-recipe",
         recipe = "nullius-lime"
       },
-      {type = "unlock-recipe", recipe = "nullius-geology-pack-vulcanus-2"},
     },
     unit = {
       count = 50,
@@ -4154,9 +4153,6 @@ data:extend({
         type = "unlock-recipe",
         recipe = "nullius-decompress-argon"
       },
-      {type = "unlock-recipe", recipe = "nullius-vulcanus-residual-gas"},
-      {type = "unlock-recipe", recipe = "nullius-air-separation-fulgora-2"},
-      {type = "unlock-recipe", recipe = "nullius-residual-separation-fulgora"},
     },
     unit = {
       count = 90,
@@ -4306,7 +4302,6 @@ data:extend({
         type = "unlock-recipe",
         recipe = "nullius-volcanic-separation-2"
       },
-      {type = "unlock-recipe", recipe = "nullius-decompress-volcanic-gas"},
     },
     unit = {
       count = 100,
@@ -4913,7 +4908,6 @@ data:extend({
         type = "unlock-recipe",
         recipe = "nullius-plastic-pc-abs"
       },
-      {type = "unlock-recipe", recipe = "nullius-high-temperature-resin"},
     },
     unit = {
       count = 360,
@@ -7455,7 +7449,6 @@ data:extend({
         type = "unlock-recipe",
         recipe = "nullius-compressed-carbon-dioxide"
       },
-      {type = "unlock-recipe", recipe = "nullius-climatology-pack-vulcanus-2"},
       {
         type = "unlock-recipe",
         recipe = "nullius-compressed-carbon-monoxide"
@@ -8609,8 +8602,6 @@ data:extend({
         type = "unlock-recipe",
         recipe = "nullius-pressure-filter-1"
       },
-      {type = "unlock-recipe", recipe = "nullius-pressure-air-separation-fulgora"},
-      {type = "unlock-recipe", recipe = "nullius-pressure-residual-separation-fulgora"},
     },
     unit = {
       count = 1000,

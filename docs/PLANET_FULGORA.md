@@ -112,9 +112,10 @@ Use the existing air and residual-gas fluids. Fulgora separation requires
 enrichment, and water-producing residual separation are excluded there.
 The destination surface sets the separation recipe, including for imported gas.
 
-Basic separation unlocks with Primitive Filtration. Air Separation 2 unlocks
-advanced separation and argon recovery. Their compressed variants unlock with
-High Pressure Chemistry; they use the same amounts of compressed
+Basic separation unlocks with Primitive Filtration. Fulgora Air Separation 2,
+after Primitive Filtration and Air Separation 2, unlocks advanced separation and
+argon recovery. Fulgora Pressure Separation, after it and High Pressure Chemistry,
+unlocks their compressed variants; they use the same amounts of compressed
 fluids and take 2 s and 10 s. Gas recipes have no boxed variants.
 Use existing gas vents for surplus products. Hydrocarbons still come from slurry.
 
