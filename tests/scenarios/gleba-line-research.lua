@@ -29,10 +29,11 @@ function lines.breed(machine, recipe, crafts, items, fluids, product)
   return entry
 end
 
--- A bred origin: fresh stock by chance, its parents and dead culture back every batch.
-function lines.bred(machine, recipe, crafts, items, fluids, strain, parents)
-  return lines.breed(machine, recipe .. "-breeding", crafts, items, fluids, {strain = strain, aged = next(parents),
-    fresh = true, amount = 1, caps = {[OVERGROWTH] = 1}, exact = parents})
+-- A bred origin: fresh stock by chance from an aged parent; the returned parents and dead
+-- culture come back every batch.
+function lines.bred(machine, recipe, crafts, items, fluids, strain, aged, returned)
+  return lines.breed(machine, recipe .. "-breeding", crafts, items, fluids, {strain = strain, aged = aged,
+    fresh = true, amount = 1, caps = {[OVERGROWTH] = 1}, exact = returned})
 end
 
 function lines.with(base, extra)

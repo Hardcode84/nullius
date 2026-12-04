@@ -13326,7 +13326,9 @@ data:extend({
       },
       time = 600
     },
-    prerequisites = {"nullius-zoology-1", "nullius-robot-cargo-2"}
+    prerequisites = {"nullius-zoology-1", "nullius-robot-cargo-2", "nullius-botany-1",
+      "nullius-experimental-chemistry-2", "nullius-nitrogen-chemistry-3", "nullius-mining-productivity-17",
+      "nullius-volcanism-2"}
   },
   {
     type = "technology",
@@ -13921,54 +13923,6 @@ data:extend({
   },
   {
     type = "technology",
-    name = "nullius-zoology-1",
-    order = "nullius-gg",
-    icon = "__base__/graphics/icons/small-worm.png",
-    icon_size = 64,
-    
-    effects = {
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-worm-genome"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-worm-progenitor"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-worm"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-worm-2"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-worm-disposal"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-worm-egg-disposal"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-nematology-pack"
-      }
-    },
-    unit = {
-      count = 12,
-      ingredients = {
-        {"nullius-biochemistry-pack", 1}, {"nullius-microbiology-pack", 1},
-        {"nullius-botany-pack", 1}
-      },
-      time = 600
-    },
-    prerequisites = {"nullius-botany-1", "nullius-volcanism-2", "nullius-nitrogen-chemistry-3",
-      "nullius-mining-productivity-17"}
-  },
-  {
-    type = "technology",
     name = "nullius-ecology-3",
     order = "nullius-gh",
 	  icons = {
@@ -14067,6 +14021,18 @@ data:extend({
     effects = {
       {
         type = "unlock-recipe",
+        recipe = "nullius-worm-2"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-worm-disposal"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-worm-egg-disposal"
+      },
+      {
+        type = "unlock-recipe",
         recipe = "nullius-worm-harvest"
       },
       {
@@ -14098,7 +14064,7 @@ data:extend({
       },
       time = 600
     },
-    prerequisites = {"nullius-biochemistry-3", "nullius-zoology-1", "nullius-empiricism-5"}
+    prerequisites = {"nullius-biochemistry-3", "nullius-zoology-1", "nullius-empiricism-5", "nullius-volcanism-2"}
   },
   {
     type = "technology",
@@ -14362,7 +14328,8 @@ data:extend({
       },
       time = 600
     },
-    prerequisites = {"nullius-zoology-1", "nullius-solar-thermal-power-3"}
+    prerequisites = {"nullius-zoology-1", "nullius-solar-thermal-power-3", "nullius-botany-1",
+      "nullius-nitrogen-chemistry-3", "nullius-mining-productivity-17"}
   },
   {
     type = "technology",

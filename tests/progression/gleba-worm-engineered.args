@@ -1,0 +1,8 @@
+@tests/progression/gleba-breeding-boundary.args
+--technology
+nullius-zoology-1
+--recipe
+nullius-sand=nullius-gleba-sand
+--recipe
+nullius-worm=nullius-worm-founding
+nullius-worm=10

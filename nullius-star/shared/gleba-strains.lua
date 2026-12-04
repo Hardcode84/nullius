@@ -13,7 +13,7 @@ local lines = {
   {name = "protist", selected = true},
   {name = "algae", selected = true, dormant = "algae-spore"},
   {name = "grass", selected = true, dormant = "grass-seed"},
-  {name = "worm", dormant = "worm-egg"},
+  {name = "worm", selected = true, dormant = "worm-egg"},
   {name = "tree", dormant = "tree-seed"},
   {name = "fish", dormant = "fish-egg"},
   {name = "arthropod", dormant = "arthropod-egg"},

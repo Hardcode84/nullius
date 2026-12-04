@@ -27,7 +27,8 @@ local HP1, HP3 = "nullius-hydro-plant-1", "nullius-hydro-plant-3"
 
 local CASES = {
   bred(HP3, "grass", 100, {[ALGAE] = 4, ["nullius-sand"] = 4},
-    {["nullius-carbon-dioxide"] = 40, ["nullius-water"] = 20}, GRASS, {[ALGAE] = 2, [SLUDGE] = 2}),
+    {["nullius-carbon-dioxide"] = 40, ["nullius-water"] = 20}, GRASS, ALGAE,
+    {[ALGAE] = 2, [SLUDGE] = 2}),
   breed(FC1, "grass-dormancy", 1, {[GRASS] = 4}, {}, {strain = SEED, aged = GRASS, amount = 3}),
   breed(HP1, "grass-germination", 1, {[SEED] = 2}, {["nullius-carbon-dioxide"] = 10, ["nullius-water"] = 10},
     {strain = GRASS, aged = SEED, amount = 2}),

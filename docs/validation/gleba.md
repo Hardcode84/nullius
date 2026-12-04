@@ -298,6 +298,40 @@ Upgrade from 0.0.7: a force that had researched Botany 1 has the grass line reci
 
 Boxed parity: grass stock and selected grass have no boxed item, so harvests have no boxed recipe. Boxed grass seed moves with seed harvesting to Biochemistry 3 and now spoils with its contents.
 
+## Zoology 1
+
+`gleba-zoology-1`, Factorio 2.1.25 (4,223 assertions, tick 25,090): every Zoology 1 recipe is locked at Biology 2 and open after Zoology 1. Without electricity, from inputs aged to 40% of their spoil time and each case checked as it finishes:
+
+| Role | Batches | Result |
+|---|---:|---|
+| Bred origin of worms from protists on domesticated culture | 100 | Fresh worms at least once, in whole amounts; the returned protists and dead culture every batch; overgrowth within one per batch |
+| Propagation and selected propagation on digestate | 10 each | Stock at least as spoiled as its parent; reversion and overgrowth within one per batch |
+| Screening on digestate | 50 | Selected worms at least as spoiled as their parent; dead culture every batch |
+| Founding | 1 | Fresh worms from an aged progenitor |
+| Egg laying and hatching | 1 each | Eggs and worms at least as spoiled as their input |
+| Harvests, nematology pack, genome and progenitor | 1 each | Exact outputs |
+
+Worms, selected worms, eggs, the genome and the progenitor held in a chest spoil into culture sludge. With fresh eggs from egg laying, the egg laying age check fails. The line runner now names the aged parent of each bred origin instead of taking the first returned item.
+
+| Check | Result |
+|---|---|
+| `gleba-zoology-1.args` | Every Zoology 1 recipe except Nauvis open cultivation is craftable on the Gleba boundary at Zoology 1 without electricity or further research. At Biology 2 it requires Zoology 1 |
+| `nauvis-zoology-1.args` | With worm and algae progenitors imported, open worm cultivation and the nematology pack close at Zoology 1 on the Nauvis boundary. At Biology 2 they require Zoology 1 |
+| `nauvis-biochemistry-4.args` | With worm, algae and grass progenitors imported, worm and egg disposal and seeded worm cultivation close at Biochemistry 4. At Biochemistry 3 they require further research |
+| `check_gleba_breeding.py` | Worms join the bred-versus-engineered comparison |
+| `check_biology_research.py` | Zoology 1 requires Biology 2 instead of Botany 1, Volcanism 2, Nitrogen Chemistry 3 and Mining Productivity 17, and costs biochemistry and microbiology packs without botany packs. Biochemistry 4 keeps Volcanism 2; Botany 2 keeps Botany 1, Nitrogen Chemistry 3 and Mining Productivity 17; Ecology 1 keeps all of them and Experimental Chemistry 2. Every dependent keeps its former closure and gains only the Gleba strain research |
+| Nuclear research placement | Biochemistry 4 still follows Biochemistry 3 and Zoology 1; the fission chain keeps its closure |
+
+| Line | Bred machine seconds | Engineered machine seconds | Bred rock | Engineered rock | Bred mat samples | Engineered mat samples |
+|---|---:|---:|---:|---:|---:|---:|
+| Worm | 32,746 | 127,273 | 782 | 2,914 | 1,810 | 3,472 |
+
+The worm genome descends from the protist genome, the line's parent, instead of the algae genome. Open worm cultivation grazed grass, which needs Botany 1; it grazes algae. The former nematology pack took a progenitor, worms and carbon dioxide in an electric assembler; it now takes worms and amino acids in a bioreactor.
+
+Upgrade from 0.0.7: a force that had researched Zoology 1 has the worm line recipes after loading.
+
+Boxed parity: worm stock, selected worms and eggs have no boxed item.
+
 ## Bioreactors
 
 `bioreactor-modes`, Factorio 2.1.24 (71 assertions, tick 900):

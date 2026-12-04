@@ -2427,7 +2427,9 @@ extend_biology_prototypes({
     },
     subgroup = "biology-worm",
     order = "nullius-b",
-    stack_size = 5
+    stack_size = 5,
+    spoil_ticks = 60 * 60 * 60,
+    spoil_result = "nullius-culture-sludge"
   },
   {
     type = "item",
@@ -2439,7 +2441,9 @@ extend_biology_prototypes({
     }},
     subgroup = "biology-worm",
     order = "nullius-c",
-    stack_size = 5
+    stack_size = 5,
+    spoil_ticks = 30 * 60 * 60,
+    spoil_result = "nullius-culture-sludge"
   },
   {
     type = "item",
@@ -2451,7 +2455,9 @@ extend_biology_prototypes({
     }},
     subgroup = "biology-worm",
     order = "nullius-d",
-    stack_size = 50
+    stack_size = 50,
+    spoil_ticks = 10 * 60 * 60,
+    spoil_result = "nullius-culture-sludge"
   },
   {
     type = "item",
@@ -2471,7 +2477,9 @@ extend_biology_prototypes({
     },
     subgroup = "biology-worm",
     order = "nullius-e",
-    stack_size = 50
+    stack_size = 50,
+    spoil_ticks = 60 * 60 * 60,
+    spoil_result = "nullius-culture-sludge"
   },
   {
     type = "recipe",
@@ -2483,7 +2491,7 @@ extend_biology_prototypes({
     ingredients = {
       {type="fluid", name="nullius-nucleotides", amount=16, fluidbox_index=1},
       {type="fluid", name="nullius-bacteria", amount=2, fluidbox_index=2},
-      {type="item", name="nullius-algae-genome", amount=1},
+      {type="item", name="nullius-protist-genome", amount=1},
       {type="item", name="nullius-geology-pack", amount=8}
     },
     results = {
@@ -2526,7 +2534,7 @@ extend_biology_prototypes({
     ingredients = {
       {type="fluid", name="nullius-nucleotides", amount=25, fluidbox_index=1},
       {type="fluid", name="nullius-bacteria", amount=3, fluidbox_index=2},
-      {type="item", name="nullius-algae-genome", amount=1},
+      {type="item", name="nullius-protist-genome", amount=1},
       {type="item", name="nullius-geology-pack", amount=10},
       {type="item", name="nullius-astronomy-pack", amount=1}
     },
@@ -2618,7 +2626,7 @@ extend_biology_prototypes({
       {type="fluid", name="nullius-sludge", amount=100},
       {type="item", name="nullius-sand", amount=2},
       {type="fluid", name="nullius-oxygen", amount=120},
-      {type="item", name="nullius-grass", amount=2},
+      {type="item", name="nullius-algae", amount=2},
       {type="item", name="nullius-worm-progenitor", amount=1}
     },
     results = {
@@ -5634,15 +5642,14 @@ extend_biology_prototypes({
     type = "recipe",
     name = "nullius-nematology-pack",
     enabled = false,
-    categories = {"small-fluid-assembly"},
-    energy_required = 100,
+    categories = {"gleba-culture"},
+    energy_required = 30,
     ingredients = {
-      {type="item", name="nullius-worm-progenitor", amount=1},
-      {type="item", name="nullius-worm", amount=150},
-      {type="fluid", name="nullius-carbon-dioxide", amount=7500}
+      {type="item", name="nullius-worm", amount=4},
+      {type="fluid", name="nullius-amino-acids", amount=20}
     },
     results = {
-      {type = "item", name = "nullius-nematology-pack", amount = 1}
+      {type = "item", name = "nullius-nematology-pack", amount = 2}
     }
   },
   {

@@ -665,5 +665,41 @@ recipe(botany_1, "grass-cellulose-harvest", "gleba-culture", 8, {{"grass", 3}}, 
 recipe(botany_1, "selected-grass-cellulose-harvest", "gleba-culture", 8, {{"selected-grass", 3}},
   {{"cellulose", 10}})
 
+-- Zoology 1 breeds worms from protists that graze domesticated culture, as the first animals
+-- grazed microbial mats. Worms burn oxygen, are harvested for amino acids and made into the
+-- nematology pack; eggs are their dormant form. Propagation and screening take digestate,
+-- since domesticated culture spoils and would freshen the line.
+local zoology_1 = {
+  type = "technology", name = "nullius-zoology-1", order = "nullius-gg",
+  icon = "__base__/graphics/icons/small-worm.png", icon_size = 64,
+  prerequisites = {biology_2.name}, effects = {},
+  unit = {count = 20, time = 30, ingredients = {
+    {"nullius-biochemistry-pack", 1}, {"nullius-microbiology-pack", 1},
+  }},
+}
+data:extend({zoology_1})
+for _, name in ipairs({"worm-genome", "worm-progenitor", "worm", "nematology-pack"}) do
+  unlock(zoology_1, "nullius-" .. name)
+end
+data:extend({{
+  type = "item", name = "nullius-selected-worm",
+  icons = {{icon = "__base__/graphics/icons/small-worm.png", icon_size = 64, tint = {r = 1, g = 0.7, b = 0.5}}},
+  subgroup = "biology-material", order = "nullius-g-selected-worm", stack_size = 50,
+  spoil_result = "nullius-culture-sludge", spoil_ticks = LINE_LIFETIME,
+}})
+recipe(zoology_1, "worm-breeding", "gleba-culture", 16,
+  {{"protist", 4}, {"domesticated-culture", 2}, {"oxygen", 20}, {"water", 20}},
+  {{"worm", 1, BRED}, {"protist", 2}, {"culture-sludge", 2}, {"overgrowth-strain", 1, CONTAMINATED}})
+line_roles{name = "worm", technology = zoology_1, category = "gleba-culture", time = 8,
+  feed = {{"digestate", 2}, {"sand", 1}, {"oxygen", 10}}, selection = {"digestate", 4},
+  gas = {"carbon-dioxide", 10}, founding = {{"digestate", 2}, {"oxygen", 20}, {"water", 20}}}
+recipe(zoology_1, "worm-egg-laying", "gleba-culture", 4, {{"worm", 4}}, {{"worm-egg", 3}})
+recipe(zoology_1, "worm-hatching", "gleba-culture", 8,
+  {{"worm-egg", 2}, {"digestate", 1}, {"oxygen", 10}}, {{"worm", 2}, {"carbon-dioxide", 5}})
+recipe(zoology_1, "worm-amino-harvest", "gleba-culture", 8, {{"worm", 3}}, {{"amino-acids", 40}})
+-- Selected worms carry more muscle.
+recipe(zoology_1, "selected-worm-amino-harvest", "gleba-culture", 8, {{"selected-worm", 3}},
+  {{"amino-acids", 70}})
+
 -- Release checks read the living set from the resolved prototypes.
 data:extend({{type = "mod-data", name = "nullius-living", data = gleba_strains.living}})

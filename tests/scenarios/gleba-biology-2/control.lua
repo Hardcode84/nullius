@@ -44,11 +44,11 @@ local LINES = {
 
 local CASES = {
   bred(FC3, "cyanobacteria", 100, {[PP] = 4}, {["nullius-oxygen"] = 20, ["nullius-carbon-dioxide"] = 20}, CYANO,
-    {[PP] = 2, [SLUDGE] = 2}),
+    PP, {[PP] = 2, [SLUDGE] = 2}),
   bred(FC3, "protist", 100, {[PP] = 2, [MG] = 2, ["nullius-nutrient-goop"] = 3}, {["nullius-water"] = 20}, PROTIST,
-    {[PP] = 1, [MG] = 1, [SLUDGE] = 2}),
+    PP, {[PP] = 1, [MG] = 1, [SLUDGE] = 2}),
   bred(HP3, "algae", 100, {[PROTIST] = 2, [CYANO] = 2}, {["nullius-carbon-dioxide"] = 40, ["nullius-water"] = 20},
-    ALGAE, {[PROTIST] = 1, [CYANO] = 1, [SLUDGE] = 2}),
+    ALGAE, PROTIST, {[PROTIST] = 1, [CYANO] = 1, [SLUDGE] = 2}),
   breed(HP3, "selected-algae-breeding", 40, {["nullius-selected-protist"] = 2, ["nullius-selected-cyanobacteria"] = 2},
     {["nullius-carbon-dioxide"] = 40, ["nullius-water"] = 20}, {strain = ALGAE, aged = "nullius-selected-protist",
     fresh = true, amount = 1, caps = {[OVERGROWTH] = 1},
