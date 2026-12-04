@@ -16,7 +16,7 @@ local lines = {
   {name = "worm", selected = true, dormant = "worm-egg"},
   {name = "tree", selected = true, dormant = "tree-seed"},
   {name = "fish", selected = true, dormant = "fish-egg"},
-  {name = "arthropod", dormant = "arthropod-egg"},
+  {name = "arthropod", selected = true, dormant = "arthropod-egg"},
 }
 
 -- Active stock, which overgrowth infects. Contaminants are the infection, not its target;

@@ -14476,58 +14476,6 @@ data:extend({
   },
   {
     type = "technology",
-    name = "nullius-zoology-3",
-    order = "nullius-gi",
-    icon = "__base__/graphics/icons/small-biter.png",
-    icon_size = 64,
-    
-    effects = {
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-arthropod-genome"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-arthropod-progenitor"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-arthropod"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-arthropod-2"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-arthropod-disposal"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-boxed-arthropod-disposal"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-arthropod-egg-disposal"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-zoology-pack"
-      }
-    },
-    unit = {
-      count = 150,
-      ingredients = {
-        {"nullius-biochemistry-pack", 1}, {"nullius-microbiology-pack", 1},
-        {"nullius-botany-pack", 1}, {"nullius-dendrology-pack", 1},
-        {"nullius-nematology-pack", 1}, {"nullius-ichthyology-pack", 2}
-      },
-      time = 600
-    },
-    prerequisites = { "nullius-genetic-archive-1", "nullius-checkpoint-cybernetics" }
-  },
-  {
-    type = "technology",
     name = "nullius-ecology-6",
     order = "nullius-gj",
 	  icons = {
@@ -14923,6 +14871,18 @@ data:extend({
     effects = {
       {
         type = "unlock-recipe",
+        recipe = "nullius-arthropod-disposal"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-boxed-arthropod-disposal"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-arthropod-egg-disposal"
+      },
+      {
+        type = "unlock-recipe",
         recipe = "nullius-plastic-pyrolysis"
       },
       {
@@ -14956,7 +14916,8 @@ data:extend({
       },
       time = 600
     },
-    prerequisites = { "nullius-zoology-3", "nullius-carbon-sequestration-3" }
+    prerequisites = { "nullius-zoology-3", "nullius-carbon-sequestration-3", "nullius-genetic-archive-1",
+      "nullius-checkpoint-cybernetics" }
   },
   {
     type = "technology",

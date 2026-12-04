@@ -415,6 +415,39 @@ Upgrade from 0.0.7: a force that had researched Zoology 2 has the fish line reci
 
 Boxed parity: fish stock, selected fish and eggs have no boxed item, so harvests have no boxed recipe.
 
+## Zoology 3
+
+`gleba-zoology-3`, Factorio 2.1.25 (4,229 assertions, tick 25,090): every Zoology 3 recipe is locked at Botany 2 and Zoology 2 and open after Zoology 3. Without electricity, from inputs aged to 40% of their spoil time and each case checked as it finishes:
+
+| Role | Batches | Result |
+|---|---:|---|
+| Bred origin of arthropods from worms on wood chips | 100 | Fresh arthropods at least once, in whole amounts; the returned worms and dead culture every batch; overgrowth within one per batch |
+| Propagation and selected propagation on fresh grass and wood chips | 10 each | Stock at least half as spoiled as its parent and fresher than it; reversion and overgrowth within one per batch |
+| Screening on wood chips | 50 | Selected arthropods at least as spoiled as their parent; dead culture every batch |
+| Founding | 1 | Fresh arthropods from an aged progenitor |
+| Egg laying and hatching | 1 each | Eggs and arthropods at least as spoiled as their input |
+| Harvests, zoology pack, genome and progenitor | 1 each | Exact outputs |
+
+Arthropods, selected arthropods, eggs, the genome and the progenitor held in a chest spoil into culture sludge. With wood chips in place of grass in the propagation feed, both propagation age checks fail: arthropods 41.5% spoiled.
+
+| Check | Result |
+|---|---|
+| `gleba-zoology-3.args` | Every Zoology 3 recipe except Nauvis open cultivation is craftable on the Gleba boundary at Zoology 3 without electricity or further research. At Zoology 2 it requires Botany 1, Botany 2 and Zoology 3 |
+| `nauvis-zoology-3.args` | With arthropod, fish, worm, algae and tree progenitors imported, open arthropod cultivation, seeded arthropods and the zoology pack close at Zoology 3 on the Nauvis boundary. At Zoology 2 they require Botany 1, Botany 2 and Zoology 3 |
+| `nauvis-biochemistry-8.args` | Arthropod disposal, its boxed recipe and egg disposal close at Biochemistry 8. At Biochemistry 7 they require Biochemistry 8 and Zoology 3 |
+| `check_gleba_breeding.py` | Arthropods join the bred-versus-engineered comparison; both routes take worms, grass and wood chips from the same propagated lines |
+| `check_biology_research.py` | Zoology 3 requires Botany 2 and Zoology 2 instead of Genetic Archive 1 and the cybernetics checkpoint, and costs botany, dendrology, nematology and ichthyology packs. Biochemistry 8 keeps Genetic Archive 1 and the cybernetics checkpoint; the worm checkpoint keeps the cybernetics checkpoint. Every dependent keeps its former closure and gains only the Gleba strain research |
+
+| Line | Bred machine seconds | Engineered machine seconds | Bred rock | Engineered rock | Bred mat samples | Engineered mat samples |
+|---|---:|---:|---:|---:|---:|---:|
+| Arthropod | 36,230 | 875,447 | 914 | 19,253 | 1,910 | 35,386 |
+
+The arthropod genome took a fish genome, astronomy packs and physics packs; arthropods descend from worms, and astronomy is outside the Zoology 3 closure, so it now takes worm genomes and physics packs. The progenitor took plastic and graphene; it now takes more cellulose. The former zoology pack took a progenitor, arthropods and boxed plastic in an electric assembler; it now takes arthropods and amino acids in a bioreactor.
+
+Upgrade from 0.0.7: a force that had researched Zoology 3 has the arthropod line recipes after loading.
+
+Boxed parity: arthropod stock, selected arthropods and eggs have no boxed item, so harvests have no boxed recipe. Boxed arthropod disposal moves with arthropod disposal to Biochemistry 8.
+
 ## Bioreactors
 
 `bioreactor-modes`, Factorio 2.1.24 (71 assertions, tick 900):

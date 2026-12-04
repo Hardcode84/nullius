@@ -4218,7 +4218,9 @@ extend_biology_prototypes({
     },
     subgroup = "biology-arthropod",
     order = "nullius-b",
-    stack_size = 5
+    stack_size = 5,
+    spoil_ticks = 60 * 60 * 60,
+    spoil_result = "nullius-culture-sludge"
   },
   {
     type = "item",
@@ -4230,7 +4232,9 @@ extend_biology_prototypes({
     }},
     subgroup = "biology-arthropod",
     order = "nullius-c",
-    stack_size = 5
+    stack_size = 5,
+    spoil_ticks = 30 * 60 * 60,
+    spoil_result = "nullius-culture-sludge"
   },
   {
     type = "item",
@@ -4242,7 +4246,9 @@ extend_biology_prototypes({
     }},
     subgroup = "biology-arthropod",
     order = "nullius-d",
-    stack_size = 50
+    stack_size = 50,
+    spoil_ticks = 10 * 60 * 60,
+    spoil_result = "nullius-culture-sludge"
   },
   {
     type = "item",
@@ -4263,7 +4269,9 @@ extend_biology_prototypes({
     },
     subgroup = "biology-arthropod",
     order = "nullius-e",
-    stack_size = 50
+    stack_size = 50,
+    spoil_ticks = 60 * 60 * 60,
+    spoil_result = "nullius-culture-sludge"
   },
   {
     type = "recipe",
@@ -4272,11 +4280,9 @@ extend_biology_prototypes({
     categories = {"nanotechnology"},
     energy_required = 75,
     ingredients = {
-      {type="fluid", name="nullius-nucleotides", amount=16, fluidbox_index=1},
-      {type="fluid", name="nullius-bacteria", amount=3, fluidbox_index=2},
-      {type="item", name="nullius-fish-genome", amount=1},
-      {type="item", name="nullius-astronomy-pack", amount=4},
-      {type="item", name="nullius-physics-pack", amount=8}
+      {type="fluid", name="nullius-nucleotides", amount=12, fluidbox_index=1},
+      {type="item", name="nullius-worm-genome", amount=2},
+      {type="item", name="nullius-physics-pack", amount=4}
     },
     results = {
       {type="item", name="nullius-arthropod-genome", amount=1},
@@ -4297,10 +4303,8 @@ extend_biology_prototypes({
       {type="fluid", name="nullius-protocell", amount=25},
       {type="fluid", name="nullius-amino-acids", amount=30},
       {type="fluid", name="nullius-bacteria", amount=1},
-      {type="item", name="nullius-plastic", amount=3},
-      {type="item", name="nullius-graphene", amount=1},
       {type="item", name="nullius-sugar", amount=8},
-      {type="item", name="nullius-cellulose", amount=6}
+      {type="item", name="nullius-cellulose", amount=12}
     },
     results = {
       {type="item", name="nullius-arthropod-progenitor", amount=1},
@@ -5687,15 +5691,14 @@ extend_biology_prototypes({
     name = "nullius-zoology-pack",
     enabled = false,
     always_show_made_in = true,
-    categories = {"large-crafting"},
-    energy_required = 200,
+    categories = {"gleba-culture"},
+    energy_required = 30,
     ingredients = {
-      {type="item", name="nullius-arthropod-progenitor", amount=1},
-      {type="item", name="nullius-arthropod", amount=80},
-      {type="item", name="nullius-box-plastic", amount=50}
+      {type="item", name="nullius-arthropod", amount=3},
+      {type="fluid", name="nullius-amino-acids", amount=30}
     },
     results = {
-      {type = "item", name = "nullius-zoology-pack", amount = 1}
+      {type = "item", name = "nullius-zoology-pack", amount = 2}
     }
   }
 })

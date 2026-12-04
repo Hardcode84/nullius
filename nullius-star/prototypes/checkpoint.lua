@@ -2530,7 +2530,8 @@ data:extend({
       ingredients = {{"nullius-checkpoint", 1}, {"nullius-astronomy-pack", 1}},
       time = 1
     },
-    prerequisites = {"nullius-zoology-3", "nullius-evolution-1", "nullius-reconnaissance-3"},
+    prerequisites = {"nullius-zoology-3", "nullius-evolution-1", "nullius-reconnaissance-3",
+      "nullius-checkpoint-cybernetics"},
     ignore_tech_cost_multiplier = true
   },
   {

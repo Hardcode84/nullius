@@ -789,5 +789,43 @@ recipe(zoology_2, "fish-oil-harvest", "gleba-culture", 8, {{"fish", 3}}, {{"oil"
 recipe(zoology_2, "selected-fish-oil-harvest", "gleba-culture", 8, {{"selected-fish", 3}},
   {{"oil", 70}, {"amino-acids", 20}})
 
+-- Zoology 3 breeds arthropods from worms on wood chips, as moulting animals took to land
+-- after the plants. Arthropods graze grass and wood chips, so the arthropod line stays only
+-- as young as the grass that feeds it. Arthropods are harvested for amino acids and made
+-- into the zoology pack; eggs are their dormant form.
+local zoology_3 = {
+  type = "technology", name = "nullius-zoology-3", order = "nullius-gi",
+  icon = "__base__/graphics/icons/small-biter.png", icon_size = 64,
+  prerequisites = {botany_2.name, zoology_2.name}, effects = {},
+  unit = {count = 50, time = 40, ingredients = {
+    {"nullius-botany-pack", 1}, {"nullius-dendrology-pack", 1}, {"nullius-nematology-pack", 1},
+    {"nullius-ichthyology-pack", 1},
+  }},
+}
+data:extend({zoology_3})
+-- Arthropod and egg disposal need the third crusher, so they open with Biochemistry 8.
+for _, name in ipairs({"arthropod-genome", "arthropod-progenitor", "arthropod", "arthropod-2", "zoology-pack"}) do
+  unlock(zoology_3, "nullius-" .. name)
+end
+data:extend({{
+  type = "item", name = "nullius-selected-arthropod",
+  icons = {{icon = "__base__/graphics/icons/small-biter.png", icon_size = 64, tint = {r = 1, g = 0.8, b = 0.5}}},
+  subgroup = "biology-material", order = "nullius-g-selected-arthropod", stack_size = 50,
+  spoil_result = "nullius-culture-sludge", spoil_ticks = LINE_LIFETIME,
+}})
+recipe(zoology_3, "arthropod-breeding", "nullius-water-treatment", 16,
+  {{"worm", 4}, {"wood-chip", 4}, {"oxygen", 20}, {"water", 20}},
+  {{"arthropod", 1, BRED}, {"worm", 2}, {"culture-sludge", 2}, {"overgrowth-strain", 1, CONTAMINATED}})
+line_roles{name = "arthropod", technology = zoology_3, category = "nullius-water-treatment", time = 8,
+  feed = {{"grass", 1}, {"wood-chip", 2}, {"oxygen", 10}}, selection = {"wood-chip", 4},
+  releases = {{"carbon-dioxide", 10}}, founding = {{"wood-chip", 2}, {"oxygen", 20}, {"water", 20}}}
+recipe(zoology_3, "arthropod-egg-laying", "gleba-culture", 4, {{"arthropod", 4}}, {{"arthropod-egg", 3}})
+recipe(zoology_3, "arthropod-hatching", "nullius-water-treatment", 8,
+  {{"arthropod-egg", 2}, {"wood-chip", 1}, {"oxygen", 10}}, {{"arthropod", 2}, {"carbon-dioxide", 5}})
+recipe(zoology_3, "arthropod-amino-harvest", "gleba-culture", 8, {{"arthropod", 2}}, {{"amino-acids", 40}})
+-- Selected arthropods carry more muscle.
+recipe(zoology_3, "selected-arthropod-amino-harvest", "gleba-culture", 8, {{"selected-arthropod", 2}},
+  {{"amino-acids", 70}})
+
 -- Release checks read the living set from the resolved prototypes.
 data:extend({{type = "mod-data", name = "nullius-living", data = gleba_strains.living}})
