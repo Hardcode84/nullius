@@ -121,8 +121,11 @@ end
 
 -- Checks a breeding case from its tally: every batch finished; the bred strain came at least
 -- once and only in whole product amounts; each capped by-product at most its per-batch amount;
--- each exact by-product its per-batch amount every batch; the strain fresher than its aged input
--- for an origin, otherwise at least as spoiled.
+-- each exact by-product its per-batch amount every batch. A product's age is the count-weighted
+-- age of its spoiling inputs; share is the aged input's weight in it when every other spoiling
+-- input starts fresh, 0 for an always-fresh origin and 1 when nothing else spoils. The strain is
+-- at least that share of the aged input's spoilage, and fresher than it when the share is
+-- below 1.
 function batches.verify_breeding(check, case, machine, spoiled, tally)
   batches.collect(case, machine, tally)
   local crafts, breed = case.crafts or 1, case.breed
@@ -139,11 +142,9 @@ function batches.verify_breeding(check, case, machine, spoiled, tally)
     check(made == crafts * amount, case.recipe .. " made " .. made .. " " .. name)
   end
   if strains == 0 then return end
-  if breed.fresh then
-    check(tally.oldest < spoiled, case.recipe .. " strain is " .. tally.oldest .. " spoiled")
-  else
-    check(tally.freshest >= spoiled, case.recipe .. " strain is only " .. tally.freshest .. " spoiled")
-  end
+  local share = breed.share or 1
+  check(tally.freshest >= spoiled * share, case.recipe .. " strain is only " .. tally.freshest .. " spoiled")
+  if share < 1 then check(tally.oldest < spoiled, case.recipe .. " strain is " .. tally.oldest .. " spoiled") end
 end
 
 -- Checks that the machine finished exactly one batch with the expected outputs.

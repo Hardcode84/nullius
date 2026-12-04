@@ -137,7 +137,8 @@ local function recipe(tech, name, category, time, ingredients, products, conditi
     surface_conditions = conditions and table.deepcopy(conditions) or nil,
   }
   data:extend({prototype})
-  unlock(tech, id)
+  -- Without tech, the research that unlocks the recipe is defined in technology.lua.
+  if tech then unlock(tech, id) end
   return prototype
 end
 
@@ -392,16 +393,21 @@ local function enrich(strain, category, ingredients)
     {{strain, 3, ENRICHED}, {"overgrowth-strain", 1, ENRICHMENT_OVERGROWTH}})
 end
 -- A product's age is the count-weighted age of its spoiling ingredients, so a spoiling
--- feed would rejuvenate a line that passes its parent's age on.
-local function assert_lasting(feed)
+-- feed would rejuvenate a line that passes its parent's age on. Another line's stock may
+-- feed it: that freshness lasts only while the other line is bred.
+local line_stock = {}
+for _, line in ipairs(gleba_strains.lines) do line_stock["nullius-" .. line.name] = true end
+local function assert_lasting(feed, own)
   for _, entry in ipairs(feed) do
     if not data.raw.fluid["nullius-" .. entry[1]] then
-      assert(not data.raw.item[item_id(entry[1])].spoil_ticks, "propagation feed spoils: " .. entry[1])
+      local id = item_id(entry[1])
+      assert(not data.raw.item[id].spoil_ticks or (line_stock[id] and id ~= item_id(own)),
+        "propagation feed spoils: " .. entry[1])
     end
   end
 end
 local function propagate(strain, category, time, feed)
-  assert_lasting(feed)
+  assert_lasting(feed, strain)
   table.insert(feed, 1, {strain, 1})
   recipe(strain_isolation, strain .. "-propagation", category, time, feed,
     {{strain, 3, PROPAGATED}, {"overgrowth-strain", 1, PROPAGATION_OVERGROWTH}})
@@ -551,8 +557,8 @@ end
 local function line_roles(spec)
   local name, selected, technology = spec.name, "selected-" .. spec.name, spec.technology
   -- Screening passes on its stock's age too.
-  assert_lasting(spec.feed)
-  assert_lasting({spec.selection})
+  assert_lasting(spec.feed, name)
+  assert_lasting({spec.selection}, name)
   local gas = spec.gas
   local function results(list)
     if gas then list[#list + 1] = gas end
@@ -739,6 +745,14 @@ recipe(botany_2, "tree-wood-harvest", "gleba-culture", 8, {{"tree", 2}}, {{"wood
 -- Selected trees grow denser wood.
 recipe(botany_2, "selected-tree-wood-harvest", "gleba-culture", 8, {{"selected-tree", 2}},
   {{"wood", 28}, {"wood-chip", 8}})
+
+-- Biochemistry 5, which follows both Botany 2 and Zoology 1, grows trees on soil that live
+-- worms work. Trees yield more and stay as fresh as the worms that feed them, so the
+-- worm line must be bred to keep the tree line young.
+local worked_soil = {{"worm", 1}, {"carbon-dioxide", 10}, {"ammonia", 5}}
+assert_lasting(worked_soil, "tree")
+recipe(nil, "worked-soil-tree-propagation", "nullius-water-treatment", 8, with({"tree", 1}, worked_soil),
+  {{"tree", 4, PROPAGATED}, {"overgrowth-strain", 1, PROPAGATION_OVERGROWTH}, {"oxygen", 10}})
 
 -- Release checks read the living set from the resolved prototypes.
 data:extend({{type = "mod-data", name = "nullius-living", data = gleba_strains.living}})

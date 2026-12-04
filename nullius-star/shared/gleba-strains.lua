@@ -40,6 +40,7 @@ end
 return {
   strains = strains,
   selected = selected,
+  lines = lines,
   infectable = infectable,
   overgrowth = overgrowth,
   -- The life root: every recipe with a living product has a living ingredient, except

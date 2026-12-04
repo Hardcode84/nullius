@@ -51,7 +51,7 @@ local CASES = {
     ALGAE, PROTIST, {[PROTIST] = 1, [CYANO] = 1, [SLUDGE] = 2}),
   breed(HP3, "selected-algae-breeding", 40, {["nullius-selected-protist"] = 2, ["nullius-selected-cyanobacteria"] = 2},
     {["nullius-carbon-dioxide"] = 40, ["nullius-water"] = 20}, {strain = ALGAE, aged = "nullius-selected-protist",
-    fresh = true, amount = 1, caps = {[OVERGROWTH] = 1},
+    share = 0, amount = 1, caps = {[OVERGROWTH] = 1},
     exact = {["nullius-selected-protist"] = 1, ["nullius-selected-cyanobacteria"] = 1, [SLUDGE] = 2}}),
   breed(FC1, "algae-dormancy", 1, {[ALGAE] = 4}, {}, {strain = SPORE, aged = ALGAE, amount = 3}),
   breed(HP1, "algae-germination", 1, {[SPORE] = 2}, {["nullius-carbon-dioxide"] = 10, ["nullius-water"] = 10},

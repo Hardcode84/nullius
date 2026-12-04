@@ -45,7 +45,7 @@ end
 local function breed(machine, recipe, items, fluids, strain, enrichment)
   local entry = case(machine, recipe, items, fluids)
   entry.crafts = BREEDING_CRAFTS
-  entry.breed = {strain = strain, aged = enrichment and WILD or strain, fresh = enrichment, amount = 3,
+  entry.breed = {strain = strain, aged = enrichment and WILD or strain, share = enrichment and 0 or 1, amount = 3,
     caps = {[OVERGROWTH] = 1}}
   return entry
 end

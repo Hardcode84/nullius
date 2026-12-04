@@ -21,8 +21,8 @@ function lines.case(machine, recipe, items, fluids, out_items, out_fluids)
     items = items, fluids = fluids, out_items = out_items, out_fluids = out_fluids}
 end
 
--- A probabilistic or age-checked case: its product, the input it ages, whether the product is
--- fresh, the product amount, and capped and exact by-products per batch.
+-- A probabilistic or age-checked case: its product, the input it ages, that input's share of
+-- the product's age, the product amount, and capped and exact by-products per batch.
 function lines.breed(machine, recipe, crafts, items, fluids, product)
   local entry = lines.case(machine, recipe, items, fluids)
   entry.crafts, entry.breed = crafts, product
@@ -33,7 +33,7 @@ end
 -- culture come back every batch.
 function lines.bred(machine, recipe, crafts, items, fluids, strain, aged, returned)
   return lines.breed(machine, recipe .. "-breeding", crafts, items, fluids, {strain = strain, aged = aged,
-    fresh = true, amount = 1, caps = {[OVERGROWTH] = 1}, exact = returned})
+    share = 0, amount = 1, caps = {[OVERGROWTH] = 1}, exact = returned})
 end
 
 function lines.with(base, extra)
@@ -59,7 +59,7 @@ function lines.roles(cases, line)
     {strain = selected, aged = selected, amount = 3, caps = {[OVERGROWTH] = 1, [stock] = 1}})
   cases[#cases + 1] = lines.breed(line.machine, line.name .. "-founding", 1,
     lines.with({[stock .. "-progenitor"] = 1}, line.founding[1]), line.founding[2],
-    {strain = stock, aged = stock .. "-progenitor", fresh = true, amount = 4})
+    {strain = stock, aged = stock .. "-progenitor", share = 0, amount = 4})
 end
 
 local function check(ok, message)

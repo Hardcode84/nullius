@@ -78,10 +78,11 @@ RECIPE_UNLOCKS = {
         'tree-genome', 'tree-progenitor', 'tree', 'tree-dormancy', 'tree-germination', 'tree-wood-harvest',
         'selected-tree-wood-harvest', 'dendrology-pack', 'wood-chip-burning', 'box-wood', 'unbox-wood',
         'box-wood-chip', 'unbox-wood-chip', 'boxed-wood-chip-burning']},
-    # Wood milling and seed harvesting run in the third crusher; composting and seeded trees take worms.
+    # Wood milling and seed harvesting run in the third crusher; composting, seeded trees and trees on
+    # worked soil take worms.
     **{'nullius-' + name: BIOCHEMISTRY_5 for name in [
         'tree-2', 'wood', 'wood-chip', 'tree-seed-harvest', 'boxed-wood', 'boxed-wood-chipping', 'composting-wood',
-        'boxed-composting-wood']},
+        'boxed-composting-wood', 'worked-soil-tree-propagation']},
 }
 
 

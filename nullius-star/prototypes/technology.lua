@@ -14384,6 +14384,10 @@ data:extend({
     effects = {
       {
         type = "unlock-recipe",
+        recipe = "nullius-worked-soil-tree-propagation"
+      },
+      {
+        type = "unlock-recipe",
         recipe = "nullius-wood"
       },
       {

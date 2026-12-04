@@ -367,6 +367,21 @@ Upgrade from 0.0.7: a force that had researched Botany 2 has the tree line recip
 
 Boxed parity: tree stock, selected trees and seeds have no boxed item, so harvests have no boxed recipe. Boxed wood, boxed chips and boxed chip burning stay at Botany 2; boxed wood milling and chipping move with the crusher recipes to Biochemistry 5.
 
+## Worked soil
+
+`gleba-worked-soil`, Factorio 2.1.25 (525 assertions, tick 15,090): every Biochemistry 5 recipe is locked at its prerequisites and open after it. Without electricity, ten batches of tree propagation on worked soil from one tree aged to 40% of its spoil time and one fresh worm give trees in fours, at least half as spoiled as the aged parent and fresher than it; overgrowth comes within one per batch.
+
+| Mutation | Result |
+|---|---|
+| Always-fresh trees | Fails: trees only 0.16% spoiled |
+| Digestate instead of worms | Fails: trees 41.5% spoiled |
+
+| Check | Result |
+|---|---|
+| `gleba-worked-soil.args` | Closes on the Gleba boundary at Biochemistry 5 without electricity or further research; at Biochemistry 4 it requires Biochemistry 5, Botany 2 and their closure |
+| `nauvis-biochemistry-5.args` | Also closes worked-soil propagation on Nauvis at Biochemistry 5 |
+| Data stage | A propagation feed or screening input that spoils must be another line's stock |
+
 ## Bioreactors
 
 `bioreactor-modes`, Factorio 2.1.24 (71 assertions, tick 900):
