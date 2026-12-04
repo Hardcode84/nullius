@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from factorio_schema import recipe_categories, deterministic_product, possible_product, product_text, TestFailure
+from factorio_schema import recipe_categories, deterministic_product, possible_product, product_text, expected_amount, TestFailure
 from analyze_factorio_prereqs import analyze, deterministic_amount, fluid_ports_fit, minable_results
 from plan_factorio_factory import amount, recipe_catalog
 
@@ -62,6 +62,12 @@ class SchemaTests(unittest.TestCase):
             else:
                 with self.assertRaisesRegex(TestFailure, "ranged"):
                     deterministic_amount(product)
+
+    def test_expected_amount_applies_every_roll(self):
+        self.assertEqual(expected_amount({"amount": 3, "independent_probability": .9}), 2.7)
+        self.assertEqual(expected_amount({"amount_min": 1, "amount_max": 4, "extra_count_fraction": .5,
+                                          "independent_probability": .5}), 1.5)
+        self.assertAlmostEqual(expected_amount({"amount": 2, "shared_probability": {"min": .2, "max": .7}}), 1)
 
     def test_product_text_shows_every_roll(self):
         for entry, text in (({"name": "s", "amount": 3}, "3 s"),

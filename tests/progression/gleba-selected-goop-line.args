@@ -1,0 +1,9 @@
+--expected
+--recipe
+nullius-sulfur-oxidizer=nullius-sulfur-oxidizer-enrichment
+--recipe
+nullius-selected-sulfur-oxidizer=nullius-sulfur-oxidizer-screening
+--line
+nullius-selected-sulfur-oxidizer=nullius-selected-sulfur-oxidizer-propagation
+--line
+nullius-wild-culture=nullius-wild-culture-propagation

@@ -1,0 +1,17 @@
+@tests/progression/gleba-landing-boundary.args
+@tests/progression/gleba-chemistry-routes.args
+--technology
+nullius-strain-selection
+--executor
+nullius-water-treatment=nullius-hydro-plant-1-bioreactor
+--executor
+basic-chemistry=nullius-chemical-plant-1-bioreactor
+--recipe
+nullius-sulfur-oxidizer=nullius-sulfur-oxidizer-enrichment
+--recipe
+nullius-selected-sulfur-oxidizer=nullius-sulfur-oxidizer-screening
+--craft
+nullius-selected-sulfur-oxidizer-propagation
+--craft
+nullius-selected-chemosynthesis
+nullius-selected-sulfur-oxidizer

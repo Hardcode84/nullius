@@ -30,7 +30,6 @@ local PP, MG = "nullius-purple-phototroph", "nullius-methanogen"
 local VERIFY_TICK, SPOIL_TICKS = 9800, 30
 -- Breeding batches: enough crafts that every success chance shows, from inputs this spoiled.
 local BREEDING_CRAFTS, AGED, REFILL_TICKS = 10, 0.5, 60
-local STRAIN_AMOUNT = 3
 local DEADLINE = VERIFY_TICK + 90
 local ROW_WIDTH, HOLDER_Y = 160, 24
 
@@ -45,7 +44,8 @@ end
 local function breed(machine, recipe, items, fluids, strain, enrichment)
   local entry = case(machine, recipe, items, fluids)
   entry.crafts = BREEDING_CRAFTS
-  entry.breed = {strain = strain, aged = enrichment and WILD or strain, fresh = enrichment}
+  entry.breed = {strain = strain, aged = enrichment and WILD or strain, fresh = enrichment, amount = 3,
+    caps = {[OVERGROWTH] = 1}}
   return entry
 end
 local CASES = {
@@ -97,23 +97,6 @@ end
 local function age(name, stack)
   check(stack ~= nil and stack.valid_for_read and stack.name == name, "no " .. name .. " stack to age")
   if stack and stack.valid_for_read then stack.spoil_tick = game.tick + SPOIL_TICKS end
-end
-
-local function verify_breeding(entry, machine)
-  local crafts, strain = entry.crafts, entry.breed.strain
-  check(machine.products_finished == crafts, entry.recipe .. " finished " .. machine.products_finished .. " batches")
-  local output = machine.get_output_inventory()
-  local strains, overgrowth = output.get_item_count(strain), output.get_item_count(OVERGROWTH)
-  check(strains > 0 and strains % STRAIN_AMOUNT == 0 and strains <= crafts * STRAIN_AMOUNT,
-    entry.recipe .. " made " .. strains .. " " .. strain)
-  check(overgrowth <= crafts, entry.recipe .. " made " .. overgrowth .. " overgrowth strain")
-  local stack = output.find_item_stack(strain)
-  if not stack then return end
-  if entry.breed.fresh then
-    check(stack.spoil_percent < AGED, entry.recipe .. " strain is " .. stack.spoil_percent .. " spoiled")
-  else
-    check(stack.spoil_percent >= AGED, entry.recipe .. " strain is only " .. stack.spoil_percent .. " spoiled")
-  end
 end
 
 local function belt_count(belt, name)
@@ -213,16 +196,12 @@ script.on_nth_tick(1, function(event)
   for index, entry in ipairs(CASES) do
     check(force.recipes[entry.recipe].enabled, entry.recipe .. " locked at Strain Isolation")
     local machine = batches.start(check, surface, entry, index * 8)
-    if entry.breed then
-      local stack = machine.get_inventory(defines.inventory.crafter_input).find_item_stack(entry.breed.aged)
-      check(stack ~= nil, entry.recipe .. " has no " .. entry.breed.aged .. " to age")
-      if stack then stack.spoil_percent = AGED end
-    end
+    if entry.breed then batches.age_input(check, entry, machine, AGED) end
     storage.machines[index] = machine
   end
 end)
 
--- Breeding batches outrun their fluid boxes; top them up between batches.
+-- Breeding batches outrun their input slots and fluid boxes; top them up between batches.
 script.on_nth_tick(REFILL_TICKS, function(event)
   if event.tick == 0 or not storage.machines or event.tick >= VERIFY_TICK then return end
   for index, entry in ipairs(CASES) do
@@ -234,7 +213,7 @@ script.on_nth_tick(VERIFY_TICK, function(event)
   if event.tick == 0 then return end
   script.on_nth_tick(VERIFY_TICK, nil)
   for index, entry in ipairs(CASES) do
-    if entry.breed then verify_breeding(entry, storage.machines[index])
+    if entry.breed then batches.verify_breeding(check, entry, storage.machines[index], AGED)
     else batches.verify(check, entry, storage.machines[index]) end
   end
   -- Only sterilization accepts the overgrowth strain, and it has no product.

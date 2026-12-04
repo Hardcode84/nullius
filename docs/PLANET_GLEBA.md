@@ -355,12 +355,12 @@ Purple phototroph propagation runs on the same light as algae without making oxy
 | Screening | Every line can be screened for a selected grade. Selected propagation returns more stock per feed than base propagation |
 | Drift | Selected propagation returns some reverted base stock by chance, so a selected line needs screening again to keep its share. Reverted stock is ordinary stock |
 | Contamination | Enrichment, propagation, bred origins, screening and selected propagation give a contaminant by chance; see [Contaminants](#contaminants) |
-| Lineage age | An origin gives fresh stock: enrichment, a bred origin or founding. Every other role passes on the age of its living inputs. Propagation feed never spoils, so it cannot freshen a line; stock merged into a stack averages its age |
+| Lineage age | An origin gives fresh stock: wild culture grown from mat samples, enrichment, a bred origin or founding. Every other role passes on the age of its living inputs. Propagation feed never spoils, so it cannot freshen a line; stock merged into a stack averages its age |
 | Line failure | A line spoils within one stock lifetime of its last fresh stock, so its origin keeps running beside propagation. A strain spoils into overgrowth strain, so a strain line left without enrichment becomes a contaminant |
-| Selected chemosynthetic strain | Strain Selection screens the sulfur oxidizer. Its fixation returns more goop than a tier 2 or 3 bioreactor burns, so Gleba fixation scales past tier 1 |
+| Selected chemosynthetic strain | Strain Selection screens the sulfur oxidizer. Its fixation returns more goop than a tier 2 or 3 bioreactor burns, even with the screening and propagation that supply its strain, so Gleba fixation scales past tier 1. Enriched fixation does not |
 | Rolls | The engine rolls each result independently; a craft can give several results or none. No scripted pity counter |
 
-| Roll | Draft chance per craft |
+| Roll for lines not yet implemented | Draft chance per craft |
 |---|---|
 | Bred origin succeeds | 5% |
 | Screening succeeds | 10% |
@@ -382,7 +382,7 @@ spoil effect.
 | Rule | Value |
 |---|---|
 | Trigger source | The spoil trigger's source is the holding entity. On the ground it is the item entity only when the item has a spoil result, which every contaminant has |
-| Infection target | Wild and domesticated culture and the native strains |
+| Infection target | Wild and domesticated culture, the native strains and the selected sulfur oxidizer |
 | Growth bound | A full chest, or a belt with no room at the back of any lane, stops growth. A character, vehicle, inserter hand, machine or the ground holds a contaminant unchanged |
 | Spread | Infection stays in its holder. A contaminant never moves between holders by itself |
 | Sterilization | A furnace sterilizes any contaminant for its fuel and returns nothing; on Gleba that is a nutrient furnace burning goop. A dead-culture product would digest into goop and make growth a carbon source |
@@ -410,7 +410,7 @@ bill per research unit. A newly listed pack becomes available when its research 
 | Research | Biology prerequisites | Main-tree gate | Draft units and packs | Unlocks |
 |---|---|---|---|---|
 | Strain Isolation | Biochemistry 1 | None | Biochemistry + microbiology | Enrichment and propagation of the five strains; sterilization of contaminants; enriched chemosynthesis; aerobic sulfur oxidation; iron oxide biomineralization; sulfate reduction; purple phototroph goop; methanogenesis; a microbiology pack from one of each strain, which uses less machine time per pack than the assay |
-| Strain Selection | Strain Isolation | None | 10 × 30 s, microbiology | Screening of the sulfur oxidizer; selected chemosynthesis and propagation |
+| Strain Selection | Strain Isolation | None | Microbiology | Screening of the sulfur oxidizer; selected chemosynthesis and propagation |
 | Biology 1 | Biochemistry 1 | Nanotechnology 1 for the nanofabricator | 15 × 30 s, biochemistry + microbiology | Sequencing wild culture into the bacteria genome with chemical packs and no physics packs; protocells; engineered bacteria from the genome, protocells and wild culture |
 | Biology 2 | Biology 1, Strain Isolation and Strain Selection | None | 20 × 30 s, biochemistry + microbiology | Cyanobacteria and protist lines; the algae line with oil and sugar harvest |
 | Botany 1 | Biology 2 | None | 20 × 30 s, microbiology + biochemistry | Grass line and cellulose; the botany pack |

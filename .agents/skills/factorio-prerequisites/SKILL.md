@@ -98,6 +98,16 @@ Add `--marginal` to price a steady material flow through machines that already
 stand. The route still requires each executor and its research at the boundary,
 but it neither builds nor counts the machines.
 
+Add `--expected` to a marginal manifest to price every product at its mean
+yield from its exact probabilities; only a declared expected contract may use
+those means. `--line PRODUCT=RECIPE` prices a self-propagating line at its net
+growth per cycle: the product's `--recipe` pin is the seed, which the route
+must close once, and the line's own stock is never demanded again.
+`--recipe-executor RECIPE=ENTITY` runs one recipe on an exact machine instead of
+its category's executors. `--require-fuel-value-above-energy` fails unless the
+targets hold more fuel value than every burner step burns, after effectivity;
+each step must burn the targets' fuel category.
+
 Declare finite bootstrap material with `--stock ITEM=COUNT`. Unlike
 `--available`, stock is consumed and the checker expands production after it is
 exhausted. A self-powered fuel recipe must name the first-cycle prime this way;

@@ -7,9 +7,13 @@ local infectable = {"nullius-wild-culture", "nullius-domesticated-culture"}
 for _, strain in ipairs(strains) do
   infectable[#infectable + 1] = "nullius-" .. strain
 end
+-- Strain Selection's screened grade of the sulfur oxidizer.
+local selected = "selected-sulfur-oxidizer"
+infectable[#infectable + 1] = "nullius-" .. selected
 
 return {
   strains = strains,
+  selected = selected,
   infectable = infectable,
   overgrowth = "nullius-overgrowth-strain",
   -- The spoil trigger's script effect id.

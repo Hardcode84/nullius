@@ -1,0 +1,16 @@
+@tests/progression/gleba-ground-boundary.args
+@tests/progression/gleba-chemistry-routes.args
+--technology
+nullius-strain-selection
+--executor
+nullius-water-treatment=nullius-hydro-plant-1-bioreactor
+--executor
+basic-chemistry=nullius-chemical-plant-1-bioreactor
+--executor
+gleba-chemosynthesis=nullius-chemical-plant-1-bioreactor
+--manifest
+--marginal
+--require-fuel-value-above-energy
+--recipe
+nullius-nutrient-goop=nullius-selected-chemosynthesis
+nullius-nutrient-goop=3000

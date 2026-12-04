@@ -55,6 +55,19 @@ def product_amount_bounds(entry):
     return low + (extra == 1), high + (extra > 0)
 
 
+def expected_amount(entry):
+    """Return the mean quantity one craft gives, with every probability roll applied."""
+    if "amount" in entry:
+        mean = entry["amount"]
+    else:
+        mean = (entry["amount_min"] + max(entry["amount_min"], entry["amount_max"])) / 2
+    extra = entry.get("extra_count_fraction", 0)
+    if not 0 <= extra <= 1:
+        raise TestFailure("extra_count_fraction must be between 0 and 1")
+    probability, low, high = _product_probabilities(entry)
+    return probability * (high - low) * (mean + extra)
+
+
 def product_text(entry):
     """Format a result as its amount or range, extra count chance and probability rolls."""
     if "amount" in entry:

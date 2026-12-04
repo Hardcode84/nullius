@@ -21,6 +21,7 @@ from analyze_factorio_prereqs import (
     analyze,
     build_production_manifest,
     energy_bound,
+    fuel_bound,
     describe_consumers,
     describe_placeable_entities,
     describe_products,
@@ -1437,6 +1438,62 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
         self.assertTrue(bound("4MW")["holds"])
         with self.assertRaisesRegex(TestFailure, "needs executor energy for: make-fuel"):
             bound(None)
+
+    def test_expected_line_prices_its_net_growth_and_burned_fuel(self) -> None:
+        def burner(speed: float, power: str) -> dict:
+            return {"crafting_categories": ["culture"], "crafting_speed": speed, "energy_usage": power,
+                    "energy_source": {"type": "burner", "fuel_categories": ["bio"], "effectivity": 0.5}}
+
+        def recipe(name: str, ingredients: list, results: list) -> dict:
+            return {"name": name, "enabled": True, "category": "culture", "energy_required": 10,
+                    "ingredients": [{"name": item, "amount": amount} for item, amount in ingredients],
+                    "results": results}
+
+        data = {
+            "item": {
+                "ore": {"name": "ore"}, "stock": {"name": "stock"},
+                "small": {"name": "small", "place_result": "small"},
+                "large": {"name": "large", "place_result": "large"},
+                "fuel": {"name": "fuel", "fuel_value": "1MJ", "fuel_categories": ["bio"]},
+            },
+            "recipe": {
+                "found": recipe("found", [("ore", 5)], [{"name": "stock", "amount": 1}]),
+                # One stock returns three half the time: half a stock of net growth.
+                "grow": recipe("grow", [("stock", 1), ("ore", 1)],
+                               [{"name": "stock", "amount": 3, "independent_probability": 0.5}]),
+                "burn": recipe("burn", [("stock", 1)], [{"name": "fuel", "amount": 10}]),
+            },
+            "assembling-machine": {"small": {"name": "small", **burner(1, "100kW")},
+                                   "large": {"name": "large", **burner(2, "1MW")}},
+            "resource": {"ore": {"minable": {"result": "ore"}}},
+            "character": {"character": {"crafting_categories": ["crafting"]}},
+        }
+
+        def args(**fields) -> SimpleNamespace:
+            boundary = {"targets": ["fuel"], "technology": [], "surface_property": [], "available": [],
+                        "available_machine": ["small", "large"], "raw": ["ore"],
+                        "executor": [("culture", "small")], "recipe": [("stock", "found")],
+                        "line": [("stock", "grow")]}
+            return SimpleNamespace(**(boundary | fields))
+
+        report = analyze(data, args(recipe_executor=[("burn", "large")]))
+        seed = next(step for step in report["selected_recipes"] if step["product"] == "<seed:stock>")
+        self.assertEqual(seed["producer"], "found")
+        manifest = build_production_manifest(data, report, {"fuel": 40}, None, marginal=True, expected=True)
+        cycles = {step["producer"]: step["cycles"] for step in manifest["steps"]}
+        # Four stocks burn into forty fuel; eight growth cycles grow them, with no seed.
+        self.assertEqual(cycles, {"burn": 4, "grow": 8})
+        self.assertEqual(manifest["raw_inputs"], {"ore": 8})
+        # Burning runs 5 s at 1 MW and growth 10 s at 100 kW, both at half effectivity.
+        bound = fuel_bound(data, manifest, {"fuel": 40})
+        self.assertEqual(bound["burned_fuel_joules"], 4 * 10e6 + 8 * 2e6)
+        self.assertFalse(bound["holds"])
+        with self.assertRaisesRegex(TestFailure, "probabilistic amount"):
+            build_production_manifest(data, report, {"fuel": 40}, None, marginal=True)
+        with self.assertRaisesRegex(TestFailure, "needs another selected recipe as its seed"):
+            analyze(data, args(recipe_executor=[], recipe=[("stock", "grow")]))
+        with self.assertRaisesRegex(TestFailure, "cannot run burn"):
+            analyze(data, args(recipe_executor=[("burn", "ore")]))
 
     def test_marginal_manifest_omits_machines_and_execution_order(self) -> None:
         data = {

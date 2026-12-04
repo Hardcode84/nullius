@@ -1,0 +1,8 @@
+@tests/progression/gleba-selected-goop.args
+@tests/progression/gleba-selected-goop-line.args
+--technology
+nullius-bioreactor-engineering-3
+--technology
+nullius-chemical-engineering-3
+--recipe-executor
+nullius-selected-chemosynthesis=nullius-chemical-plant-3-bioreactor

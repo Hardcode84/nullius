@@ -37,7 +37,7 @@ Chemistry with the wreck equipment and ongoing local production.
 
 ## Probabilistic results
 
-The prerequisite analyzer credits a result with positive probability to a closure, and quantity manifests reject it. Every line's stock comes only by chance, so strain closures rely on that credit.
+The prerequisite analyzer credits a result with positive probability to a closure, and exact quantity manifests reject it. Every line's stock comes only by chance, so strain closures rely on that credit. An expected contract declares `--expected` on a marginal manifest and prices each product at its mean yield; `--line` prices a self-propagating line at its net growth from a seed the route closes once.
 
 ## Fuel inventory checks
 
@@ -202,6 +202,20 @@ With the trigger route disabled every chest and belt overgrowth row fails and th
 The strain route has no quantity manifest: strain amounts are probabilistic, and manifests reject them.
 
 Boxed parity: strains, overgrowth strain and microbiology packs have no boxed item. Iron oxide keeps its ordinary boxed recipe.
+
+## Strain Selection
+
+`gleba-strain-selection`, Factorio 2.1.25 (1,045 assertions, tick 12,090): every Strain Selection recipe is locked at Strain Isolation and open after Strain Selection. Without electricity, fifty screenings of sulfur oxidizer at 40% spoilage in a tier 3 flotation cell bioreactor and ten propagations of selected sulfur oxidizer at 40% spoilage in a tier 1 one each give selected sulfur oxidizer at least once, only in whole product amounts and at least as spoiled as the parent. Dead culture, drift back to sulfur oxidizer and overgrowth stay within one product amount per batch; each case is checked as it finishes. One selected chemosynthesis on a tier 3 chemical plant bioreactor gives 30 goop and burns 24 from its fuel slot. A spoiled selected sulfur oxidizer becomes overgrowth strain, and spoiled overgrowth strain grows and infects it in a chest. With selected stock made fresh, both age checks fail; with 20 goop per batch, the burned-goop check fails.
+
+| Contract | Result |
+|---|---|
+| `gleba-strain-selection.args` | Selected sulfur oxidizer by screening closes, and selected propagation and selected chemosynthesis are craftable, on the Gleba boundary at Strain Selection without electricity. At Strain Isolation alone it requires Strain Selection |
+| `gleba-selected-goop-batch-2.args`, `gleba-selected-goop-batch-3.args` | Exact: with selected sulfur oxidizer declared, 3,000 goop from selected chemosynthesis on a tier 2 or tier 3 chemical plant bioreactor, with rock crushing, burns 5.83 GJ or 19.07 GJ of goop against 24.0 GJ made |
+| `gleba-selected-goop-line-2.args`, `gleba-selected-goop-line-3.args` | Expected: the same goop with selected sulfur oxidizer from a selected line seeded by screening, iron sulfide by sulfidation and wild culture from a mat-sample line, every other step on tier 1 nutrient machines, burns 6.13 GJ or 19.37 GJ against 24.0 GJ |
+
+Enriched chemosynthesis on the tier 2 bioreactor, priced like the batch contracts, burns 57.8 GJ for 24.0 GJ of goop.
+
+Boxed parity: the selected sulfur oxidizer has no boxed item. Goop keeps its existing recipes.
 
 ## Bioreactors
 

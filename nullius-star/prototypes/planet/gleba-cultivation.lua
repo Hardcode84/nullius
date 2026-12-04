@@ -150,8 +150,10 @@ recipe(nutrient, "gleba-stone", "gleba-crushing", 2,
 -- Leach residue is mostly silica sand.
 recipe(nutrient, "gleba-sand", "gleba-crushing", 2,
   {{"leach-residue", 2}}, {{"sand", 2}})
+-- Fresh mat samples carry the wild community, so the culture they grow is fresh; the
+-- inoculum only starts it.
 recipe(nutrient, "wild-culture-propagation", "gleba-culture", 6,
-  {{"wild-culture", 1}, {"mat-sample", 2}}, {{"wild-culture", 4}}, gleba_only)
+  {{"wild-culture", 1}, {"mat-sample", 2}}, {{"wild-culture", 4, {always_fresh = true}}}, gleba_only)
 recipe(nutrient, "gleba-rock-leaching", "gleba-culture", 4,
   {{"crushed-gleba-rock", 2}, {"wild-culture", 1}}, {{"leach-residue", 2}, {"ferric-concentrate", 2}})
 -- Fixation takes all its carbon from rock. Recycling returns spent goop with a
@@ -450,3 +452,26 @@ local sterilization = recipe(strain_isolation, "overgrowth-sterilization", "dry-
   {{"overgrowth-strain", 1}}, {})
 sterilization.icons = table.deepcopy(overgrowth.icons)
 sterilization.subgroup, sterilization.order = "biology-material", "nullius-g-overgrowth-sterilization"
+
+-- Strain Selection screens the sulfur oxidizer under acid for a selected grade. Selected
+-- stock keeps its parent's age, drifts back to the base strain by chance and fixes enough
+-- goop per batch to feed a tier 2 or 3 bioreactor.
+local strain_selection = {
+  type = "technology", name = "nullius-strain-selection", order = "nullius-gcb",
+  icons = {{icon = icon_dir .. "copper-bacteria-cultivation.png", icon_size = 64, tint = {r = 1, g = 0.8, b = 0.3}}},
+  prerequisites = {strain_isolation.name}, effects = {},
+  unit = {count = 10, time = 30, ingredients = {{"nullius-microbiology-pack", 1}}},
+}
+data:extend({strain_selection})
+local SELECTED = gleba_strains.selected
+item(SELECTED, "iron-bacteria-3", gleba_strains.overgrowth, 10 * minute, {r = 1, g = 0.75, b = 0.2})
+local CONTAMINATED = {independent_probability = 0.02}
+recipe(strain_selection, "sulfur-oxidizer-screening", "gleba-culture", 12,
+  {{"sulfur-oxidizer", 4}, {"acid-sulfuric", 20}},
+  {{SELECTED, 1, {independent_probability = 0.1}}, {"culture-sludge", 2}, {"overgrowth-strain", 1, CONTAMINATED}})
+recipe(strain_selection, "selected-sulfur-oxidizer-propagation", "gleba-culture", 8,
+  {{SELECTED, 1}, {"iron-sulfide", 1}, {"water", 10}},
+  {{SELECTED, 3, {independent_probability = 0.9}}, {"sulfur-oxidizer", 1, {independent_probability = 0.1}},
+    {"overgrowth-strain", 1, CONTAMINATED}})
+recipe(strain_selection, "selected-chemosynthesis", "gleba-chemosynthesis", 10,
+  {{"crushed-gleba-rock", 15}, {SELECTED, 1}}, {{"nutrient-goop", 30}})

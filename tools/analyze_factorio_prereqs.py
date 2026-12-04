@@ -26,7 +26,8 @@ from run_factorio_tests import (
 )
 
 
-from factorio_schema import recipe_categories, deterministic_product, possible_product, product_amount_bounds, product_text
+from factorio_schema import (recipe_categories, deterministic_product, expected_amount, possible_product,
+                             product_amount_bounds, product_text)
 from factorio_package import workspace_target
 if __package__:
     from . import run_directories
@@ -915,6 +916,23 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
                 f"crafted recipe {recipe_name} is not available at the declared boundary"
             )
     targets = list(args.targets) + list(craft_targets)
+    # A line recipe grows its product from that product. The product's selected
+    # recipe founds the line once; the route resolves that seed as its own
+    # step, and the line then needs no other source of the product.
+    line_recipes = dict(getattr(args, "line", []))
+    line_seeds = {f"<seed:{product}>": product for product in line_recipes}
+    for product, recipe_name in line_recipes.items():
+        recipe = recipes.get(recipe_name)
+        if recipe is None:
+            raise TestFailure(f"line recipe does not exist: {recipe_name}")
+        if recipe_name not in eligible_recipes:
+            raise TestFailure(f"line recipe {recipe_name} is not available at the declared boundary")
+        if product not in outputs[recipe_name] or product not in {
+            ingredient["name"] for ingredient in recipe.get("ingredients") or []
+        }:
+            raise TestFailure(f"line recipe {recipe_name} does not grow {product} from {product}")
+        if recipe_overrides.get(product, recipe_name) == recipe_name:
+            raise TestFailure(f"line {product} needs another selected recipe as its seed")
 
     for technology_name, technology in technologies.items():
         # A hidden technology is never shown for research; a disabled one may
@@ -1008,6 +1026,23 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
                 + (", ".join(sorted(runners)) or "none")
             )
         executor_overrides[category].add(entity)
+    # A recipe executor replaces its categories' executors for that recipe only.
+    recipe_executors: dict[str, set[str]] = defaultdict(set)
+    for recipe_name, entity in getattr(args, "recipe_executor", []):
+        recipe = recipes.get(recipe_name)
+        if recipe is None:
+            raise TestFailure(f"recipe executor names an unknown recipe: {recipe_name}")
+        if not any(
+            entity == name
+            for category in recipe_categories(recipe)
+            for entities in category_machine_entities.get(category, {}).values()
+            for _, name in entities
+        ):
+            raise TestFailure(f"executor {entity} cannot run {recipe_name}")
+        recipe_executors[recipe_name].add(entity)
+
+    def executor_override(category: str, recipe: Prototype) -> set[str] | None:
+        return recipe_executors.get(recipe.get("name")) or executor_overrides.get(category)
     machine_only_categories = set(getattr(args, "machine_category", []))
     raw = set(getattr(args, "raw", []))
     invalid_raw = sorted(raw - set(extraction_sources))
@@ -1021,7 +1056,7 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
     # Entities a placed item supplies for one recipe: allowed by the executor
     # selection and with fluid ports for the recipe.
     def recipe_entities(category: str, item_name: str, recipe: Prototype) -> list[tuple[str, str]]:
-        override = executor_overrides.get(category)
+        override = executor_override(category, recipe)
         return [
             (prototype_type, name)
             for prototype_type, name in category_machine_entities.get(category, {}).get(item_name, [])
@@ -1051,7 +1086,7 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
             set(recipe_entities(category, item_name, recipe)),
             key=lambda candidate: (candidate[1] != item_name, candidate),
         )
-        override = executor_overrides.get(category)
+        override = executor_override(category, recipe)
         # Provider selection admits only items with a fitting entity.
         assert candidates, f"no {category} entity of {item_name} fits {recipe['name']}"
         selected_type, selected_name = candidates[0]
@@ -1067,6 +1102,7 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
             "energy_source": {
                 "type": energy_source.get("type"),
                 "effectivity": float(energy_source.get("effectivity", 1)),
+                "fuel_categories": energy_source.get("fuel_categories") or ["chemical"],
                 "minimum_working_temperature": energy_source.get(
                     "min_working_temperature"
                 ),
@@ -1096,7 +1132,7 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
         recipe: Prototype,
     ) -> list[tuple[str, tuple[frozenset[str], int]]]:
         characters = sorted(set(character_categories.get(category, [])))
-        override = executor_overrides.get(category)
+        override = executor_override(category, recipe)
         # Hand crafting takes and makes items only.
         hand = not any(
             entry.get("type") == "fluid"
@@ -1252,6 +1288,20 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
     # otherwise the next producer in score order is tried. A loop such as
     # filling a barrel with the fluid it later returns has no source.
     def producer_options(product: str) -> tuple[list[str], list[tuple]]:
+        if product in line_seeds:
+            grown = line_seeds[product]
+            name = recipe_overrides[grown]
+            if grown not in production_state or missing_technologies(name) is None:
+                return [name], []
+            return [name], recipe_options([name])
+        if product in line_recipes:
+            name = line_recipes[product]
+            if product not in production_state or missing_technologies(name) is None:
+                return [name], []
+            return [name], [
+                (option, [item for item in inputs if item != product] + [f"<seed:{product}>"], provider)
+                for option, inputs, provider in recipe_options([name])
+            ]
         if product in craft_targets:
             name = craft_targets[product]
             if missing_technologies(name) is None or not all(
@@ -1434,6 +1484,8 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
         pending.extend(
             ingredient["name"] for ingredient in recipes[producer].get("ingredients") or []
         )
+        if product in line_recipes:
+            pending.append(f"<seed:{product}>")
         provider_name, provider_state, category = selected_providers[product]
         categories.add(category)
         if not builds_machines:
@@ -1492,7 +1544,9 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
                 "results": recipe_results(recipe),
                 "energy_required": float(recipe.get("energy_required", 0.5)),
                 # A recipe target is no product; manifests reject recipe targets.
-                "rank": production_state[product][1] if product not in craft_targets else None,
+                "rank": (production_state[line_seeds.get(product, product)][1]
+                         if product not in craft_targets else None),
+                "line": product in line_recipes,
                 "unlock_technologies": sorted(unlockers.get(recipe_name, [])),
                 "alternatives": alternatives[product],
             }
@@ -1678,9 +1732,12 @@ def build_production_manifest(
     fuel_name: str | None,
     initial_stock: dict[str, float] | None = None,
     marginal: bool = False,
+    expected: bool = False,
 ) -> Prototype:
     if report["unresolved"] or report["invalid_raw"]:
         raise TestFailure("cannot quantify an unresolved prerequisite graph")
+    # An expected manifest prices a mean flow; every product yields its mean.
+    result_amount = expected_amount if expected else deterministic_amount
 
     steps_by_product = {
         step["product"]: step for step in report["selected_recipes"]
@@ -1781,8 +1838,16 @@ def build_production_manifest(
         if not product_results:
             raise TestFailure(f"selected recipe does not produce {product}")
         output_per_cycle = sum(
-            deterministic_amount(result) for result in product_results
+            result_amount(result) for result in product_results
         )
+        # A line spends part of its own product on every cycle; its seed is a
+        # fixed cost outside the flow.
+        own_input_per_cycle = sum(
+            deterministic_amount(ingredient)
+            for ingredient in step["ingredients"]
+            if step.get("line") and ingredient["name"] == product
+        )
+        output_per_cycle -= own_input_per_cycle
         if output_per_cycle <= 0:
             raise TestFailure(f"selected recipe has no positive output for {product}")
 
@@ -1825,7 +1890,7 @@ def build_production_manifest(
 
         result_per_cycle: dict[str, float] = defaultdict(float)
         for result in step["results"]:
-            result_per_cycle[result["name"]] += deterministic_amount(result)
+            result_per_cycle[result["name"]] += result_amount(result)
 
         ingredients = []
         catalyst_products: set[str] = set()
@@ -1839,6 +1904,9 @@ def build_production_manifest(
                     "amount": amount,
                 }
             )
+            if step.get("line") and ingredient["name"] == product:
+                stock[product] -= amount
+                continue
             returned_per_cycle = result_per_cycle.get(ingredient["name"], 0)
             if returned_per_cycle > 0:
                 reusable = min(amount_per_cycle, returned_per_cycle)
@@ -1854,7 +1922,7 @@ def build_production_manifest(
 
         outputs = []
         for result in step["results"]:
-            amount = deterministic_amount(result) * cycles
+            amount = result_amount(result) * cycles
             outputs.append(
                 {
                     "type": result.get("type", "item"),
@@ -1975,6 +2043,41 @@ def energy_bound(
         "machine_energy_joules": manifest["machine_energy_joules"],
         "target_fuel_value_joules": target_fuel_value,
         "holds": manifest["machine_energy_joules"] > target_fuel_value,
+    }
+
+
+def fuel_bound(
+    data: Prototype, manifest: Prototype, target_quantities: dict[str, float]
+) -> Prototype:
+    """Compare the fuel value of the targets with the fuel their machines burn."""
+    if manifest["unpriced_energy_steps"]:
+        raise TestFailure(
+            "fuel bound needs executor energy for: "
+            + ", ".join(manifest["unpriced_energy_steps"])
+        )
+    categories: set[str] = set()
+    target_fuel_value = 0.0
+    for name, quantity in sorted(target_quantities.items()):
+        item = data.get("item", {}).get(name, {})
+        fuel_value = parse_energy(item.get("fuel_value"), "J")
+        if not fuel_value:
+            raise TestFailure(f"fuel bound target has no fuel value: {name}")
+        categories.update(item.get("fuel_categories") or ["chemical"])
+        target_fuel_value += fuel_value * quantity
+    burned = 0.0
+    for step in manifest["steps"]:
+        if "spoil_ticks" in step:
+            continue
+        source = step["executor"]["energy_source"]
+        if source["type"] != "burner" or not categories & set(source["fuel_categories"]):
+            raise TestFailure(
+                f"fuel bound step {step['producer']} does not burn the target fuel"
+            )
+        burned += step["energy_per_cycle_joules"] * step["cycles"] / source["effectivity"]
+    return {
+        "burned_fuel_joules": burned,
+        "target_fuel_value_joules": target_fuel_value,
+        "holds": target_fuel_value > burned,
     }
 
 
@@ -2100,6 +2203,13 @@ def print_human(report: Prototype, compact: bool = False) -> None:
             f"{bound['machine_energy_joules']:g} J against target fuel value "
             f"{bound['target_fuel_value_joules']:g} J"
         )
+    bound = report.get("fuel_bound")
+    if bound is not None:
+        print(
+            "Fuel bound: target fuel value "
+            f"{bound['target_fuel_value_joules']:g} J against burned fuel "
+            f"{bound['burned_fuel_joules']:g} J"
+        )
 
 
 def print_dependency_paths(report: Prototype) -> None:
@@ -2178,6 +2288,14 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
         help="select an exact producer when a product has multiple routes",
     )
     parser.add_argument(
+        "--recipe-executor",
+        type=parse_name_assignment,
+        action="append",
+        default=[],
+        metavar="RECIPE=ENTITY",
+        help="run one recipe on an exact entity instead of its category executor",
+    )
+    parser.add_argument(
         "--craft",
         action="append",
         default=[],
@@ -2244,6 +2362,26 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="in --manifest mode, fail unless the machines spend more energy than "
         "the fuel value of the targets",
+    )
+    parser.add_argument(
+        "--require-fuel-value-above-energy",
+        action="store_true",
+        help="in --manifest mode, fail unless the targets hold more fuel value than "
+        "their burner machines burn",
+    )
+    parser.add_argument(
+        "--expected",
+        action="store_true",
+        help="in --marginal mode, price every product at its mean yield",
+    )
+    parser.add_argument(
+        "--line",
+        type=parse_name_assignment,
+        action="append",
+        default=[],
+        metavar="PRODUCT=RECIPE",
+        help="in --marginal mode, grow PRODUCT with RECIPE from its own stock; a "
+        "--craft recipe must seed it",
     )
     parser.add_argument("--forbid-product", action="append", default=[], metavar="ITEM_OR_FLUID",
                         help="fail if a selected recipe or executor requires this product")
@@ -2505,6 +2643,12 @@ def main(argv: list[str] | None = None, *, resolved_data: Prototype | None = Non
             else:
                 print_dependency_paths(report)
             return 0
+        if args.expected and not (args.manifest and args.marginal):
+            raise TestFailure("--expected requires --manifest --marginal")
+        if args.line and not (args.manifest and args.marginal):
+            raise TestFailure("--line requires --manifest --marginal")
+        if args.require_energy_above_fuel_value and args.require_fuel_value_above_energy:
+            raise TestFailure("energy bounds in both directions cannot both hold")
         report = analyze(data, args)
         if args.manifest:
             initial_stock: dict[str, float] = defaultdict(float)
@@ -2521,11 +2665,18 @@ def main(argv: list[str] | None = None, *, resolved_data: Prototype | None = Non
                 args.fuel,
                 dict(initial_stock),
                 args.marginal,
+                args.expected,
             )
         if args.require_energy_above_fuel_value:
             if not args.manifest:
                 raise TestFailure("--require-energy-above-fuel-value requires --manifest")
             report["energy_bound"] = energy_bound(
+                data, report["production_manifest"], dict(target_quantities)
+            )
+        if args.require_fuel_value_above_energy:
+            if not args.manifest:
+                raise TestFailure("--require-fuel-value-above-energy requires --manifest")
+            report["fuel_bound"] = fuel_bound(
                 data, report["production_manifest"], dict(target_quantities)
             )
         if args.json_output:
@@ -2549,6 +2700,8 @@ def main(argv: list[str] | None = None, *, resolved_data: Prototype | None = Non
             or failed_electricity_contract
             or (args.require_energy_above_fuel_value
                 and not report["energy_bound"]["holds"])
+            or (args.require_fuel_value_above_energy
+                and not report["fuel_bound"]["holds"])
             else 0
         )
     except (TestFailure, OSError, json.JSONDecodeError) as error:
