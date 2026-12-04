@@ -162,13 +162,12 @@ Executors run on burner or void energy; a burner runs once a fuel it accepts is 
 
 ## Biochemistry 1
 
-`gleba-biochemistry`, Factorio 2.1.25 (48 assertions, tick 22,802): every Biochemistry 1 recipe stays locked at Wild Strain Cultivation and Biogeochemistry. A nutrient biology lab on Gleba spends exactly the research's biochemistry and microbiology packs and finishes Biochemistry 1 at tick 21,602, which unlocks every listed recipe. Then, without electricity, one batch each of culture sugar, amino acids, fatty acids and nucleotides in flotation cell bioreactors, and the biochemistry pack from them in a chemical plant bioreactor, finish with their exact outputs.
+`gleba-biochemistry`, Factorio 2.1.25 (53 assertions, tick 22,802): every Biochemistry 1 recipe stays locked at Wild Strain Cultivation and Biogeochemistry. A nutrient biology lab on Gleba spends exactly the research's biochemistry and microbiology packs and finishes Biochemistry 1 at tick 21,602, which unlocks every listed recipe. Then, without electricity, one batch each of culture sugar, amino acids, fatty acids and nucleotides in flotation cell bioreactors, and the biochemistry pack from them in a chemical plant bioreactor, finish with their exact outputs.
 
 | Contract | Result |
 |---|---|
 | `gleba-biochemistry-1.args` | Sugar, amino acids, fatty acids, nucleotides and the biochemistry pack from them close at Biochemistry 1 on the Gleba boundary without electricity. At Wild Strain Cultivation alone it fails on Biochemistry 1 and Biogeochemistry |
 | `organic-chemistry-biomolecules.args` | The nanofabricator syntheses of sugar, amino acids, fatty acids and nucleotides, sugar boxing and unboxing, and the industrial biochemistry pack close at Organic Chemistry 6 on the Nauvis boundary. Nanotechnology 1 lacks the glycerol of Explosives 2 for sugar, amino acids and nucleotides |
-| `biology-1-closure.args` | Every product Biology 1 unlocks closes on the Nauvis boundary at Biology 1. Single-layer Materials keeps Physics and Organic Chemistry 6 in its closure after Biochemistry 1 lost them |
 
 Marginal manifests for 10 biochemistry packs on the Gleba boundary at Biochemistry 1, with hand-isolated wild culture:
 
@@ -216,6 +215,19 @@ Boxed parity: strains, overgrowth strain and microbiology packs have no boxed it
 Enriched chemosynthesis on the tier 2 bioreactor, priced like the batch contracts, burns 57.8 GJ for 24.0 GJ of goop.
 
 Boxed parity: the selected sulfur oxidizer has no boxed item. Goop keeps its existing recipes.
+
+## Biology 1
+
+`gleba-biology`, Factorio 2.1.25 (53 assertions, tick 13,620): every Biology 1 recipe is locked at Biochemistry 1 and Nanotechnology 1. Three nutrient biology labs on Gleba spend exactly the research's biochemistry and microbiology packs and unlock every listed recipe. Then, without electricity, one batch each in nutrient nanofabricators sequences wild culture into the bacteria genome, makes protocells, and engineers bacteria from the genome, wild culture and protocells, with their exact outputs. With the former genome and bacteria recipes the scenario fails.
+
+| Check | Result |
+|---|---|
+| `gleba-biology-1.args` | Protocells, the bacteria genome and engineered bacteria close at Biology 1 on the Gleba boundary without electricity or further research. At Biochemistry 1 or Nanotechnology 1 alone it requires the other and Biology 1 |
+| `nauvis-bacteria-propagation.args` | With wild culture imported, cellulose, its boxing and bacteria propagation close at Biology 2 on the Nauvis boundary without further research. At Biology 1 they require further industrial research |
+| `victory-equipment-closure.args` | The mission drones close at Rocket Science 3 with wild culture imported |
+| `check_biology_research.py` | Biology 1 requires Biochemistry 1 and Nanotechnology 1 instead of Single-layer Materials; Biology 1 and 2 cost biochemistry and microbiology packs; each moved recipe has one unlocker. Every other technology, including all 78 that follow Biology 1, keeps its former prerequisite closure |
+
+Boxed parity: the bacteria genome has no boxed item; protocells and bacteria are fluids. Boxed cellulose moves with cellulose.
 
 ## Bioreactors
 

@@ -1,6 +1,9 @@
 @tests/progression/nauvis-raw-boundary.args
 --technology
-nullius-biology-1
+nullius-biology-2
+--require-no-additional-technologies
+--available
+nullius-wild-culture
 --recipe
 nullius-sugar=nullius-sugar
 --recipe
@@ -11,8 +14,5 @@ nullius-bacteria=nullius-bacteria
 nullius-bacteria-2
 --craft
 nullius-unbox-cellulose
-nullius-protocell
-nullius-bacteria-genome
-nullius-bacteria
 nullius-cellulose
 nullius-box-cellulose

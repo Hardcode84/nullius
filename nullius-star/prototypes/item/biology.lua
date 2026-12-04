@@ -598,7 +598,8 @@ extend_biology_prototypes({
     energy_required = 30,
     ingredients = {
       {type="fluid", name="nullius-nucleotides", amount=18, fluidbox_index=1},
-      {type="item", name="nullius-physics-pack", amount=6},
+      -- Sequencing reads Gleba wild culture, the root of every engineered line.
+      {type="item", name="nullius-wild-culture", amount=2},
       {type="item", name="nullius-chemical-pack", amount=12},
       {type="item", name="nullius-canister", amount=1}
     },
@@ -679,6 +680,8 @@ extend_biology_prototypes({
     energy_required = 100,
     ingredients = {
       {type="item", name="nullius-bacteria-genome", amount=1},
+      -- A living chassis carries the genome.
+      {type="item", name="nullius-wild-culture", amount=1},
       {type="fluid", name="nullius-protocell", amount=2},
       {type="fluid", name="nullius-amino-acids", amount=2},
       {type="fluid", name="nullius-fatty-acids", amount=1},

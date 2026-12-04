@@ -2,6 +2,8 @@
 --technology
 nullius-rocket-science-3
 --require-no-additional-technologies
+--available
+nullius-wild-culture
 nullius-probe
 nullius-drone-launcher-1
 nullius-algaculture-drone

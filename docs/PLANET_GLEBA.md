@@ -411,8 +411,8 @@ bill per research unit. A newly listed pack becomes available when its research 
 |---|---|---|---|---|
 | Strain Isolation | Biochemistry 1 | None | Biochemistry + microbiology | Enrichment and propagation of the five strains; sterilization of contaminants; enriched chemosynthesis; aerobic sulfur oxidation; iron oxide biomineralization; sulfate reduction; purple phototroph goop; methanogenesis; a microbiology pack from one of each strain, which uses less machine time per pack than the assay |
 | Strain Selection | Strain Isolation | None | Microbiology | Screening of the sulfur oxidizer; selected chemosynthesis and propagation |
-| Biology 1 | Biochemistry 1 | Nanotechnology 1 for the nanofabricator | 15 × 30 s, biochemistry + microbiology | Sequencing wild culture into the bacteria genome with chemical packs and no physics packs; protocells; engineered bacteria from the genome, protocells and wild culture |
-| Biology 2 | Biology 1, Strain Isolation and Strain Selection | None | 20 × 30 s, biochemistry + microbiology | Cyanobacteria and protist lines; the algae line with oil and sugar harvest |
+| Biology 1 | Biochemistry 1 | Nanotechnology 1 for the nanofabricator | Biochemistry + microbiology | Sequencing wild culture into the bacteria genome with chemical packs and no physics packs; protocells; engineered bacteria from the genome, protocells and wild culture |
+| Biology 2 | Biology 1, Strain Isolation and Strain Selection | None | Biochemistry + microbiology | Cyanobacteria and protist lines; the algae line with oil and sugar harvest; cellulose synthesis and engineered bacteria propagation on it, whose solvent needs Organic Chemistry 4 from the industrial prerequisites |
 | Botany 1 | Biology 2 | None | 20 × 30 s, microbiology + biochemistry | Grass line and cellulose; the botany pack |
 | Zoology 1 | Biology 2 | None | 20 × 30 s, microbiology + biochemistry | Worm line on domesticated culture; the nematology pack |
 | Botany 2 | Botany 1 | Physics | 30 × 40 s, microbiology + botany | Tree line, wood and wood chips; the dendrology pack |

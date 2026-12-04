@@ -13222,32 +13222,16 @@ data:extend({
       {
         type = "unlock-recipe",
         recipe = "nullius-bacteria"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-bacteria-2"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-cellulose"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-box-cellulose"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-unbox-cellulose"
       }
     },
     unit = {
-      count = 3,
+      count = 15,
       ingredients = {
-        {"nullius-biochemistry-pack", 1}
+        {"nullius-biochemistry-pack", 1}, {"nullius-microbiology-pack", 1}
       },
-      time = 600
+      time = 30
     },
-    prerequisites = {"nullius-biochemistry-1", "nullius-single-layer-materials"}
+    prerequisites = {"nullius-biochemistry-1", "nullius-nanotechnology-1"}
   },
   {
     type = "technology",
@@ -13316,6 +13300,22 @@ data:extend({
     effects = {
       {
         type = "unlock-recipe",
+        recipe = "nullius-bacteria-2"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-cellulose"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-box-cellulose"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-unbox-cellulose"
+      },
+      {
+        type = "unlock-recipe",
         recipe = "nullius-algae-genome"
       },
       {
@@ -13352,11 +13352,11 @@ data:extend({
       }
     },
     unit = {
-      count = 5,
+      count = 20,
       ingredients = {
-        {"nullius-biochemistry-pack", 1}
+        {"nullius-biochemistry-pack", 1}, {"nullius-microbiology-pack", 1}
       },
-      time = 600
+      time = 30
     },
     prerequisites = {"nullius-biology-1", "nullius-filtration-2", "nullius-barreling-4"}
   },

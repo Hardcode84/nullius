@@ -1,0 +1,9 @@
+@tests/progression/gleba-industry-routes.args
+--technology
+nullius-biology-1
+--require-no-additional-technologies
+--recipe
+nullius-sugar=nullius-culture-sugar
+nullius-protocell
+nullius-bacteria-genome
+nullius-bacteria

@@ -130,4 +130,52 @@ function batches.verify(check, case, machine)
   end
 end
 
+-- Recipes a technology unlocks.
+function batches.unlocks(technology)
+  local names = {}
+  for _, effect in pairs(technology.prototype.effects) do
+    if effect.type == "unlock-recipe" then names[#names + 1] = effect.recipe end
+  end
+  return names
+end
+
+-- Places nutrient biology labs along y LAB_Y that hold exactly the research's pack bill, split
+-- evenly, checks that its recipes are still locked, and starts the research. Returns the labs.
+local LAB_Y, LAB_SPACING = 25, 5
+function batches.research(check, surface, technology, lab_count)
+  check(not technology.researched, technology.name .. " researched with its prerequisites")
+  for _, name in ipairs(batches.unlocks(technology)) do
+    check(not technology.force.recipes[name].enabled, name .. " open before " .. technology.name)
+  end
+  local units = technology.research_unit_count
+  assert(units % lab_count == 0, technology.name .. " units do not split across the labs")
+  local labs = {}
+  for index = 1, lab_count do
+    local entity = assert(surface.create_entity{name = "nullius-biology-lab",
+      position = {index * LAB_SPACING, LAB_Y}, force = "player"})
+    local placed = entity.position
+    check(remote.call("nullius-test-transitions", "execute", entity), "no Gleba mode for the biology lab")
+    local lab = assert(surface.find_entity("nullius-biology-lab-nutrient", placed), "missing nutrient biology lab")
+    lab.get_fuel_inventory().insert{name = GOOP, count = 10}
+    for _, ingredient in ipairs(technology.research_unit_ingredients) do
+      local count = units / lab_count * ingredient.amount
+      check(lab.get_inventory(defines.inventory.lab_input).insert{name = ingredient.name, count = count} == count,
+        "biology lab refused " .. ingredient.name)
+    end
+    labs[index] = lab
+  end
+  check(technology.force.add_research(technology), technology.name .. " research refused")
+  return labs
+end
+
+-- Checks that the labs spent every pack and the research unlocked every recipe.
+function batches.verify_research(check, technology, labs)
+  for _, lab in ipairs(labs) do
+    check(lab.get_inventory(defines.inventory.lab_input).is_empty(), "biology lab left packs unspent")
+  end
+  for _, name in ipairs(batches.unlocks(technology)) do
+    check(technology.force.recipes[name].enabled, technology.name .. " did not unlock " .. name)
+  end
+end
+
 return batches
