@@ -129,7 +129,7 @@ Wild culture keeps its bootstrap recipes; each strain runs its specialty better.
 |---|---|---|
 | Wild | Mat culture | Deterministic, slow, short spoil time |
 | Domesticated | Serial passage of wild culture | Deterministic floor recipe |
-| Enriched | A native strain grown from wild culture on its selective inputs | Deterministic |
+| Enriched | A native strain grown from wild culture on its selective inputs | Probabilistic; fresh stock; see [Breeding](#breeding) |
 | Selected | Screening of a strain or a living line | Probabilistic improved grade; see [Breeding](#breeding) |
 | Engineered | Genomes and progenitors from sequenced wild culture in nutrient nanofabricators | Deterministic floor of every transition; see [Living lines](#living-lines) |
 
@@ -194,7 +194,7 @@ The wash yields chlorine and sodium hydroxide feedstock in a fixed proportion.
 | Sulfur | Carried as iron sulfide: sulfidation, acid liquor and sulfur dioxide reduction leave it, and the furnace smelts it back to iron. H2S splitting deposits elemental sulfur; sulfur oxidizers turn it into acid on ferric iron. Phototrophs add elemental sulfur later |
 | Gypsum, iron sulfide | Solid waste; decomposition or disposal recipes |
 | Digestate | Recycled into goop on Gleba. Each recycling batch consumes more digestate than its goop later leaves, so enough recyclers always clear it. Dissolved into sludge only off Gleba, so sludge filtration cannot turn Gleba fuel waste into minerals |
-| Contaminants | Fixed product of enrichment, probabilistic product of breeding; sterilized without a product; see [Contaminants](#contaminants) |
+| Contaminants | Probabilistic product of enrichment and breeding, and spoiled strains; sterilized without a product; see [Contaminants](#contaminants) |
 | Dead culture | Spoils into culture sludge; a flotation cell digests the sludge into digestate |
 
 ## Nutrient goop
@@ -322,7 +322,7 @@ form or pack.
 | Genome | Parent genome, or sequenced wild culture for the bacteria genome; nucleotides | Genome | Deterministic, in a nutrient nanofabricator |
 | Progenitor | Genome, protocells, culture extracts and a living chassis | Progenitor | Deterministic, in a nutrient nanofabricator |
 | Founding | Progenitor and feed | Stock | Deterministic; the engineered origin is genome, progenitor and founding |
-| Propagation | Stock and feed | More stock and waste | Deterministic and clean; the line's loop |
+| Propagation | Stock and feed | More stock by chance; waste; a contaminant by chance | Probabilistic; passes on the parent's age; the line's loop |
 | Dormancy | Stock | Dormant form | Deterministic; storage and export |
 | Germination | Dormant form and feed | Stock | Deterministic |
 | Screening | Stock and the transition's selection input | Selected stock by chance; dead culture; a contaminant by chance | Probabilistic |
@@ -350,12 +350,13 @@ Purple phototroph propagation runs on the same light as algae without making oxy
 
 | Rule | Value |
 |---|---|
-| Floor | Every product a closure needs has a deterministic recipe: enrichment, the engineered origin, propagation, dormancy, germination, harvest and packs |
+| Floor | Wild culture isolation, domestication, the engineered origin, dormancy, germination, harvest and packs are deterministic. Every line's stock comes by chance |
 | Bred origin | Each transition has a bred origin. Its expected cost per new stock is below the engineered origin's in machine time and fixed carbon; the engineered origin bounds an unlucky streak |
 | Screening | Every line can be screened for a selected grade. Selected propagation returns more stock per feed than base propagation |
 | Drift | Selected propagation returns some reverted base stock by chance, so a selected line needs screening again to keep its share. Reverted stock is ordinary stock |
-| Contamination | Enrichment always gives a contaminant; bred origins, screening and selected propagation give one by chance; see [Contaminants](#contaminants) |
-| Base lines | Base propagation is deterministic and clean, so a closure never depends on luck or contamination handling |
+| Contamination | Enrichment, propagation, bred origins, screening and selected propagation give a contaminant by chance; see [Contaminants](#contaminants) |
+| Lineage age | An origin gives fresh stock: enrichment, a bred origin or founding. Every other role passes on the age of its living inputs. Propagation feed never spoils, so it cannot freshen a line; stock merged into a stack averages its age |
+| Line failure | A line spoils within one stock lifetime of its last fresh stock, so its origin keeps running beside propagation. A strain spoils into overgrowth strain, so a strain line left without enrichment becomes a contaminant |
 | Selected chemosynthetic strain | Strain Selection screens the sulfur oxidizer. Its fixation returns more goop than a tier 2 or 3 bioreactor burns, so Gleba fixation scales past tier 1 |
 | Rolls | The engine rolls each result independently; a craft can give several results or none. No scripted pity counter |
 
@@ -374,7 +375,7 @@ spoil effect.
 
 | Contaminant | Status | Real basis | Spoil effect | Sources |
 |---|---|---|---|---|
-| Overgrowth strain | Implemented at Strain Isolation | Spore-forming opportunists such as *Bacillus*, which outgrow production strains in fermentation and survive until heat-killed | In a chest or on a belt, adds one overgrowth strain and turns one living item in the same holder into overgrowth strain | Every enrichment; screening and selected propagation of strains by chance |
+| Overgrowth strain | Implemented at Strain Isolation | Spore-forming opportunists such as *Bacillus*, which outgrow production strains in fermentation and survive until heat-killed | In a chest or on a belt, adds one overgrowth strain and turns one living item in the same holder into overgrowth strain | Enrichment and propagation by chance; every spoiled strain; screening and selected propagation of strains by chance |
 | Corrosive biofilm | Design only; waits for [construction robots on Gleba](#unresolved-design-decisions) | Microbially influenced corrosion and biofouling | Damages only its holding chest or belt. A destroyed holder spills it | Bred origins, screening and selected propagation of cyanobacteria, protists and the plant lines by chance |
 | Feral brood | Design only; waits for [weapons and a hostile force](#unresolved-design-decisions) | Escaped organisms | Hatches a hostile creature near its holder, wherever it is held, as a vanilla egg; the brood is used up | Bred origins, screening and selected propagation of the animal lines by chance |
 
@@ -386,7 +387,7 @@ spoil effect.
 | Spread | Infection stays in its holder. A contaminant never moves between holders by itself |
 | Sterilization | A furnace sterilizes any contaminant for its fuel and returns nothing; on Gleba that is a nutrient furnace burning goop. A dead-culture product would digest into goop and make growth a carbon source |
 | Consumers | No recipe except sterilization accepts a contaminant |
-| Clean routes | Base propagation, dormancy, germination, harvest and packs never give a contaminant |
+| Clean routes | Dormancy, germination, harvest and packs never give a contaminant |
 | Sources before implementation | Until a design-only contaminant is implemented, its sources give overgrowth strain |
 | Script cost | One trigger event per spoiled contaminant; no per-tick script |
 
@@ -395,7 +396,7 @@ spoil effect.
 | Loop | Cycle | Bound |
 |---|---|---|
 | Energy and carbon | Rock and culture fix goop; machines burn it to digestate; recycling returns it to goop | Rock throughput; recycling loses carbon |
-| Line upkeep | Each line propagates its own stock; unused stock spoils into culture sludge, which digests into digestate | A line runs continuously or is kept dormant |
+| Line upkeep | Each line propagates its own stock from fresh origin stock; old strains spoil into overgrowth strain, other old stock into culture sludge, which digests into digestate | A line's origin runs continuously, or the line is kept dormant |
 | Oxygen | Phototroph lines make oxygen; animal lines and aerobic sulfur oxidation burn it; the acid neutralizes on carbonate rock into the carbon dioxide the phototrophs fix | No oxygen void; every recipe that makes oxygen has a sink on the Gleba boundary at its research |
 | Sulfur | Hydrogen sulfide splits into sulfur; sulfur oxidizes to acid; acid on carbonate leaves gypsum; sulfate reducers return gypsum to hydrogen sulfide | Each reduction spends goop |
 | Food web | Domesticated culture feeds worms; worms and algae feed fish; grass and wood chips feed arthropods; carcasses and waste spoil into culture sludge | Each step returns less carbon than it eats |
@@ -449,10 +450,10 @@ The second part replaces the existing Nauvis biology research with this branch.
 | Life root | Every recipe with a living product has a living ingredient, except wild culture isolation from mat samples. A release check over resolved prototypes enforces it. Contaminant growth is a spoil effect of a living item |
 | Living items | Wild and domesticated culture, strains, selected grades, cyanobacteria, protists, engineered bacteria, progenitors, organism stock, dormant forms and contaminants. Genomes, protocells, extracts and harvest products are not living |
 | Gate | Sequencing reads wild culture; engineered bacteria and every progenitor take a living chassis, so every line traces back to Gleba mats |
-| Self-replication | Propagation and germination need no wild culture once a line runs |
+| Self-replication | Propagation alone ages out. Founding, the engineered origin, needs no wild culture and keeps a line running anywhere; on Gleba, enrichment and bred origins are cheaper |
 | Surface | No biology recipe has a surface condition. The life root is the only gate |
 | Before cargo | Biology runs only on Gleba |
-| After cargo | Imported dormant forms, progenitors or wild culture start biology anywhere; spoilage makes the import recurring until lines self-replicate |
+| After cargo | Imported dormant forms, progenitors or wild culture start biology anywhere; spoilage makes the import recurring until a nutrient nanofabricator founds lines locally |
 | Nauvis | Seeding and industrial biology: open cultivation, harvesting, fermentation, drones |
 
 ### Contained culture
@@ -474,9 +475,9 @@ cultivation. Contained lines grow the same organisms in Gleba modes with Gleba i
 
 | Rule | Value |
 |---|---|
-| Floor | Every product a closure needs has a deterministic recipe |
-| Probabilistic recipes | Bred origins, screening and selected propagation; see [Breeding](#breeding). Engine rolls each result independently; a craft can give several results or none |
-| Streaks | The deterministic floor bounds an unlucky streak; no scripted pity counter |
+| Floor | Wild culture isolation, domestication, the engineered origin, dormancy, germination, harvest and packs are deterministic. Every line's stock comes by chance |
+| Probabilistic recipes | Enrichment, propagation, bred origins, screening and selected propagation; see [Breeding](#breeding). Engine rolls each result independently; a craft can give several results or none |
+| Streaks | Wild culture isolation is deterministic and every enrichment rolls anew; the engineered origin bounds a bred line's unlucky streak. No scripted pity counter |
 
 ## Spoilage
 
@@ -484,8 +485,9 @@ cultivation. Contained lines grow the same organisms in Gleba modes with Gleba i
 |---|---|---|
 | Goop | Digestate | Fuel that must keep moving |
 | Wild culture | Culture sludge | Imports must keep moving |
-| Domesticated culture, strains, selected grades, cyanobacteria and protists | Culture sludge | Vulcanus bloom cooling; digests into digestate |
-| Organism stock | Culture sludge | Each line keeps propagating |
+| Strains and their selected grades | Overgrowth strain | A line without fresh enrichment degenerates; see [Breeding](#breeding) |
+| Domesticated culture, cyanobacteria and protists | Culture sludge | Vulcanus bloom cooling; digests into digestate |
+| Organism stock | Culture sludge | Each line keeps its origin running |
 | Dormant forms | Culture sludge | Slow; storage and export |
 | Contaminants | Themselves, with a spoil effect | Disposal is mandatory; see [Contaminants](#contaminants) |
 | Re-cultured strain | Fresh | `always_fresh` with `percent_spoiled = 0`, as antimatter recharge |

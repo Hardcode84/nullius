@@ -109,13 +109,16 @@ local function item_id(name)
   return id
 end
 
--- A short name means a Nullius fluid when one exists, otherwise an item.
+-- A short name means a Nullius fluid when one exists, otherwise an item. An optional third
+-- entry adds product fields such as a probability.
 local function stacks(list)
   local result = {}
   for _, pair in ipairs(list) do
     local fluid = "nullius-" .. pair[1]
-    result[#result + 1] = data.raw.fluid[fluid] and {type = "fluid", name = fluid, amount = pair[2]}
+    local stack = data.raw.fluid[fluid] and {type = "fluid", name = fluid, amount = pair[2]}
       or {type = "item", name = item_id(pair[1]), amount = pair[2]}
+    for key, value in pairs(pair[3] or {}) do stack[key] = value end
+    result[#result + 1] = stack
   end
   return result
 end
@@ -340,8 +343,11 @@ for _, substituted in ipairs(require("prototypes.planet.silica-substitutions")("
 end
 
 -- Strain Isolation enriches the native strains out of wild culture on selective inputs.
--- Every enrichment leaves the out-competed rest of the wild community as an overgrowth
--- strain, which only sterilization removes.
+-- Breeding is probabilistic: enrichment and propagation give their strain by chance and,
+-- by chance, an overgrowth strain that only sterilization removes. Enrichment gives fresh
+-- stock; propagated stock inherits its parent's age, so every line descended from one
+-- enrichment shares its spoil clock and degenerates into overgrowth strain unless fresh
+-- enriched stock keeps joining it.
 local gleba_strains = require("shared.gleba-strains")
 local strain_isolation = {
   type = "technology", name = "nullius-strain-isolation", order = "nullius-gca",
@@ -362,7 +368,7 @@ local strain_icons = {
 }
 for _, strain in ipairs(gleba_strains.strains) do
   local look = assert(strain_icons[strain], "no icon for strain " .. strain)
-  item(strain, look[1], "nullius-culture-sludge", 20 * minute, look[2])
+  item(strain, look[1], gleba_strains.overgrowth, 10 * minute, look[2])
 end
 -- Spoiling into itself, the overgrowth strain never leaves on its own; its spoil trigger
 -- grows and spreads it in chests and on belts.
@@ -374,24 +380,36 @@ overgrowth.spoil_to_trigger_result = {items_per_trigger = 1, trigger = {type = "
   }}}}
 assert(overgrowth.name == gleba_strains.overgrowth)
 
+local ENRICHED = {independent_probability = 0.6, always_fresh = true}
+local ENRICHMENT_OVERGROWTH = {independent_probability = 0.5, always_fresh = true}
+local PROPAGATED = {independent_probability = 0.8}
+local PROPAGATION_OVERGROWTH = {independent_probability = 0.1}
 local function enrich(strain, category, ingredients)
   table.insert(ingredients, 1, {"wild-culture", 4})
   recipe(strain_isolation, strain .. "-enrichment", category, 12, ingredients,
-    {{strain, 2}, {"overgrowth-strain", 1}})
+    {{strain, 3, ENRICHED}, {"overgrowth-strain", 1, ENRICHMENT_OVERGROWTH}})
 end
+-- A product's age is the count-weighted age of its spoiling ingredients, so a spoiling
+-- feed would rejuvenate the line.
 local function propagate(strain, category, time, feed)
+  for _, entry in ipairs(feed) do
+    if not data.raw.fluid["nullius-" .. entry[1]] then
+      assert(not data.raw.item[item_id(entry[1])].spoil_ticks, "propagation feed spoils: " .. entry[1])
+    end
+  end
   table.insert(feed, 1, {strain, 1})
-  recipe(strain_isolation, strain .. "-propagation", category, time, feed, {{strain, 3}})
+  recipe(strain_isolation, strain .. "-propagation", category, time, feed,
+    {{strain, 3, PROPAGATED}, {"overgrowth-strain", 1, PROPAGATION_OVERGROWTH}})
 end
 -- Acidithiobacillus grows on the iron sulfide that sulfidation leaves.
 enrich("sulfur-oxidizer", "gleba-culture", {{"iron-sulfide", 2}, {"water", 20}})
 propagate("sulfur-oxidizer", "gleba-culture", 8, {{"iron-sulfide", 1}, {"water", 10}})
--- Geobacter respires ferric iron on goop.
+-- Geobacter respires ferric iron on organic carbon: goop to start, digestate to grow on.
 enrich("iron-reducer", "gleba-culture", {{"ferric-concentrate", 2}, {"nutrient-goop", 1}})
-propagate("iron-reducer", "gleba-culture", 8, {{"ferric-concentrate", 1}, {"nutrient-goop", 1}})
--- Desulfovibrio respires gypsum sulfate on goop.
+propagate("iron-reducer", "gleba-culture", 8, {{"ferric-concentrate", 1}, {"digestate", 2}})
+-- Desulfovibrio respires gypsum sulfate the same way.
 enrich("sulfate-reducer", "gleba-culture", {{"gypsum", 2}, {"nutrient-goop", 1}})
-propagate("sulfate-reducer", "gleba-culture", 8, {{"gypsum", 1}, {"nutrient-goop", 1}})
+propagate("sulfate-reducer", "gleba-culture", 8, {{"gypsum", 1}, {"digestate", 2}})
 -- Purple bacteria fix carbon dioxide with light and hydrogen sulfide, so they grow in
 -- hydro plants and make sulfur instead of oxygen.
 enrich("purple-phototroph", "nullius-water-treatment", {{"hydrogen-sulfide", 20}, {"carbon-dioxide", 20}})

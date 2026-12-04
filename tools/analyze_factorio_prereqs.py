@@ -26,7 +26,7 @@ from run_factorio_tests import (
 )
 
 
-from factorio_schema import recipe_categories, deterministic_product, possible_product, product_amount_bounds
+from factorio_schema import recipe_categories, deterministic_product, possible_product, product_amount_bounds, product_text
 from factorio_package import workspace_target
 if __package__:
     from . import run_directories
@@ -2459,10 +2459,7 @@ def main(argv: list[str] | None = None, *, resolved_data: Prototype | None = Non
                         )
                         print(
                             "    outputs: "
-                            + ", ".join(
-                                f"{entry.get('amount', 1):g} {entry['name']}"
-                                for entry in recipe["results"]
-                            )
+                            + ", ".join(product_text(entry) for entry in recipe["results"])
                         )
                         unlocks = ", ".join(recipe["unlock_technologies"])
                         if not unlocks:
@@ -2483,10 +2480,7 @@ def main(argv: list[str] | None = None, *, resolved_data: Prototype | None = Non
                     )
                     print(
                         "  outputs: "
-                        + ", ".join(
-                            f"{entry.get('amount', 1):g} {entry['name']}"
-                            for entry in recipe["results"]
-                        )
+                        + ", ".join(product_text(entry) for entry in recipe["results"])
                     )
             return 0
         if not args.targets and not args.craft:

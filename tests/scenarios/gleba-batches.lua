@@ -1,6 +1,7 @@
--- One Gleba-mode batch per case on cleared Gleba ground, without electricity.
+-- Gleba-mode batches per case on cleared Gleba ground, without electricity.
 -- A case names its machine, Gleba mode, recipe, item and fluid inputs, and expected item
--- and fluid outputs.
+-- and fluid outputs; an optional crafts count loads that many batches. A fluid box holds at
+-- least one batch; refill tops it up to what the unstarted batches still need.
 local fluid_api = require("__nullius-star__/scenarios/fluid-api")
 local inventory_api = require("__nullius-star__/scenarios/inventory-api")
 
@@ -22,13 +23,17 @@ function batches.prepare(surface, width)
   surface.set_tiles(tiles)
 end
 
--- Sets one recipe input box to the declared fluid; the recipe filter names the box.
-local function fill(check, machine, name, amount)
+-- Sets one recipe input box to the declared fluid for the batches not yet started, as far as
+-- the box holds; the recipe filter names the box.
+local function fill(check, machine, name, amount, crafts)
+  local started = machine.products_finished + (machine.is_crafting() and 1 or 0)
   for index = 1, fluid_api.count(machine) do
     local filter = fluid_api.filter(machine, index)
     if filter and filter.name == name and fluid_api.prototype(machine, index).production_type == "input" then
-      check(fluid_api.capacity(machine, index) >= amount, machine.name .. " " .. name .. " box too small")
-      fluid_api.set(machine, index, {name = name, amount = amount})
+      local capacity = fluid_api.capacity(machine, index)
+      check(capacity >= amount, machine.name .. " " .. name .. " box too small")
+      local need = math.min(capacity, (crafts - started) * amount)
+      fluid_api.set(machine, index, need > 0 and {name = name, amount = need} or nil)
       return
     end
   end
@@ -45,9 +50,9 @@ local function build(check, surface, case, position)
   return machine
 end
 
--- Goop for one batch at full power, and one more for the partly burnt last item.
-local function batch_fuel(machine)
-  local ticks = machine.get_recipe().energy / machine.crafting_speed * 60
+-- Goop for the batches at full power, and one more for the partly burnt last item.
+local function batch_fuel(machine, crafts)
+  local ticks = crafts * machine.get_recipe().energy / machine.crafting_speed * 60
   local energy = machine.prototype.get_max_energy_usage(machine.quality) * ticks
   return math.ceil(energy / prototypes.item[GOOP].fuel_value) + 1
 end
@@ -56,14 +61,20 @@ end
 function batches.start(check, surface, case, x)
   local machine = build(check, surface, case, {x, 10})
   check(machine.get_recipe() and machine.get_recipe().name == case.recipe, machine.name .. " refused " .. case.recipe)
-  local fuel = batch_fuel(machine)
+  local crafts = case.crafts or 1
+  local fuel = batch_fuel(machine, crafts)
   check(machine.get_fuel_inventory().insert{name = GOOP, count = fuel} == fuel, machine.name .. " refused its goop")
   local input = machine.get_inventory(inventory_api.crafting_input)
   for name, count in pairs(case.items) do
-    check(input.insert{name = name, count = count} == count, machine.name .. " refused " .. name)
+    check(input.insert{name = name, count = crafts * count} == crafts * count, machine.name .. " refused " .. name)
   end
-  for name, amount in pairs(case.fluids) do fill(check, machine, name, amount) end
+  for name, amount in pairs(case.fluids) do fill(check, machine, name, amount, crafts) end
   return machine
+end
+
+-- Tops the fluid boxes of a several-batch case up between batches.
+function batches.refill(check, case, machine)
+  for name, amount in pairs(case.fluids) do fill(check, machine, name, amount, case.crafts or 1) end
 end
 
 -- Checks that the machine finished exactly one batch with the expected outputs.

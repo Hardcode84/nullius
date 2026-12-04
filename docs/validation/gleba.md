@@ -35,9 +35,9 @@ to the first microbiology research, then time to chemical science and the first
 cargo delivery. On the early-biology test route, complete Biochemistry 1 before Experimental
 Chemistry with the wreck equipment and ongoing local production.
 
-## Deterministic recipe checks
+## Probabilistic results
 
-The prerequisite analyzer currently credits every listed result to a closure, including probabilistic ones, and quantity manifests reject them. It must not credit a result with probability below 1 unless the contract declares it `--available`. Gleba contracts consume this rule.
+The prerequisite analyzer credits a result with positive probability to a closure, and quantity manifests reject it. Every line's stock comes only by chance, so strain closures rely on that credit.
 
 ## Fuel inventory checks
 
@@ -181,7 +181,7 @@ Boxed parity: biochemistry packs, microbiology packs and domesticated culture ha
 
 ## Strain Isolation
 
-`gleba-strain-isolation`, Factorio 2.1.25 (212 assertions, tick 2,190): at Strain Isolation every recipe it unlocks is open. Without electricity, one batch each finishes with its exact outputs: enrichment of the five strains in flotation cell and hydro plant bioreactors, each leaving one overgrowth strain; their propagation; enriched chemosynthesis, sulfate reduction and methanogenesis in chemical plant bioreactors; aerobic sulfur oxidation, iron biomineralization and the strain microbiology pack in flotation cells; phototroph goop in a hydro plant; and sterilization in a nutrient furnace, which leaves nothing. Sterilization is the only recipe that accepts overgrowth strain. Spoiled overgrowth strain:
+`gleba-strain-isolation`, Factorio 2.1.25 (1,872 assertions, tick 9,890): at Strain Isolation every recipe it unlocks is open. Without electricity, ten batches of each enrichment run from half-spoiled wild culture and ten of each propagation from a half-spoiled strain, in flotation cell and hydro plant bioreactors. Each gives its strain at least once and only in whole product amounts, and overgrowth strain at most once per batch. Enriched strain is fresher than its inputs; propagated strain is at least as spoiled as its parent. One batch each of enriched chemosynthesis, sulfate reduction and methanogenesis in chemical plant bioreactors, aerobic sulfur oxidation, iron biomineralization and the strain microbiology pack in flotation cells, phototroph goop in a hydro plant, and sterilization in a nutrient furnace finishes with exact outputs; sterilization leaves nothing. Sterilization is the only recipe that accepts overgrowth strain. Spoiled stock:
 
 | Holder | Start | End |
 |---|---|---|
@@ -190,20 +190,16 @@ Boxed parity: biochemistry packs, microbiology packs and domesticated culture ha
 | Chest with two slots | 100 overgrowth, 1 wild culture | 200 overgrowth, full |
 | Belt | 1 overgrowth, 1 wild culture | 3 overgrowth |
 | Character, car trunk | 1 overgrowth, 1 wild culture | Unchanged |
-| Ground, enrichment output slot | 1 overgrowth | Unchanged |
+| Ground, enrichment output slot | Overgrowth | Unchanged |
+| Chest | 1 sulfur oxidizer | 1 overgrowth |
 
-With the trigger route disabled every chest and belt row fails and the other rows pass.
+With the trigger route disabled every chest and belt overgrowth row fails and the other rows pass. With fresh stock moved from enrichment to propagation, all ten age checks fail.
 
 | Contract | Result |
 |---|---|
 | `gleba-strain-isolation.args` | The five strains, iron oxide, limestone, methane and the strain microbiology pack close, and every propagation, enriched chemosynthesis, aerobic sulfur oxidation, phototroph goop and sterilization batch is craftable, on the Gleba boundary at Strain Isolation without electricity. Sterilization runs in the nutrient small furnace. At Biochemistry 1 alone it requires Strain Isolation |
 
-Manifests for 30 microbiology packs on the Gleba boundary at Strain Isolation, with strains from enrichment:
-
-| Route | Culture machine ticks |
-|---|---:|
-| `nullius-gleba-microbiology` assay with domestication | 82,800 |
-| `nullius-strain-microbiology` with enrichment | 36,000 |
+The strain route has no quantity manifest: strain amounts are probabilistic, and manifests reject them.
 
 Boxed parity: strains, overgrowth strain and microbiology packs have no boxed item. Iron oxide keeps its ordinary boxed recipe.
 
@@ -244,7 +240,8 @@ The energy bound counts every machine in the marginal manifest at its ordinary p
 | Contaminant growth | `gleba-strain-isolation`: overgrowth strain grows in a chest until it is full and on a belt with room at the back of a lane; it stays single in a character, a car, a machine and on the ground; it turns a culture in its chest or on its belt into overgrowth strain and leaves a non-living item unchanged |
 | Biology branch | The proposed `tools/check_biology_branch.py` checks the pack owners, shared research gates, and changes to dependent research in the release build. |
 | Contained culture | Every biology pack closes on the Gleba boundary at the research that unlocks it |
-| Randomness | Every Gleba closure passes with probabilistic results uncredited |
+| Randomness | Only living stock and contaminants are probabilistic results; `gleba-strain-isolation` checks that bred amounts come only in whole product amounts |
+| Lineage age | `gleba-strain-isolation`: enrichment gives fresh strain from spoiled wild culture, propagation passes on its parent's age, and an unrenewed strain spoils into overgrowth strain |
 | Spoiled fuel | `gleba-fuel-spoilage` checks spoiled goop in free and full burnt-result slots, inserter removal and the dead-culture route back to goop |
 | Goop energy | A release check fails if a Nauvis or Fulgora goop recipe yields more fuel value than its organic inputs |
 | Carbon | No Gleba recipe cycle, including the goop-digestate loop, returns more carbon than it consumes |

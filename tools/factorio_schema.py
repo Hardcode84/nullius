@@ -55,6 +55,23 @@ def product_amount_bounds(entry):
     return low + (extra == 1), high + (extra > 0)
 
 
+def product_text(entry):
+    """Format a result as its amount or range, extra count chance and probability rolls."""
+    if "amount" in entry:
+        text = f"{entry['amount']:g}"
+    else:
+        text = f"{entry['amount_min']:g}-{max(entry['amount_min'], entry['amount_max']):g}"
+    extra = entry.get("extra_count_fraction", 0)
+    if extra:
+        text += f" (+1 at {extra:g})"
+    probability, low, high = _product_probabilities(entry)
+    if probability != 1:
+        text += f" at {probability:g}"
+    if (low, high) != (0, 1):
+        text += f" shared {low:g}-{high:g}"
+    return f"{text} {entry['name']}"
+
+
 def possible_product(entry):
     """Report whether a craft or mining operation can give a positive quantity."""
     probability, low, high = _product_probabilities(entry)
