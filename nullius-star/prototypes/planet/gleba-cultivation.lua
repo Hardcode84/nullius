@@ -546,9 +546,10 @@ local function with(first, list)
   return result
 end
 -- Every line role except the bred origin and the engineered origin; spec names the line,
--- its bioreactor category, propagation time, feed, the selection input and the gas it makes.
+-- its research, bioreactor category, propagation time, feed, the selection input and the
+-- gas it makes.
 local function line_roles(spec)
-  local name, selected = spec.name, "selected-" .. spec.name
+  local name, selected, technology = spec.name, "selected-" .. spec.name, spec.technology
   -- Screening passes on its stock's age too.
   assert_lasting(spec.feed)
   assert_lasting({spec.selection})
@@ -557,13 +558,13 @@ local function line_roles(spec)
     if gas then list[#list + 1] = gas end
     return list
   end
-  recipe(biology_2, name .. "-propagation", spec.category, spec.time, with({name, 1}, spec.feed),
+  recipe(technology, name .. "-propagation", spec.category, spec.time, with({name, 1}, spec.feed),
     results({{name, 3, PROPAGATED}, {"overgrowth-strain", 1, PROPAGATION_OVERGROWTH}}))
-  recipe(biology_2, name .. "-screening", spec.category, 12, with({name, 4}, {spec.selection}),
+  recipe(technology, name .. "-screening", spec.category, 12, with({name, 4}, {spec.selection}),
     {{selected, 1, SCREENED}, {"culture-sludge", 2}, {"overgrowth-strain", 1, CONTAMINATED}})
-  recipe(biology_2, selected .. "-propagation", spec.category, spec.time, with({selected, 1}, spec.feed),
+  recipe(technology, selected .. "-propagation", spec.category, spec.time, with({selected, 1}, spec.feed),
     results({{selected, 3, KEPT}, {name, 1, REVERTED}, {"overgrowth-strain", 1, CONTAMINATED}}))
-  recipe(biology_2, name .. "-founding", spec.category, 10, with({name .. "-progenitor", 1}, spec.founding),
+  recipe(technology, name .. "-founding", spec.category, 10, with({name .. "-progenitor", 1}, spec.founding),
     results({{name, 4, FOUNDED}}))
 end
 -- The microbial lines descend from the bacteria genome; each progenitor takes engineered
@@ -582,7 +583,7 @@ recipe(biology_2, "cyanobacteria-breeding", "gleba-culture", 16,
   {{"purple-phototroph", 4}, {"oxygen", 20}, {"carbon-dioxide", 20}},
   {{"cyanobacteria", 1, BRED}, {"purple-phototroph", 2}, {"culture-sludge", 2}, {"overgrowth-strain", 1, CONTAMINATED}})
 engineered("cyanobacteria")
-line_roles{name = "cyanobacteria", category = "gleba-culture", time = 8,
+line_roles{name = "cyanobacteria", technology = biology_2, category = "gleba-culture", time = 8,
   feed = {{"carbon-dioxide", 10}, {"water", 10}}, selection = {"oxygen", 20}, gas = {"oxygen", 10},
   founding = {{"carbon-dioxide", 20}, {"water", 20}}}
 
@@ -594,7 +595,7 @@ recipe(biology_2, "protist-breeding", "gleba-culture", 16,
   {{"protist", 1, BRED}, {"methanogen", 1}, {"purple-phototroph", 1}, {"culture-sludge", 2},
     {"overgrowth-strain", 1, CONTAMINATED}})
 engineered("protist")
-line_roles{name = "protist", category = "gleba-culture", time = 8,
+line_roles{name = "protist", technology = biology_2, category = "gleba-culture", time = 8,
   feed = {{"digestate", 2}, {"water", 10}}, selection = {"digestate", 4},
   founding = {{"nutrient-goop", 2}, {"water", 20}}}
 
@@ -604,7 +605,7 @@ local algae_feed = {{"leach-residue", 1}, {"carbon-dioxide", 10}, {"ammonia", 5}
 recipe(biology_2, "algae-breeding", "nullius-water-treatment", 16,
   {{"protist", 2}, {"cyanobacteria", 2}, {"carbon-dioxide", 40}, {"water", 20}},
   {{"algae", 1, BRED}, {"protist", 1}, {"cyanobacteria", 1}, {"culture-sludge", 2}, {"overgrowth-strain", 1, CONTAMINATED}})
-line_roles{name = "algae", category = "nullius-water-treatment", time = 8,
+line_roles{name = "algae", technology = biology_2, category = "nullius-water-treatment", time = 8,
   feed = algae_feed, selection = {"carbon-dioxide", 20}, gas = {"oxygen", 10},
   founding = {{"carbon-dioxide", 20}, {"water", 20}}}
 -- Selected grades of both parents capture plastids more often.
@@ -628,6 +629,41 @@ recipe(biology_2, "cyanobacteria-cultivation", "ore-flotation", 20,
 recipe(biology_2, "protist-cultivation", "ore-flotation", 20,
   {{"seawater", 600}, {"wastewater", 300}, {"protist-progenitor", 1}},
   {{"protist", 6, FOUNDED}, {"carbon-dioxide", 100}})
+
+-- Botany 1 breeds grass from algae that tolerate drying on sand, as land plants came from
+-- freshwater algae. Grass is harvested for cellulose and made into the botany pack;
+-- its seed is the dormant form. Nauvis grows grass in the open from imported progenitors.
+local botany_1 = {
+  type = "technology", name = "nullius-botany-1", order = "nullius-gf",
+  icon = ICONPATH .. "grass.png", icon_size = 64,
+  prerequisites = {biology_2.name}, effects = {},
+  unit = {count = 20, time = 30, ingredients = {
+    {"nullius-biochemistry-pack", 1}, {"nullius-microbiology-pack", 1},
+  }},
+}
+data:extend({botany_1})
+for _, name in ipairs({"grass-genome", "grass-progenitor", "grass", "botany-pack"}) do
+  unlock(botany_1, "nullius-" .. name)
+end
+data:extend({{
+  type = "item", name = "nullius-selected-grass",
+  icons = {{icon = ICONPATH .. "grass.png", icon_size = 64, tint = {r = 0.6, g = 1, b = 0.4}}},
+  subgroup = "biology-material", order = "nullius-g-selected-grass", stack_size = 100,
+  spoil_result = "nullius-culture-sludge", spoil_ticks = LINE_LIFETIME,
+}})
+recipe(botany_1, "grass-breeding", "nullius-water-treatment", 16,
+  {{"algae", 4}, {"sand", 4}, {"carbon-dioxide", 40}, {"water", 20}},
+  {{"grass", 1, BRED}, {"algae", 2}, {"culture-sludge", 2}, {"overgrowth-strain", 1, CONTAMINATED}})
+line_roles{name = "grass", technology = botany_1, category = "nullius-water-treatment", time = 8,
+  feed = {{"sand", 1}, {"carbon-dioxide", 10}, {"ammonia", 5}}, selection = {"sand", 4}, gas = {"oxygen", 10},
+  founding = {{"carbon-dioxide", 20}, {"water", 20}}}
+recipe(botany_1, "grass-dormancy", "gleba-culture", 4, {{"grass", 4}}, {{"grass-seed", 3}})
+recipe(botany_1, "grass-germination", "nullius-water-treatment", 8,
+  {{"grass-seed", 2}, {"carbon-dioxide", 10}, {"water", 10}}, {{"grass", 2}, {"oxygen", 5}})
+recipe(botany_1, "grass-cellulose-harvest", "gleba-culture", 8, {{"grass", 3}}, {{"cellulose", 6}})
+-- Selected grass grows denser stems.
+recipe(botany_1, "selected-grass-cellulose-harvest", "gleba-culture", 8, {{"selected-grass", 3}},
+  {{"cellulose", 10}})
 
 -- Release checks read the living set from the resolved prototypes.
 data:extend({{type = "mod-data", name = "nullius-living", data = gleba_strains.living}})

@@ -1493,7 +1493,9 @@ extend_biology_prototypes({
     },
     subgroup = "biology-grass",
     order = "nullius-b",
-    stack_size = 5
+    stack_size = 5,
+    spoil_ticks = 60 * 60 * 60,
+    spoil_result = "nullius-culture-sludge"
   },
   {
     type = "item",
@@ -1504,7 +1506,9 @@ extend_biology_prototypes({
     }},
     subgroup = "biology-grass",
     order = "nullius-c",
-    stack_size = 5
+    stack_size = 5,
+    spoil_ticks = 30 * 60 * 60,
+    spoil_result = "nullius-culture-sludge"
   },
   {
     type = "item",
@@ -1515,7 +1519,9 @@ extend_biology_prototypes({
     }},
     subgroup = "biology-grass",
     order = "nullius-d",
-    stack_size = 100
+    stack_size = 100,
+    spoil_ticks = 10 * 60 * 60,
+    spoil_result = "nullius-culture-sludge"
   },
   {
     type = "item",
@@ -1534,7 +1540,9 @@ extend_biology_prototypes({
     },
     subgroup = "biology-grass",
     order = "nullius-e",
-    stack_size = 200
+    stack_size = 200,
+    spoil_ticks = 60 * 60 * 60,
+    spoil_result = "nullius-culture-sludge"
   },
   {
     type = "recipe",
@@ -1612,8 +1620,7 @@ extend_biology_prototypes({
       {type="fluid", name="nullius-protocell", amount=10},
       {type="fluid", name="nullius-amino-acids", amount=8},
       {type="fluid", name="nullius-bacteria", amount=1},
-      {type="item", name="nullius-sugar", amount=3},
-      {type="item", name="nullius-cellulose", amount=2}
+      {type="item", name="nullius-sugar", amount=3}
     },
     results = {
       {type="item", name="nullius-grass-progenitor", amount=1},
@@ -5597,15 +5604,14 @@ extend_biology_prototypes({
     name = "nullius-botany-pack",
     enabled = false,
     always_show_made_in = true,
-    categories = {"small-crafting"},
-    energy_required = 120,
+    categories = {"gleba-culture"},
+    energy_required = 30,
     ingredients = {
-      {type="item", name="nullius-grass-progenitor", amount=1},
-      {type="item", name="nullius-grass", amount=120},
-      {type="item", name="nullius-box-cellulose", amount=120}
+      {type="item", name="nullius-grass", amount=4},
+      {type="item", name="nullius-cellulose", amount=8}
     },
     results = {
-      {type = "item", name = "nullius-botany-pack", amount = 1}
+      {type = "item", name = "nullius-botany-pack", amount = 2}
     }
   },
   {

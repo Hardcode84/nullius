@@ -17,19 +17,23 @@ NANOTECHNOLOGY_1 = 'nullius-nanotechnology-1'
 STRAIN_ISOLATION = 'nullius-strain-isolation'
 STRAIN_SELECTION = 'nullius-strain-selection'
 BIOCHEMISTRY_2 = 'nullius-biochemistry-2'
+BIOCHEMISTRY_3 = 'nullius-biochemistry-3'
+BOTANY_1 = 'nullius-botany-1'
 BIOCHEMISTRY_PACK = 'nullius-biochemistry-pack'
 MICROBIOLOGY_PACK = 'nullius-microbiology-pack'
 # Energy Storage 4 keeps Biology 2's former industrial closure in Biochemistry 2, which adds
 # the third crusher that bio-harvesting needs.
 PREREQUISITES = {BIOLOGY_1: [BIOCHEMISTRY_1, NANOTECHNOLOGY_1],
                  BIOLOGY_2: [BIOLOGY_1, STRAIN_ISOLATION, STRAIN_SELECTION],
-                 BIOCHEMISTRY_2: [BIOLOGY_2, 'nullius-energy-storage-4', 'nullius-mineral-processing-3']}
+                 BIOCHEMISTRY_2: [BIOLOGY_2, 'nullius-energy-storage-4', 'nullius-mineral-processing-3'],
+                 BOTANY_1: [BIOLOGY_2]}
 # Single-layer Materials supplied the physics packs of the former bacteria genome; Barreling 4
 # and Filtration 2 the Nauvis industry of the former algae line.
 FORMER_PREREQUISITES = {BIOLOGY_1: [BIOCHEMISTRY_1, 'nullius-single-layer-materials'],
-                        BIOLOGY_2: [BIOLOGY_1, 'nullius-filtration-2', 'nullius-barreling-4']}
-PACKS = {BIOLOGY_1: [BIOCHEMISTRY_PACK, MICROBIOLOGY_PACK], BIOLOGY_2: [BIOCHEMISTRY_PACK, MICROBIOLOGY_PACK]}
-LINES = ['cyanobacteria', 'protist', 'algae']
+                        BIOLOGY_2: [BIOLOGY_1, 'nullius-filtration-2', 'nullius-barreling-4'],
+                        BOTANY_1: ['nullius-nitrogen-chemistry-3', 'nullius-mining-productivity-17']}
+PACKS = {name: [BIOCHEMISTRY_PACK, MICROBIOLOGY_PACK] for name in (BIOLOGY_1, BIOLOGY_2, BOTANY_1)}
+LINES = {'cyanobacteria': BIOLOGY_2, 'protist': BIOLOGY_2, 'algae': BIOLOGY_2, 'grass': BOTANY_1}
 LINE_ROLES = ['{}-breeding', '{}-propagation', '{}-screening', 'selected-{}-propagation', '{}-founding']
 # Cellulose needs solvent from Organic Chemistry 4 and bio-harvesting the third crusher; neither
 # is in the Gleba closure of Biology 2, so both open with Biochemistry 2.
@@ -37,7 +41,7 @@ RECIPE_UNLOCKS = {
     'nullius-protocell': BIOLOGY_1,
     'nullius-bacteria-genome': BIOLOGY_1,
     'nullius-bacteria': BIOLOGY_1,
-    **{'nullius-' + role.format(line): BIOLOGY_2 for line in LINES for role in LINE_ROLES},
+    **{'nullius-' + role.format(line): technology for line, technology in LINES.items() for role in LINE_ROLES},
     **{'nullius-' + name: BIOLOGY_2 for name in [
         'cyanobacteria-genome', 'cyanobacteria-progenitor', 'protist-genome', 'protist-progenitor',
         'algae-genome', 'algae-progenitor', 'selected-algae-breeding', 'algae-dormancy', 'algae-germination',
@@ -46,6 +50,12 @@ RECIPE_UNLOCKS = {
     **{'nullius-' + name: BIOCHEMISTRY_2 for name in [
         'bacteria-2', 'cellulose', 'box-cellulose', 'unbox-cellulose', 'composting-cellulose',
         'boxed-composting-cellulose', 'algae-spore', 'algae-spore-disposal']},
+    **{'nullius-' + name: BOTANY_1 for name in [
+        'grass-genome', 'grass-progenitor', 'grass', 'grass-dormancy', 'grass-germination', 'grass-cellulose-harvest',
+        'selected-grass-cellulose-harvest', 'botany-pack']},
+    # Seed harvesting runs in the third crusher, and seeded grass takes fertilizer.
+    **{'nullius-' + name: BIOCHEMISTRY_3 for name in [
+        'grass-2', 'grass-seed', 'boxed-grass-seed', 'box-grass-seed', 'unbox-grass-seed']},
 }
 
 

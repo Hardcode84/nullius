@@ -61,7 +61,10 @@ local function create_boxed_item(base_name, group, box_order,
       localised_name = {"item-name.nullius-box", localname},
       subgroup = "boxing-"..group,
       order = "nullius-"..box_order,
-      stack_size = box_stack
+      stack_size = box_stack,
+      -- A box keeps its contents' spoil clock, so boxing cannot preserve a living item.
+      spoil_ticks = item.spoil_ticks,
+      spoil_result = item.spoil_result and (BOXED_ITEM_MAPPING[item.spoil_result] or item.spoil_result)
     },
     {
       type = "recipe",

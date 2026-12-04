@@ -264,6 +264,40 @@ Upgrade from 0.0.7: a force that had researched Biology 2 has the line recipes a
 
 Boxed parity: no line stock, selected grade, genome or progenitor has a boxed item. Boxed cellulose moves with cellulose to Biochemistry 2.
 
+## Botany 1
+
+`gleba-botany-1`, Factorio 2.1.25 (4,214 assertions, tick 25,090): every Botany 1 recipe is locked at Biology 2 and open after Botany 1. Without electricity, from inputs aged to 40% of their spoil time and each case checked as it finishes:
+
+| Role | Batches | Result |
+|---|---:|---|
+| Bred origin of grass from algae on sand | 100 | Fresh grass at least once, in whole amounts; the returned algae and dead culture every batch; overgrowth within one per batch |
+| Propagation and selected propagation | 10 each | Stock at least as spoiled as its parent; reversion and overgrowth within one per batch |
+| Screening | 50 | Selected grass at least as spoiled as its parent; dead culture every batch |
+| Founding | 1 | Fresh grass from an aged progenitor |
+| Dormancy and germination | 1 each | Seeds and grass at least as spoiled as their input |
+| Harvests, botany pack, genome and progenitor | 1 each | Exact outputs |
+
+Grass, selected grass, seeds, boxed seeds, the genome and the progenitor held in a chest spoil into culture sludge. With boxes not spoiling, the boxed seed rows fail. `gleba-biology-2` runs on the same line runner with its former assertion count.
+
+| Check | Result |
+|---|---|
+| `gleba-botany-1.args` | Every Botany 1 recipe except Nauvis open cultivation is craftable on the Gleba boundary at Botany 1 without electricity or further research. At Biology 2 it requires Botany 1 |
+| `nauvis-botany-1.args` | With grass progenitors imported, open grass cultivation and the botany pack close at Botany 1 on the Nauvis boundary. At Biology 2 they require Botany 1 |
+| `nauvis-biochemistry-3.args` | With grass and algae progenitors imported, seed harvesting, its boxed recipe, seed unboxing and seeded grass cultivation close at Biochemistry 3. At Biochemistry 2 they require further research |
+| `check_gleba_breeding.py` | Grass joins the bred-versus-engineered comparison |
+| `check_biology_research.py` | Botany 1 requires Biology 2 instead of Nitrogen Chemistry 3 and Mining Productivity 17 and costs biochemistry and microbiology packs. Biochemistry 3 and Zoology 1 keep both former prerequisites directly, so every dependent keeps its former closure and gains only the Gleba strain research |
+| `check_life_root.py` | Holds with grass, selected grass, seeds and boxed seeds |
+
+| Line | Bred machine seconds | Engineered machine seconds | Bred rock | Engineered rock | Bred mat samples | Engineered mat samples |
+|---|---:|---:|---:|---:|---:|---:|
+| Grass | 27,688 | 124,811 | 1,004 | 2,825 | 988 | 3,440 |
+
+The former grass progenitor took cellulose, which on Gleba at Botany 1 comes only from grass harvest; the engineered origin dropped it so it does not need the line it founds. The former botany pack took boxed cellulose from Biochemistry 2 in an electric assembler; it now takes grass and cellulose in a bioreactor.
+
+Upgrade from 0.0.7: a force that had researched Botany 1 has the grass line recipes after loading.
+
+Boxed parity: grass stock and selected grass have no boxed item, so harvests have no boxed recipe. Boxed grass seed moves with seed harvesting to Biochemistry 3 and now spoils with its contents.
+
 ## Bioreactors
 
 `bioreactor-modes`, Factorio 2.1.24 (71 assertions, tick 900):

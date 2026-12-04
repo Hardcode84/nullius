@@ -1,0 +1,14 @@
+@tests/progression/nauvis-raw-boundary.args
+--technology
+nullius-botany-1
+--require-no-additional-technologies
+--available
+nullius-grass-progenitor
+--recipe
+nullius-grass=nullius-grass
+--recipe
+nullius-cellulose=nullius-grass-cellulose-harvest
+--craft
+nullius-grass
+--craft
+nullius-botany-pack

@@ -13584,59 +13584,6 @@ data:extend({
   },
   {
     type = "technology",
-    name = "nullius-botany-1",
-    order = "nullius-gf",
-    icon = ICONPATH .. "grass.png",
-    icon_size = 64,
-    effects = {
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-grass-genome"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-grass-progenitor"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-grass"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-grass-2"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-grass-seed"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-boxed-grass-seed"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-box-grass-seed"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-unbox-grass-seed"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-botany-pack"
-      }
-    },
-    unit = {
-      count = 8,
-      ingredients = {
-        {"nullius-biochemistry-pack", 1}, {"nullius-microbiology-pack", 2}
-      },
-      time = 600
-    },
-    prerequisites = {"nullius-nitrogen-chemistry-3", "nullius-mining-productivity-17"}
-  },
-  {
-    type = "technology",
     name = "nullius-ecology-2",
     order = "nullius-gg",
 	  icons = {
@@ -13853,6 +13800,26 @@ data:extend({
     effects = {
       {
         type = "unlock-recipe",
+        recipe = "nullius-grass-2"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-grass-seed"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-boxed-grass-seed"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-box-grass-seed"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-unbox-grass-seed"
+      },
+      {
+        type = "unlock-recipe",
         recipe = "nullius-grass-seed-milling"
       },
       {
@@ -13892,7 +13859,8 @@ data:extend({
       },
       time = 600
     },
-    prerequisites = {"nullius-botany-1", "nullius-biochemistry-2", "nullius-experimental-chemistry-2"}
+    prerequisites = {"nullius-botany-1", "nullius-biochemistry-2", "nullius-experimental-chemistry-2",
+      "nullius-nitrogen-chemistry-3", "nullius-mining-productivity-17"}
   },
   {
     type = "technology",
@@ -13996,7 +13964,8 @@ data:extend({
       },
       time = 600
     },
-    prerequisites = {"nullius-botany-1", "nullius-volcanism-2"}
+    prerequisites = {"nullius-botany-1", "nullius-volcanism-2", "nullius-nitrogen-chemistry-3",
+      "nullius-mining-productivity-17"}
   },
   {
     type = "technology",

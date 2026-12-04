@@ -4,23 +4,26 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from check_biology_research import (BIOCHEMISTRY_1, BIOCHEMISTRY_2, BIOLOGY_1, BIOLOGY_2, FORMER_PREREQUISITES,
-                                    NANOTECHNOLOGY_1, PACKS, PREREQUISITES, RECIPE_UNLOCKS, STRAIN_ISOLATION,
-                                    STRAIN_SELECTION, violations)
+from check_biology_research import (BIOCHEMISTRY_1, BIOCHEMISTRY_2, BIOCHEMISTRY_3, BIOLOGY_1, BIOLOGY_2, BOTANY_1,
+                                    FORMER_PREREQUISITES, NANOTECHNOLOGY_1, PACKS, PREREQUISITES, RECIPE_UNLOCKS,
+                                    STRAIN_ISOLATION, STRAIN_SELECTION, violations)
 
 SINGLE_LAYER = 'nullius-single-layer-materials'
 FILTRATION = 'nullius-filtration-2'
 BARRELING = 'nullius-barreling-4'
 NITROGEN = 'nullius-nitrogen-chemistry-3'
+MINING = 'nullius-mining-productivity-17'
 
 
 def tree():
     # Energy Storage 4 carries the former industrial closure into Biochemistry 2; Nitrogen
-    # Chemistry 3 keeps Barreling 4 directly.
+    # Chemistry 3 keeps Barreling 4 directly; Biochemistry 3 keeps Botany 1's former
+    # prerequisites directly.
     parents = {BIOCHEMISTRY_1: [], NANOTECHNOLOGY_1: [], SINGLE_LAYER: [NANOTECHNOLOGY_1],
                FILTRATION: [SINGLE_LAYER], BARRELING: [], STRAIN_ISOLATION: [BIOCHEMISTRY_1],
                STRAIN_SELECTION: [STRAIN_ISOLATION], 'nullius-energy-storage-4': [FILTRATION, BARRELING],
-               'nullius-mineral-processing-3': [], **PREREQUISITES, NITROGEN: [BIOLOGY_2, FILTRATION, BARRELING]}
+               'nullius-mineral-processing-3': [], **PREREQUISITES, NITROGEN: [BIOLOGY_2, FILTRATION, BARRELING],
+               MINING: [], BIOCHEMISTRY_3: [BOTANY_1, BIOCHEMISTRY_2, NITROGEN, MINING]}
     technologies = {name: {'name': name, 'prerequisites': list(prerequisites), 'effects': [],
                            'unit': {'count': 1, 'time': 1, 'ingredients': [[pack, 1] for pack in PACKS.get(name, [])]}}
                     for name, prerequisites in parents.items()}
@@ -55,6 +58,18 @@ class BiologyResearchTest(unittest.TestCase):
         technologies = tree()
         technologies[BIOLOGY_1]['effects'].append({'type': 'unlock-recipe', 'recipe': 'nullius-cellulose'})
         self.assertIn(f'nullius-cellulose: expected {BIOCHEMISTRY_2}, found {sorted([BIOCHEMISTRY_2, BIOLOGY_1])}',
+                      violations(technologies))
+
+    def test_dependent_losing_botany_1_former_prerequisite_is_rejected(self):
+        technologies = tree()
+        technologies[BIOCHEMISTRY_3]['prerequisites'] = [BOTANY_1, BIOCHEMISTRY_2, NITROGEN]
+        self.assertIn(f"{BIOCHEMISTRY_3} closure: lost {[MINING]}, gained {sorted([STRAIN_ISOLATION, STRAIN_SELECTION])}",
+                      violations(technologies))
+
+    def test_seed_harvest_at_botany_1_is_rejected(self):
+        technologies = tree()
+        technologies[BOTANY_1]['effects'].append({'type': 'unlock-recipe', 'recipe': 'nullius-grass-seed'})
+        self.assertIn(f'nullius-grass-seed: expected {BIOCHEMISTRY_3}, found {sorted([BIOCHEMISTRY_3, BOTANY_1])}',
                       violations(technologies))
 
     def test_spore_harvest_at_biology_2_is_rejected(self):
