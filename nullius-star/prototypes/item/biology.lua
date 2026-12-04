@@ -1611,7 +1611,7 @@ extend_biology_prototypes({
       {type="item", name="nullius-grass-genome", amount=1},
       {type="fluid", name="nullius-protocell", amount=10},
       {type="fluid", name="nullius-amino-acids", amount=8},
-      {type="fluid", name="nullius-fatty-acids", amount=5},
+      {type="fluid", name="nullius-bacteria", amount=1},
       {type="item", name="nullius-sugar", amount=3},
       {type="item", name="nullius-cellulose", amount=2}
     },
@@ -2541,7 +2541,7 @@ extend_biology_prototypes({
       {type="item", name="nullius-worm-genome", amount=1},
       {type="fluid", name="nullius-protocell", amount=15},
       {type="fluid", name="nullius-amino-acids", amount=20},
-      {type="fluid", name="nullius-oil", amount=10},
+      {type="fluid", name="nullius-bacteria", amount=1},
       {type="item", name="nullius-sugar", amount=8}
     },
     results = {
@@ -3107,7 +3107,7 @@ extend_biology_prototypes({
       {type="item", name="nullius-tree-genome", amount=1},
       {type="fluid", name="nullius-protocell", amount=18},
       {type="fluid", name="nullius-amino-acids", amount=12},
-      {type="fluid", name="nullius-oil", amount=15},
+      {type="fluid", name="nullius-bacteria", amount=1},
       {type="item", name="nullius-sugar", amount=5},
       {type="item", name="nullius-rubber", amount=3},
       {type="item", name="nullius-cellulose", amount=25}
@@ -3786,7 +3786,7 @@ extend_biology_prototypes({
       {type="item", name="nullius-fish-genome", amount=1},
       {type="fluid", name="nullius-protocell", amount=18},
       {type="fluid", name="nullius-amino-acids", amount=25},
-      {type="fluid", name="nullius-oil", amount=50},
+      {type="fluid", name="nullius-bacteria", amount=1},
       {type="item", name="nullius-calcium", amount=2},
       {type="item", name="nullius-sugar", amount=10}
     },
@@ -4265,7 +4265,7 @@ extend_biology_prototypes({
       {type="item", name="nullius-arthropod-genome", amount=1},
       {type="fluid", name="nullius-protocell", amount=25},
       {type="fluid", name="nullius-amino-acids", amount=30},
-      {type="fluid", name="nullius-oil", amount=25},
+      {type="fluid", name="nullius-bacteria", amount=1},
       {type="item", name="nullius-plastic", amount=3},
       {type="item", name="nullius-graphene", amount=1},
       {type="item", name="nullius-sugar", amount=8},

@@ -180,19 +180,20 @@ Boxed parity: biochemistry packs, microbiology packs and domesticated culture ha
 
 ## Strain Isolation
 
-`gleba-strain-isolation`, Factorio 2.1.25 (1,872 assertions, tick 9,890): at Strain Isolation every recipe it unlocks is open. Without electricity, ten batches of each enrichment run from half-spoiled wild culture and ten of each propagation from a half-spoiled strain, in flotation cell and hydro plant bioreactors. Each gives its strain at least once and only in whole product amounts, and overgrowth strain at most once per batch. Enriched strain is fresher than its inputs; propagated strain is at least as spoiled as its parent. One batch each of enriched chemosynthesis, sulfate reduction and methanogenesis in chemical plant bioreactors, aerobic sulfur oxidation, iron biomineralization and the strain microbiology pack in flotation cells, phototroph goop in a hydro plant, and sterilization in a nutrient furnace finishes with exact outputs; sterilization leaves nothing. Sterilization is the only recipe that accepts overgrowth strain. Spoiled stock:
+`gleba-strain-isolation`, Factorio 2.1.25 (6,771 assertions, tick 9,890): at Strain Isolation every recipe it unlocks is open. Without electricity, ten batches of each enrichment run from half-spoiled wild culture and ten of each propagation from a half-spoiled strain, in flotation cell and hydro plant bioreactors. Each gives its strain at least once and only in whole product amounts, and overgrowth strain at most once per batch. Enriched strain is fresher than its inputs; propagated strain is at least as spoiled as its parent. One batch each of enriched chemosynthesis, sulfate reduction and methanogenesis in chemical plant bioreactors, aerobic sulfur oxidation, iron biomineralization and the strain microbiology pack in flotation cells, phototroph goop in a hydro plant, and sterilization in a nutrient furnace finishes with exact outputs; sterilization leaves nothing. Sterilization is the only recipe that accepts overgrowth strain. Spoiled stock:
 
 | Holder | Start | End |
 |---|---|---|
 | Chest | 1 overgrowth, 1 wild culture, 3 domesticated culture, 5 iron plates | 3 overgrowth, 3 domesticated culture, 5 iron plates |
 | Chest | 1 overgrowth, 3 domesticated culture | 3 overgrowth, 2 domesticated culture |
+| Chest | 1 overgrowth, 1 cyanobacteria, 1 cyanobacteria progenitor, 2 algae spores | 3 overgrowth, 1 cyanobacteria progenitor, 2 algae spores |
 | Chest with two slots | 100 overgrowth, 1 wild culture | 200 overgrowth, full |
 | Belt | 1 overgrowth, 1 wild culture | 3 overgrowth |
 | Character, car trunk | 1 overgrowth, 1 wild culture | Unchanged |
 | Ground, enrichment output slot | Overgrowth | Unchanged |
 | Chest | 1 sulfur oxidizer | 1 overgrowth |
 
-With the trigger route disabled every chest and belt overgrowth row fails and the other rows pass. With fresh stock moved from enrichment to propagation, all ten age checks fail.
+With the trigger route disabled every chest and belt overgrowth row fails and the other rows pass. With line stock removed from the infection targets the cyanobacteria row fails. With fresh stock moved from enrichment to propagation, all ten age checks fail.
 
 | Contract | Result |
 |---|---|
@@ -292,7 +293,7 @@ The energy bound counts every machine in the marginal manifest at its ordinary p
 | Surface conditions | Oxygen void, sulfur dioxide void, and electricity generators fail on Gleba; mat culture fails elsewhere; no biology recipe has a surface condition |
 | Electricity | Every ground production closure on Gleba rejects electricity-required executors, as `vulcanus-launch-closure.args` |
 | Seeds | On the Nauvis boundary without imports, no living product closes; with declared wild culture, the ordinary biology chain closes at its research |
-| Life root | A release check over resolved prototypes: every recipe with a living product has a living ingredient, except wild culture isolation |
+| Life root | `check_life_root.py` over the exported living set: every recipe with a living product has a living ingredient, except wild culture isolation, and no non-living item spoils into a living one. Every listed living name must be a prototype. The grass, worm, tree, fish and arthropod progenitors failed it, made from genome, protocells and culture extracts alone; each now takes engineered bacteria as its chassis |
 | Oxygen | Every Gleba recipe that makes oxygen has a sink that closes on the Gleba boundary at its research |
 | Breeding cost | For each transition, the bred origin's expected cost per new stock, from its exact probabilities, is below the engineered origin's in machine time and fixed carbon |
 | Selected yield | Selected propagation returns more stock per feed than base propagation after drift |

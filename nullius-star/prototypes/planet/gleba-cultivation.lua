@@ -628,3 +628,6 @@ recipe(biology_2, "cyanobacteria-cultivation", "ore-flotation", 20,
 recipe(biology_2, "protist-cultivation", "ore-flotation", 20,
   {{"seawater", 600}, {"wastewater", 300}, {"protist-progenitor", 1}},
   {{"protist", 6, FOUNDED}, {"carbon-dioxide", 100}})
+
+-- Release checks read the living set from the resolved prototypes.
+data:extend({{type = "mod-data", name = "nullius-living", data = gleba_strains.living}})

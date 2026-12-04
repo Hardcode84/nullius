@@ -384,7 +384,7 @@ spoil effect.
 | Rule | Value |
 |---|---|
 | Trigger source | The spoil trigger's source is the holding entity. On the ground it is the item entity only when the item has a spoil result, which every contaminant has |
-| Infection target | Wild and domesticated culture, the native strains and the selected sulfur oxidizer |
+| Infection target | Active stock: wild and domesticated culture, the native strains, the stock of every line and every selected grade. Dormant forms, progenitors and contaminants are not targets |
 | Growth bound | A full chest, or a belt with no room at the back of any lane, stops growth. A character, vehicle, inserter hand, machine or the ground holds a contaminant unchanged |
 | Spread | Infection stays in its holder. A contaminant never moves between holders by itself |
 | Sterilization | A furnace sterilizes any contaminant for its fuel and returns nothing; on Gleba that is a nutrient furnace burning goop. A dead-culture product would digest into goop and make growth a carbon source |
@@ -449,7 +449,7 @@ The second part replaces the existing Nauvis biology research with this branch.
 
 | Rule | Value |
 |---|---|
-| Life root | Every recipe with a living product has a living ingredient, except wild culture isolation from mat samples. A release check over resolved prototypes enforces it. Contaminant growth is a spoil effect of a living item |
+| Life root | Living items are active stock, contaminants, progenitors, dormant forms, engineered bacteria and their packaged forms. Every recipe with a living product has a living ingredient, except wild culture isolation from mat samples, and no non-living item spoils into a living one. A release check over resolved prototypes enforces it. Contaminant growth is a spoil effect of a living item |
 | Living items | Wild and domesticated culture, strains, selected grades, cyanobacteria, protists, engineered bacteria, progenitors, organism stock, dormant forms and contaminants. Genomes, protocells, extracts and harvest products are not living |
 | Gate | Sequencing reads wild culture; engineered bacteria and every progenitor take a living chassis, so every line traces back to Gleba mats |
 | Self-replication | Propagation alone ages out. Founding, the engineered origin, needs no wild culture and keeps a line running anywhere; on Gleba, enrichment and bred origins are cheaper |

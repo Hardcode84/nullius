@@ -1,7 +1,8 @@
 -- given: Strain Isolation and Nutrient Technology with their prerequisites; declared goop, wild
 --   culture, strains, ferric concentrate, iron sulfide, gypsum, digestate, crushed ferric rock,
---   sulfur, glass, overgrowth strain and the fluids each recipe takes; gleba-strain-isolation.args
---   proves every unlocked recipe closes on Gleba without electricity.
+--   sulfur, glass, overgrowth strain, cyanobacteria, its progenitor, algae spores and the fluids
+--   each recipe takes; gleba-strain-isolation.args proves every unlocked recipe closes on Gleba
+--   without electricity.
 -- place: flotation cell, chemical plant and hydro plant bioreactors and a nutrient furnace on
 --   cleared Gleba ground; then chests, a belt, a character, a car and loose ground holding
 --   overgrowth strain beside living and non-living items, and a chest holding one strain.
@@ -16,8 +17,8 @@
 --   least as spoiled as its parent. The strain recipes and the strain panel give their declared
 --   outputs; sterilization, the only recipe that accepts overgrowth strain, leaves nothing.
 --   A spoiled strain becomes overgrowth strain. A spoiled overgrowth strain in a chest or on a
---   belt adds one copy and turns one wild or domesticated culture there into overgrowth
---   strain, never a non-living item; a full chest stops growth; in a character, a car, a
+--   belt adds one copy and turns one wild or domesticated culture or line stock there into
+--   overgrowth strain, never a non-living item, a dormant form or a progenitor; a full chest stops growth; in a character, a car, a
 --   machine or on the ground it stays single.
 local research = require("__nullius-star__/scripts/research")
 local batches = require("__nullius-star__/scenarios/gleba-batches")
@@ -138,6 +139,11 @@ local function place_holders(surface)
     {[OVERGROWTH] = 3, [WILD] = 0, [DOMESTICATED] = 3, ["nullius-iron-plate"] = 5})
   chest(10, {{name = OVERGROWTH, count = 1}, {name = DOMESTICATED, count = 3}},
     {[OVERGROWTH] = 3, [DOMESTICATED] = 2})
+  -- Line stock is infected; its dormant form and progenitor are not growing.
+  chest(54, {{name = OVERGROWTH, count = 1}, {name = "nullius-algae-spore", count = 2},
+    {name = "nullius-cyanobacteria-progenitor", count = 1}, {name = "nullius-cyanobacteria", count = 1}},
+    {[OVERGROWTH] = 3, ["nullius-algae-spore"] = 2, ["nullius-cyanobacteria-progenitor"] = 1,
+      ["nullius-cyanobacteria"] = 0})
   -- Two slots: a full overgrowth stack and one wild culture. The spoiled stack converts the
   -- culture, then grows only into the room that leaves.
   chest(16, {{name = OVERGROWTH, count = 100}, {name = WILD, count = 1}}, {[OVERGROWTH] = 200, [WILD] = 0}, 3)
