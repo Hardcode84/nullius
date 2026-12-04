@@ -553,15 +553,14 @@ local function with(first, list)
 end
 -- Every line role except the bred origin and the engineered origin; spec names the line,
 -- its research, bioreactor category, propagation time, feed, the selection input and the
--- gas it makes.
+-- fluids that propagation and founding release.
 local function line_roles(spec)
   local name, selected, technology = spec.name, "selected-" .. spec.name, spec.technology
   -- Screening passes on its stock's age too.
   assert_lasting(spec.feed, name)
   assert_lasting({spec.selection}, name)
-  local gas = spec.gas
   local function results(list)
-    if gas then list[#list + 1] = gas end
+    for _, entry in ipairs(spec.releases) do list[#list + 1] = entry end
     return list
   end
   recipe(technology, name .. "-propagation", spec.category, spec.time, with({name, 1}, spec.feed),
@@ -590,7 +589,7 @@ recipe(biology_2, "cyanobacteria-breeding", "gleba-culture", 16,
   {{"cyanobacteria", 1, BRED}, {"purple-phototroph", 2}, {"culture-sludge", 2}, {"overgrowth-strain", 1, CONTAMINATED}})
 engineered("cyanobacteria")
 line_roles{name = "cyanobacteria", technology = biology_2, category = "gleba-culture", time = 8,
-  feed = {{"carbon-dioxide", 10}, {"water", 10}}, selection = {"oxygen", 20}, gas = {"oxygen", 10},
+  feed = {{"carbon-dioxide", 10}, {"water", 10}}, selection = {"oxygen", 20}, releases = {{"oxygen", 10}},
   founding = {{"carbon-dioxide", 20}, {"water", 20}}}
 
 -- Endosymbiosis: a methanogen host engulfs a phototroph symbiont on goop. Protists then
@@ -602,7 +601,7 @@ recipe(biology_2, "protist-breeding", "gleba-culture", 16,
     {"overgrowth-strain", 1, CONTAMINATED}})
 engineered("protist")
 line_roles{name = "protist", technology = biology_2, category = "gleba-culture", time = 8,
-  feed = {{"digestate", 2}, {"water", 10}}, selection = {"digestate", 4},
+  feed = {{"digestate", 2}, {"water", 10}}, selection = {"digestate", 4}, releases = {},
   founding = {{"nutrient-goop", 2}, {"water", 20}}}
 
 -- Plastid capture: a protist keeps a cyanobacterium. Algae grow in hydro plants on carbon
@@ -612,7 +611,7 @@ recipe(biology_2, "algae-breeding", "nullius-water-treatment", 16,
   {{"protist", 2}, {"cyanobacteria", 2}, {"carbon-dioxide", 40}, {"water", 20}},
   {{"algae", 1, BRED}, {"protist", 1}, {"cyanobacteria", 1}, {"culture-sludge", 2}, {"overgrowth-strain", 1, CONTAMINATED}})
 line_roles{name = "algae", technology = biology_2, category = "nullius-water-treatment", time = 8,
-  feed = algae_feed, selection = {"carbon-dioxide", 20}, gas = {"oxygen", 10},
+  feed = algae_feed, selection = {"carbon-dioxide", 20}, releases = {{"oxygen", 10}},
   founding = {{"carbon-dioxide", 20}, {"water", 20}}}
 -- Selected grades of both parents capture plastids more often.
 recipe(biology_2, "selected-algae-breeding", "nullius-water-treatment", 16,
@@ -661,7 +660,7 @@ recipe(botany_1, "grass-breeding", "nullius-water-treatment", 16,
   {{"algae", 4}, {"sand", 4}, {"carbon-dioxide", 40}, {"water", 20}},
   {{"grass", 1, BRED}, {"algae", 2}, {"culture-sludge", 2}, {"overgrowth-strain", 1, CONTAMINATED}})
 line_roles{name = "grass", technology = botany_1, category = "nullius-water-treatment", time = 8,
-  feed = {{"sand", 1}, {"carbon-dioxide", 10}, {"ammonia", 5}}, selection = {"sand", 4}, gas = {"oxygen", 10},
+  feed = {{"sand", 1}, {"carbon-dioxide", 10}, {"ammonia", 5}}, selection = {"sand", 4}, releases = {{"oxygen", 10}},
   founding = {{"carbon-dioxide", 20}, {"water", 20}}}
 recipe(botany_1, "grass-dormancy", "gleba-culture", 4, {{"grass", 4}}, {{"grass-seed", 3}})
 recipe(botany_1, "grass-germination", "nullius-water-treatment", 8,
@@ -698,7 +697,7 @@ recipe(zoology_1, "worm-breeding", "gleba-culture", 16,
   {{"worm", 1, BRED}, {"protist", 2}, {"culture-sludge", 2}, {"overgrowth-strain", 1, CONTAMINATED}})
 line_roles{name = "worm", technology = zoology_1, category = "gleba-culture", time = 8,
   feed = {{"digestate", 2}, {"sand", 1}, {"oxygen", 10}}, selection = {"digestate", 4},
-  gas = {"carbon-dioxide", 10}, founding = {{"digestate", 2}, {"oxygen", 20}, {"water", 20}}}
+  releases = {{"carbon-dioxide", 10}}, founding = {{"digestate", 2}, {"oxygen", 20}, {"water", 20}}}
 recipe(zoology_1, "worm-egg-laying", "gleba-culture", 4, {{"worm", 4}}, {{"worm-egg", 3}})
 recipe(zoology_1, "worm-hatching", "gleba-culture", 8,
   {{"worm-egg", 2}, {"digestate", 1}, {"oxygen", 10}}, {{"worm", 2}, {"carbon-dioxide", 5}})
@@ -708,8 +707,7 @@ recipe(zoology_1, "selected-worm-amino-harvest", "gleba-culture", 8, {{"selected
   {{"amino-acids", 70}})
 
 -- Botany 2 breeds trees from grass on stone after Physics, as lignin let plants grow tall.
--- Trees grow on soil that worms have worked into digestate; live worms would pass their
--- age on. Trees are harvested for wood and wood chips and made into the dendrology pack;
+-- Trees grow on digestate, the soil worms leave, so Botany 2 needs no worms. Trees are harvested for wood and wood chips and made into the dendrology pack;
 -- seeds are their dormant form.
 local botany_2 = {
   type = "technology", name = "nullius-botany-2", order = "nullius-gh",
@@ -736,7 +734,7 @@ recipe(botany_2, "tree-breeding", "nullius-water-treatment", 16,
   {{"grass", 4}, {"stone", 4}, {"carbon-dioxide", 40}, {"water", 20}},
   {{"tree", 1, BRED}, {"grass", 2}, {"culture-sludge", 2}, {"overgrowth-strain", 1, CONTAMINATED}})
 line_roles{name = "tree", technology = botany_2, category = "nullius-water-treatment", time = 8,
-  feed = {{"digestate", 2}, {"carbon-dioxide", 10}, {"ammonia", 5}}, selection = {"stone", 4}, gas = {"oxygen", 10},
+  feed = {{"digestate", 2}, {"carbon-dioxide", 10}, {"ammonia", 5}}, selection = {"stone", 4}, releases = {{"oxygen", 10}},
   founding = {{"carbon-dioxide", 20}, {"water", 20}}}
 recipe(botany_2, "tree-dormancy", "gleba-culture", 4, {{"tree", 2}}, {{"tree-seed", 3}})
 recipe(botany_2, "tree-germination", "nullius-water-treatment", 8,
@@ -753,6 +751,43 @@ local worked_soil = {{"worm", 1}, {"carbon-dioxide", 10}, {"ammonia", 5}}
 assert_lasting(worked_soil, "tree")
 recipe(nil, "worked-soil-tree-propagation", "nullius-water-treatment", 8, with({"tree", 1}, worked_soil),
   {{"tree", 4, PROPAGATED}, {"overgrowth-strain", 1, PROPAGATION_OVERGROWTH}, {"oxygen", 10}})
+
+-- Zoology 2 breeds fish from worms on limestone after Physics, as calcium carbonate built
+-- the first bones. Fish swim in tank water that they return; they eat algae and worms, so
+-- the fish line stays only as young as the lines that feed it. Fish are harvested for oil
+-- and amino acids and made into the ichthyology pack; eggs are their dormant form.
+local zoology_2 = {
+  type = "technology", name = "nullius-zoology-2", order = "nullius-gh",
+  icon = "__base__/graphics/icons/fish.png", icon_size = 64,
+  prerequisites = {zoology_1.name, "nullius-physics"}, effects = {},
+  unit = {count = 30, time = 40, ingredients = {
+    {"nullius-microbiology-pack", 1}, {"nullius-nematology-pack", 1},
+  }},
+}
+data:extend({zoology_2})
+-- Fish and egg disposal need the third crusher, so they open with Biochemistry 6.
+for _, name in ipairs({"fish-genome", "fish-progenitor", "fish", "fish-2", "ichthyology-pack"}) do
+  unlock(zoology_2, "nullius-" .. name)
+end
+data:extend({{
+  type = "item", name = "nullius-selected-fish",
+  icons = {{icon = "__base__/graphics/icons/fish.png", icon_size = 64, tint = {r = 1, g = 0.85, b = 0.5}}},
+  subgroup = "biology-material", order = "nullius-g-selected-fish", stack_size = 50,
+  spoil_result = "nullius-culture-sludge", spoil_ticks = LINE_LIFETIME,
+}})
+recipe(zoology_2, "fish-breeding", "gleba-culture", 16,
+  {{"worm", 4}, {"limestone", 4}, {"oxygen", 20}, {"water", 20}},
+  {{"fish", 1, BRED}, {"worm", 2}, {"culture-sludge", 2}, {"overgrowth-strain", 1, CONTAMINATED}})
+line_roles{name = "fish", technology = zoology_2, category = "gleba-culture", time = 8,
+  feed = {{"algae", 1}, {"worm", 1}, {"oxygen", 10}, {"water", 20}}, selection = {"limestone", 4},
+  releases = {{"carbon-dioxide", 10}, {"water", 15}}, founding = {{"oxygen", 20}, {"water", 20}}}
+recipe(zoology_2, "fish-spawning", "gleba-culture", 4, {{"fish", 4}}, {{"fish-egg", 3}})
+recipe(zoology_2, "fish-hatching", "gleba-culture", 8,
+  {{"fish-egg", 2}, {"oxygen", 10}, {"water", 10}}, {{"fish", 2}, {"carbon-dioxide", 5}})
+recipe(zoology_2, "fish-oil-harvest", "gleba-culture", 8, {{"fish", 3}}, {{"oil", 40}, {"amino-acids", 20}})
+-- Selected fish store more fat.
+recipe(zoology_2, "selected-fish-oil-harvest", "gleba-culture", 8, {{"selected-fish", 3}},
+  {{"oil", 70}, {"amino-acids", 20}})
 
 -- Release checks read the living set from the resolved prototypes.
 data:extend({{type = "mod-data", name = "nullius-living", data = gleba_strains.living}})

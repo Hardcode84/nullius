@@ -24,6 +24,9 @@ ZOOLOGY_1 = 'nullius-zoology-1'
 BOTANY_2 = 'nullius-botany-2'
 BIOCHEMISTRY_5 = 'nullius-biochemistry-5'
 BOTANY_PACK = 'nullius-botany-pack'
+ZOOLOGY_2 = 'nullius-zoology-2'
+BIOCHEMISTRY_6 = 'nullius-biochemistry-6'
+NEMATOLOGY_PACK = 'nullius-nematology-pack'
 BIOCHEMISTRY_PACK = 'nullius-biochemistry-pack'
 MICROBIOLOGY_PACK = 'nullius-microbiology-pack'
 # Energy Storage 4 keeps Biology 2's former industrial closure in Biochemistry 2, which adds
@@ -33,7 +36,8 @@ PREREQUISITES = {BIOLOGY_1: [BIOCHEMISTRY_1, NANOTECHNOLOGY_1],
                  BIOCHEMISTRY_2: [BIOLOGY_2, 'nullius-energy-storage-4', 'nullius-mineral-processing-3'],
                  BOTANY_1: [BIOLOGY_2],
                  ZOOLOGY_1: [BIOLOGY_2],
-                 BOTANY_2: [BOTANY_1, 'nullius-physics']}
+                 BOTANY_2: [BOTANY_1, 'nullius-physics'],
+                 ZOOLOGY_2: [ZOOLOGY_1, 'nullius-physics']}
 # Single-layer Materials supplied the physics packs of the former bacteria genome; Barreling 4
 # and Filtration 2 the Nauvis industry of the former algae line.
 FORMER_PREREQUISITES = {BIOLOGY_1: [BIOCHEMISTRY_1, 'nullius-single-layer-materials'],
@@ -42,11 +46,12 @@ FORMER_PREREQUISITES = {BIOLOGY_1: [BIOCHEMISTRY_1, 'nullius-single-layer-materi
                         ZOOLOGY_1: [BOTANY_1, 'nullius-volcanism-2', 'nullius-nitrogen-chemistry-3',
                                     'nullius-mining-productivity-17'],
                         BOTANY_2: [ZOOLOGY_1, 'nullius-solar-thermal-power-3', BOTANY_1, 'nullius-nitrogen-chemistry-3',
-                                   'nullius-mining-productivity-17']}
+                                   'nullius-mining-productivity-17'],
+                        ZOOLOGY_2: ['nullius-sensors-4', BIOCHEMISTRY_4]}
 PACKS = {**{name: [BIOCHEMISTRY_PACK, MICROBIOLOGY_PACK] for name in (BIOLOGY_1, BIOLOGY_2, BOTANY_1, ZOOLOGY_1)},
-         BOTANY_2: [MICROBIOLOGY_PACK, BOTANY_PACK]}
+         BOTANY_2: [MICROBIOLOGY_PACK, BOTANY_PACK], ZOOLOGY_2: [MICROBIOLOGY_PACK, NEMATOLOGY_PACK]}
 LINES = {'cyanobacteria': BIOLOGY_2, 'protist': BIOLOGY_2, 'algae': BIOLOGY_2, 'grass': BOTANY_1, 'worm': ZOOLOGY_1,
-         'tree': BOTANY_2}
+         'tree': BOTANY_2, 'fish': ZOOLOGY_2}
 LINE_ROLES = ['{}-breeding', '{}-propagation', '{}-screening', 'selected-{}-propagation', '{}-founding']
 # Cellulose needs solvent from Organic Chemistry 4 and bio-harvesting the third crusher; neither
 # is in the Gleba closure of Biology 2, so both open with Biochemistry 2.
@@ -83,6 +88,11 @@ RECIPE_UNLOCKS = {
     **{'nullius-' + name: BIOCHEMISTRY_5 for name in [
         'tree-2', 'wood', 'wood-chip', 'tree-seed-harvest', 'boxed-wood', 'boxed-wood-chipping', 'composting-wood',
         'boxed-composting-wood', 'worked-soil-tree-propagation']},
+    **{'nullius-' + name: ZOOLOGY_2 for name in [
+        'fish-genome', 'fish-progenitor', 'fish', 'fish-2', 'fish-spawning', 'fish-hatching', 'fish-oil-harvest',
+        'selected-fish-oil-harvest', 'ichthyology-pack']},
+    # Fish and egg disposal run in the third crusher.
+    **{'nullius-' + name: BIOCHEMISTRY_6 for name in ['fish-disposal', 'fish-egg-disposal']},
 }
 
 

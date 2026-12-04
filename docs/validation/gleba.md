@@ -382,6 +382,39 @@ Boxed parity: tree stock, selected trees and seeds have no boxed item, so harves
 | `nauvis-biochemistry-5.args` | Also closes worked-soil propagation on Nauvis at Biochemistry 5 |
 | Data stage | A propagation feed or screening input that spoils must be another line's stock |
 
+## Zoology 2
+
+`gleba-zoology-2`, Factorio 2.1.25 (4,383 assertions, tick 25,090): every Zoology 2 recipe is locked at Zoology 1 and Physics and open after Zoology 2. Without electricity, from inputs aged to 40% of their spoil time and each case checked as it finishes:
+
+| Role | Batches | Result |
+|---|---:|---|
+| Bred origin of fish from worms on limestone | 100 | Fresh fish at least once, in whole amounts; the returned worms and dead culture every batch; overgrowth within one per batch |
+| Propagation and selected propagation on fresh algae and worms | 10 each | Stock at least a third as spoiled as its parent and fresher than it; reversion and overgrowth within one per batch |
+| Screening on limestone | 50 | Selected fish at least as spoiled as their parent; dead culture every batch |
+| Founding | 1 | Fresh fish from an aged progenitor |
+| Spawning and hatching | 1 each | Eggs and fish at least as spoiled as their input |
+| Harvests, ichthyology pack, genome and progenitor | 1 each | Exact outputs |
+
+Fish, selected fish, eggs, the genome and the progenitor held in a chest spoil into culture sludge. With digestate in place of algae and worms in the propagation feed, both propagation age checks fail: fish 41.5% spoiled.
+
+| Check | Result |
+|---|---|
+| `gleba-zoology-2.args` | Every Zoology 2 recipe except Nauvis open cultivation is craftable on the Gleba boundary at Zoology 2 without electricity or further research. At Zoology 1 it requires Zoology 2 and Physics |
+| `nauvis-zoology-2.args` | With fish, worm and algae progenitors imported, open fish cultivation, seeded fish and the ichthyology pack close at Zoology 2 on the Nauvis boundary. At Zoology 1 they require Zoology 2 and its closure |
+| `nauvis-biochemistry-6.args` | Fish and egg disposal close at Biochemistry 6. At Biochemistry 5 they require Biochemistry 6 and its closure |
+| `check_gleba_breeding.py` | Fish join the bred-versus-engineered comparison; both routes take worms from the same propagated worm line |
+| `check_biology_research.py` | Zoology 2 requires Zoology 1 and Physics instead of Sensors 4 and Biochemistry 4, and costs microbiology and nematology packs. Biochemistry 6 keeps Sensors 4. Every dependent keeps its former closure and gains only the Gleba strain research |
+
+| Line | Bred machine seconds | Engineered machine seconds | Bred rock | Engineered rock | Bred mat samples | Engineered mat samples |
+|---|---:|---:|---:|---:|---:|---:|
+| Fish | 57,226 | 221,175 | 2,256 | 5,042 | 2,838 | 5,932 |
+
+The fish progenitor took metallic calcium, which needs an electrolyzer; it now takes limestone. The former ichthyology pack took a progenitor, fish and wastewater in an electric assembler; it now takes fish and oil in a bioreactor.
+
+Upgrade from 0.0.7: a force that had researched Zoology 2 has the fish line recipes after loading.
+
+Boxed parity: fish stock, selected fish and eggs have no boxed item, so harvests have no boxed recipe.
+
 ## Bioreactors
 
 `bioreactor-modes`, Factorio 2.1.24 (71 assertions, tick 900):

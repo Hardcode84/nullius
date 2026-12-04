@@ -45,18 +45,19 @@ end
 
 -- Appends the roles every line shares: propagation and selected propagation in the line's
 -- machine, screening in its screener, and founding from a progenitor. Feed, selection and
--- founding are {items, fluids} pairs.
+-- founding are {items, fluids} pairs; share is the stock's weight in propagated stock's age
+-- when the feed holds other lines' fresh stock, 1 when the feed does not spoil.
 function lines.roles(cases, line)
   local stock, selected = "nullius-" .. line.name, "nullius-selected-" .. line.name
   local feed_items, feed_fluids = line.feed[1], line.feed[2]
   cases[#cases + 1] = lines.breed(line.machine, line.name .. "-propagation", 10, lines.with({[stock] = 1}, feed_items),
-    feed_fluids, {strain = stock, aged = stock, amount = 3, caps = {[OVERGROWTH] = 1}})
+    feed_fluids, {strain = stock, aged = stock, share = line.share, amount = 3, caps = {[OVERGROWTH] = 1}})
   cases[#cases + 1] = lines.breed(line.screener, line.name .. "-screening", 50,
     lines.with({[stock] = 4}, line.selection[1]), line.selection[2],
     {strain = selected, aged = stock, amount = 1, caps = {[OVERGROWTH] = 1}, exact = {[SLUDGE] = 2}})
   cases[#cases + 1] = lines.breed(line.machine, "selected-" .. line.name .. "-propagation", 10,
     lines.with({[selected] = 1}, feed_items), feed_fluids,
-    {strain = selected, aged = selected, amount = 3, caps = {[OVERGROWTH] = 1, [stock] = 1}})
+    {strain = selected, aged = selected, share = line.share, amount = 3, caps = {[OVERGROWTH] = 1, [stock] = 1}})
   cases[#cases + 1] = lines.breed(line.machine, line.name .. "-founding", 1,
     lines.with({[stock .. "-progenitor"] = 1}, line.founding[1]), line.founding[2],
     {strain = stock, aged = stock .. "-progenitor", share = 0, amount = 4})

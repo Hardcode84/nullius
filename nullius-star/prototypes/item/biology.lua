@@ -3688,7 +3688,9 @@ extend_biology_prototypes({
     },
     subgroup = "biology-fish",
     order = "nullius-b",
-    stack_size = 5
+    stack_size = 5,
+    spoil_ticks = 60 * 60 * 60,
+    spoil_result = "nullius-culture-sludge"
   },
   {
     type = "item",
@@ -3701,7 +3703,9 @@ extend_biology_prototypes({
     }},
     subgroup = "biology-fish",
     order = "nullius-c",
-    stack_size = 5
+    stack_size = 5,
+    spoil_ticks = 30 * 60 * 60,
+    spoil_result = "nullius-culture-sludge"
   },
   {
     type = "item",
@@ -3713,7 +3717,9 @@ extend_biology_prototypes({
     }},
     subgroup = "biology-fish",
     order = "nullius-d",
-    stack_size = 50
+    stack_size = 50,
+    spoil_ticks = 10 * 60 * 60,
+    spoil_result = "nullius-culture-sludge"
   },
   {
     type = "item",
@@ -3734,7 +3740,9 @@ extend_biology_prototypes({
     },
     subgroup = "biology-fish",
     order = "nullius-e",
-    stack_size = 100
+    stack_size = 100,
+    spoil_ticks = 60 * 60 * 60,
+    spoil_result = "nullius-culture-sludge"
   },
   {
     type = "recipe",
@@ -3810,7 +3818,7 @@ extend_biology_prototypes({
       {type="fluid", name="nullius-protocell", amount=18},
       {type="fluid", name="nullius-amino-acids", amount=25},
       {type="fluid", name="nullius-bacteria", amount=1},
-      {type="item", name="nullius-calcium", amount=2},
+      {type="item", name="nullius-limestone", amount=2},
       {type="item", name="nullius-sugar", amount=10}
     },
     results = {
@@ -5664,15 +5672,14 @@ extend_biology_prototypes({
     name = "nullius-ichthyology-pack",
     enabled = false,
 	  allow_decomposition = false,
-    categories = {"small-fluid-assembly"},
-    energy_required = 120,
+    categories = {"gleba-culture"},
+    energy_required = 30,
     ingredients = {
-      {type="item", name="nullius-fish-progenitor", amount=1},
-      {type="item", name="nullius-fish", amount=120},
-      {type="fluid", name="nullius-wastewater", amount=10000}
+      {type="item", name="nullius-fish", amount=4},
+      {type="fluid", name="nullius-oil", amount=20}
     },
     results = {
-      {type = "item", name = "nullius-ichthyology-pack", amount = 1}
+      {type = "item", name = "nullius-ichthyology-pack", amount = 2}
     }
   },
   {

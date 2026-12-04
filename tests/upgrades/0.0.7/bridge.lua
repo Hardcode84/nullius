@@ -42,12 +42,14 @@ local function assert_planet(force, kept)
   end
 end
 
--- Biology 2, Botany 1, Zoology 1, Botany 2 and Biochemistry 5 gained the Gleba line recipes. The engine applies new unlocks of
--- researched technology on load, so a force that researched them has them without a migration.
+-- Biology 2, Botany 1, Zoology 1, Botany 2, Biochemistry 5 and Zoology 2 gained the Gleba line
+-- recipes. The engine applies new unlocks of researched technology on load, so a force that
+-- researched them has them without a migration.
 local BIOLOGY_LINES = {"nullius-cyanobacteria-breeding", "nullius-protist-propagation", "nullius-algae-screening",
   "nullius-selected-algae-oil-harvest", "nullius-grass-breeding", "nullius-selected-grass-cellulose-harvest",
   "nullius-worm-breeding", "nullius-selected-worm-amino-harvest", "nullius-tree-breeding",
-  "nullius-selected-tree-wood-harvest", "nullius-worked-soil-tree-propagation"}
+  "nullius-selected-tree-wood-harvest", "nullius-worked-soil-tree-propagation", "nullius-fish-breeding",
+  "nullius-selected-fish-oil-harvest"}
 local function assert_biology(force, kept)
   for _, recipe in ipairs(BIOLOGY_LINES) do
     assert(force.recipes[recipe].enabled == kept, force.name .. (kept and " lacks " or " has ") .. recipe)
@@ -102,6 +104,7 @@ remote.add_interface("release-upgrade", {
     force.technologies["nullius-zoology-1"].researched = true
     force.technologies["nullius-botany-2"].researched = true
     force.technologies["nullius-biochemistry-5"].researched = true
+    force.technologies["nullius-zoology-2"].researched = true
     -- Both forces had every moved recipe from the ordinary research; only one has the
     -- planet research the new research now follows.
     local planet_control = game.create_force("planet-control")

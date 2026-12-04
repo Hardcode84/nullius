@@ -14280,53 +14280,6 @@ data:extend({
   },
   {
     type = "technology",
-    name = "nullius-zoology-2",
-    order = "nullius-gh",
-    icon = "__base__/graphics/icons/fish.png",
-    icon_size = 64,
-    
-    effects = {
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-fish-genome"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-fish-progenitor"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-fish"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-fish-2"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-fish-disposal"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-fish-egg-disposal"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-ichthyology-pack"
-      }
-    },
-    unit = {
-      count = 30,
-      ingredients = {
-        {"nullius-biochemistry-pack", 1}, {"nullius-microbiology-pack", 1},
-        {"nullius-botany-pack", 1}, {"nullius-nematology-pack", 2}
-      },
-      time = 600
-    },
-    prerequisites = {"nullius-sensors-4", "nullius-biochemistry-4"}
-  },
-  {
-    type = "technology",
     name = "nullius-ecology-5",
     order = "nullius-gi",
 	  icons = {
@@ -14471,6 +14424,14 @@ data:extend({
     effects = {
       {
         type = "unlock-recipe",
+        recipe = "nullius-fish-disposal"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-fish-egg-disposal"
+      },
+      {
+        type = "unlock-recipe",
         recipe = "nullius-fish-harvest"
       },
       {
@@ -14511,7 +14472,7 @@ data:extend({
       },
       time = 600
     },
-    prerequisites = {"nullius-zoology-2", "nullius-biochemistry-5"}
+    prerequisites = {"nullius-zoology-2", "nullius-biochemistry-5", "nullius-sensors-4"}
   },
   {
     type = "technology",
