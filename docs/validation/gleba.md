@@ -223,11 +223,45 @@ Boxed parity: the selected sulfur oxidizer has no boxed item. Goop keeps its exi
 | Check | Result |
 |---|---|
 | `gleba-biology-1.args` | Protocells, the bacteria genome and engineered bacteria close at Biology 1 on the Gleba boundary without electricity or further research. At Biochemistry 1 or Nanotechnology 1 alone it requires the other and Biology 1 |
-| `nauvis-bacteria-propagation.args` | With wild culture imported, cellulose, its boxing and bacteria propagation close at Biology 2 on the Nauvis boundary without further research. At Biology 1 they require further industrial research |
 | `victory-equipment-closure.args` | The mission drones close at Rocket Science 3 with wild culture imported |
-| `check_biology_research.py` | Biology 1 requires Biochemistry 1 and Nanotechnology 1 instead of Single-layer Materials; Biology 1 and 2 cost biochemistry and microbiology packs; each moved recipe has one unlocker. Every other technology, including all 78 that follow Biology 1, keeps its former prerequisite closure |
 
-Boxed parity: the bacteria genome has no boxed item; protocells and bacteria are fluids. Boxed cellulose moves with cellulose.
+Boxed parity: the bacteria genome has no boxed item; protocells and bacteria are fluids.
+
+## Biology 2
+
+`gleba-biology-2`, Factorio 2.1.25 (12,658 assertions, tick 25,090): every Biology 2 recipe is locked at Biology 1 and Strain Selection and open after Biology 2. Without electricity, from inputs aged to 40% of their spoil time and each case checked as it finishes:
+
+| Role | Batches | Result |
+|---|---:|---|
+| Bred origin of cyanobacteria, protists and algae | 100 each | Fresh stock at least once, in whole amounts; the returned parents and dead culture every batch; overgrowth within one per batch |
+| Algae from selected parents | 40 | The same, with the selected parents returned |
+| Propagation and selected propagation of each line | 10 each | Stock at least as spoiled as its parent; reversion and overgrowth within one per batch |
+| Screening of each line | 50 each | Selected stock at least as spoiled as its parent; dead culture every batch |
+| Founding of each line | 1 each | Fresh stock from an aged progenitor |
+| Algae dormancy and germination | 1 each | Spores and algae at least as spoiled as their input |
+| Harvests, genomes and progenitors | 1 each | Exact outputs |
+
+Cyanobacteria, selected protists, algae, spores, genomes and progenitors held in a chest spoil into culture sludge. With bred stock not fresh, all three bred-origin age checks fail. Protist screening on goop failed the screening age check: spoiling goop freshened the screened stock. Protists now screen on digestate, and a data-stage assert rejects a spoiling screening input.
+
+| Check | Result |
+|---|---|
+| `gleba-biology-2.args` | Every Biology 2 recipe except the Nauvis open cultivation is craftable on the Gleba boundary at Biology 2 without electricity or further research. At Biology 1 and Strain Selection it requires Biology 2 |
+| `nauvis-open-cultivation.args` | With progenitors imported, algae, cyanobacteria and protist open cultivation close at Biology 2 on the Nauvis boundary. At Biology 1 they require Biology 2 and Strain Isolation and Selection |
+| `nauvis-biochemistry-2.args` | With wild culture imported, cellulose, its boxing and composting, bacteria propagation, and spore harvesting and disposal close at Biochemistry 2 on the Nauvis boundary. At Biology 2 they require further industrial research |
+| `check_gleba_breeding.py` | For ten expected stock of each line, the bred origin takes fewer machine seconds, less Gleba rock and fewer mat samples than genome, progenitor and founding |
+| `check_biology_research.py` | Biology 1 requires Biochemistry 1 and Nanotechnology 1; Biology 2 requires Biology 1, Strain Isolation and Strain Selection; Biochemistry 2 adds Mineral Processing 3; Nitrogen Chemistry 3 keeps Barreling 4. Both biology researches cost biochemistry and microbiology packs, and each moved recipe has one unlocker. Every other technology keeps its former prerequisite closure, gaining only the Gleba strain research |
+
+| Line | Bred machine seconds | Engineered machine seconds | Bred rock | Engineered rock | Bred mat samples | Engineered mat samples |
+|---|---:|---:|---:|---:|---:|---:|
+| Cyanobacteria | 22,478 | 62,429 | 667 | 1,413 | 624 | 1,770 |
+| Protist | 19,644 | 62,471 | 607 | 1,416 | 514 | 1,772 |
+| Algae | 26,798 | 93,928 | 902 | 2,111 | 1,006 | 2,600 |
+
+Spore harvesting runs only in the third crusher. Before this move Biology 2 unlocked it without reaching Mineral Processing 3; the Biochemistry 2 contract now covers it.
+
+Upgrade from 0.0.7: a force that had researched Biology 2 has the line recipes after loading, with no migration; the engine applies new unlocks of researched technology.
+
+Boxed parity: no line stock, selected grade, genome or progenitor has a boxed item. Boxed cellulose moves with cellulose to Biochemistry 2.
 
 ## Bioreactors
 

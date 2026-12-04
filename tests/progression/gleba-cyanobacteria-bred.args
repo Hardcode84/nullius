@@ -1,0 +1,8 @@
+@tests/progression/gleba-breeding-boundary.args
+--recipe
+nullius-purple-phototroph=nullius-purple-phototroph-enrichment
+--line
+nullius-purple-phototroph=nullius-purple-phototroph-propagation
+--recipe
+nullius-cyanobacteria=nullius-cyanobacteria-breeding
+nullius-cyanobacteria=10

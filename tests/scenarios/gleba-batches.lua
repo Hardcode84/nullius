@@ -94,26 +94,55 @@ function batches.age_input(check, case, machine, spoiled)
   if stack then stack.spoil_percent = spoiled end
 end
 
--- Checks a breeding case: every batch finished; the bred strain came at least once and only in
--- whole product amounts; each by-product at most its per-batch cap; the strain fresher than
--- its aged input for an origin, otherwise at least as spoiled.
-function batches.verify_breeding(check, case, machine, spoiled)
-  local crafts, breed = case.crafts, case.breed
-  check(machine.products_finished == crafts, case.recipe .. " finished " .. machine.products_finished .. " batches")
+-- A breeding case's tally of everything its machine made.
+function batches.tally()
+  return {counts = {}, freshest = 1, oldest = 0}
+end
+
+-- Moves a breeding case's item outputs into its tally and empties its fluid outputs, so long
+-- runs never fill an output, and records the bred strain's spoilage range.
+function batches.collect(case, machine, tally)
   local output = machine.get_output_inventory()
-  local strains = output.get_item_count(breed.strain)
+  for index = 1, #output do
+    local stack = output[index]
+    if stack.valid_for_read then
+      tally.counts[stack.name] = (tally.counts[stack.name] or 0) + stack.count
+      if stack.name == case.breed.strain then
+        tally.freshest = math.min(tally.freshest, stack.spoil_percent)
+        tally.oldest = math.max(tally.oldest, stack.spoil_percent)
+      end
+      stack.clear()
+    end
+  end
+  for index = 1, fluid_api.count(machine) do
+    if fluid_api.prototype(machine, index).production_type == "output" then fluid_api.set(machine, index, nil) end
+  end
+end
+
+-- Checks a breeding case from its tally: every batch finished; the bred strain came at least
+-- once and only in whole product amounts; each capped by-product at most its per-batch amount;
+-- each exact by-product its per-batch amount every batch; the strain fresher than its aged input
+-- for an origin, otherwise at least as spoiled.
+function batches.verify_breeding(check, case, machine, spoiled, tally)
+  batches.collect(case, machine, tally)
+  local crafts, breed = case.crafts or 1, case.breed
+  check(machine.products_finished == crafts, case.recipe .. " finished " .. machine.products_finished .. " batches")
+  local strains = tally.counts[breed.strain] or 0
   check(strains > 0 and strains % breed.amount == 0 and strains <= crafts * breed.amount,
     case.recipe .. " made " .. strains .. " " .. breed.strain)
-  for name, cap in pairs(breed.caps) do
-    local made = output.get_item_count(name)
+  for name, cap in pairs(breed.caps or {}) do
+    local made = tally.counts[name] or 0
     check(made % cap == 0 and made <= crafts * cap, case.recipe .. " made " .. made .. " " .. name)
   end
-  local stack = output.find_item_stack(breed.strain)
-  if not stack then return end
+  for name, amount in pairs(breed.exact or {}) do
+    local made = tally.counts[name] or 0
+    check(made == crafts * amount, case.recipe .. " made " .. made .. " " .. name)
+  end
+  if strains == 0 then return end
   if breed.fresh then
-    check(stack.spoil_percent < spoiled, case.recipe .. " strain is " .. stack.spoil_percent .. " spoiled")
+    check(tally.oldest < spoiled, case.recipe .. " strain is " .. tally.oldest .. " spoiled")
   else
-    check(stack.spoil_percent >= spoiled, case.recipe .. " strain is only " .. stack.spoil_percent .. " spoiled")
+    check(tally.freshest >= spoiled, case.recipe .. " strain is only " .. tally.freshest .. " spoiled")
   end
 end
 

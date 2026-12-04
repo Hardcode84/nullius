@@ -586,7 +586,9 @@ extend_biology_prototypes({
     },
     subgroup = "biology-bacteria",
     order = "nullius-b",
-    stack_size = 5
+    stack_size = 5,
+    spoil_ticks = 60 * 60 * 60,
+    spoil_result = "nullius-culture-sludge"
   },
   {
     type = "recipe",
@@ -1009,7 +1011,9 @@ extend_biology_prototypes({
     },
     subgroup = "biology-algae",
     order = "nullius-b",
-    stack_size = 5
+    stack_size = 5,
+    spoil_ticks = 60 * 60 * 60,
+    spoil_result = "nullius-culture-sludge"
   },
   {
     type = "item",
@@ -1020,7 +1024,9 @@ extend_biology_prototypes({
     }},
     subgroup = "biology-algae",
     order = "nullius-c",
-    stack_size = 5
+    stack_size = 5,
+    spoil_ticks = 30 * 60 * 60,
+    spoil_result = "nullius-culture-sludge"
   },
   {
     type = "item",
@@ -1031,7 +1037,9 @@ extend_biology_prototypes({
     }},
     subgroup = "biology-algae",
     order = "nullius-d",
-    stack_size = 100
+    stack_size = 100,
+    spoil_ticks = 10 * 60 * 60,
+    spoil_result = "nullius-culture-sludge"
   },
   {
     type = "item",
@@ -1050,7 +1058,9 @@ extend_biology_prototypes({
     },
     subgroup = "biology-algae",
     order = "nullius-e",
-    stack_size = 100
+    stack_size = 100,
+    spoil_ticks = 60 * 60 * 60,
+    spoil_result = "nullius-culture-sludge"
   },
   {
     type = "recipe",
@@ -1061,8 +1071,10 @@ extend_biology_prototypes({
     always_show_products = true,
     categories = {"nanotechnology"},
     energy_required = 20,
+    -- Plastid capture joins the protist host and the cyanobacterium.
     ingredients = {
-      {type="item", name="nullius-bacteria-genome", amount=1},
+      {type="item", name="nullius-protist-genome", amount=1},
+      {type="item", name="nullius-cyanobacteria-genome", amount=1},
       {type="fluid", name="nullius-nucleotides", amount=10, fluidbox_index=1},
       {type="item", name="nullius-climatology-pack", amount=12}
     },
@@ -1125,11 +1137,11 @@ extend_biology_prototypes({
     energy_required = 150,
     ingredients = {
       {type="item", name="nullius-algae-genome", amount=1},
+      -- Engineered bacteria are the living chassis.
+      {type="fluid", name="nullius-bacteria", amount=1},
       {type="fluid", name="nullius-protocell", amount=8},
       {type="fluid", name="nullius-amino-acids", amount=5},
-      {type="fluid", name="nullius-fatty-acids", amount=3},
-      {type="item", name="nullius-sugar", amount=1},
-      {type="item", name="nullius-cellulose", amount=1}
+      {type="item", name="nullius-sugar", amount=1}
     },
     results = {
       {type="item", name="nullius-algae-progenitor", amount=1},

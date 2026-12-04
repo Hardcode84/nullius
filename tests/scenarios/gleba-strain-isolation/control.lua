@@ -7,10 +7,10 @@
 --   overgrowth strain beside living and non-living items, and a chest holding one strain.
 -- act: run ten batches of each enrichment from half-spoiled wild culture and of each
 --   propagation from a half-spoiled strain, and one batch of every other Strain Isolation
---   recipe; then age every declared overgrowth strain and strain, and the overgrowth left in
---   an enrichment machine, to the end of its spoil time.
--- run: 9800 ticks of batches, refilling breeding fluids every second, then 90 ticks of
---   spoilage.
+--   recipe; then age every declared overgrowth strain and strain, including one placed in an
+--   enrichment machine's output, to the end of its spoil time.
+-- run: 9800 ticks of batches, refilling breeding inputs and collecting breeding outputs every
+--   second, then 90 ticks of spoilage.
 -- expect: enrichment and propagation give their strain and overgrowth strain only in whole
 --   product amounts and at least one strain; enriched strain is fresh, propagated strain at
 --   least as spoiled as its parent. The strain recipes and the strain panel give their declared
@@ -192,20 +192,25 @@ script.on_nth_tick(1, function(event)
   local planet = game.planets["nullius-gleba"]
   local surface = planet.surface or planet.create_surface()
   batches.prepare(surface, ROW_WIDTH)
-  storage.surface, storage.machines = surface, {}
+  storage.surface, storage.machines, storage.tallies = surface, {}, {}
   for index, entry in ipairs(CASES) do
     check(force.recipes[entry.recipe].enabled, entry.recipe .. " locked at Strain Isolation")
     local machine = batches.start(check, surface, entry, index * 8)
-    if entry.breed then batches.age_input(check, entry, machine, AGED) end
+    if entry.breed then
+      batches.age_input(check, entry, machine, AGED)
+      storage.tallies[index] = batches.tally()
+    end
     storage.machines[index] = machine
   end
 end)
 
--- Breeding batches outrun their input slots and fluid boxes; top them up between batches.
+-- Breeding batches outrun their input slots and fluid boxes; top them up between batches and
+-- collect what they made.
 script.on_nth_tick(REFILL_TICKS, function(event)
   if event.tick == 0 or not storage.machines or event.tick >= VERIFY_TICK then return end
   for index, entry in ipairs(CASES) do
     if entry.crafts then batches.refill(check, entry, storage.machines[index]) end
+    if entry.breed then batches.collect(entry, storage.machines[index], storage.tallies[index]) end
   end
 end)
 
@@ -213,7 +218,7 @@ script.on_nth_tick(VERIFY_TICK, function(event)
   if event.tick == 0 then return end
   script.on_nth_tick(VERIFY_TICK, nil)
   for index, entry in ipairs(CASES) do
-    if entry.breed then batches.verify_breeding(check, entry, storage.machines[index], AGED)
+    if entry.breed then batches.verify_breeding(check, entry, storage.machines[index], AGED, storage.tallies[index])
     else batches.verify(check, entry, storage.machines[index]) end
   end
   -- Only sterilization accepts the overgrowth strain, and it has no product.
@@ -226,10 +231,11 @@ script.on_nth_tick(VERIFY_TICK, function(event)
   check(#prototypes.recipe["nullius-overgrowth-sterilization"].products == 0, "sterilization has a product")
   local sterilizer = storage.machines[#CASES]
   check(sterilizer.get_inventory(defines.inventory.crafter_input).is_empty(), "sterilization left its input")
-  -- The first enrichment keeps its overgrowth strain in the machine output.
+  -- Collection emptied the enrichment outputs; the first enrichment machine now holds one
+  -- declared overgrowth strain in its output.
   local output = storage.machines[1].get_output_inventory()
+  check(output.insert{name = OVERGROWTH, count = 1} == 1, "the first enrichment output refused overgrowth strain")
   storage.enricher_output, storage.enricher_overgrowth = output, output.get_item_count(OVERGROWTH)
-  check(storage.enricher_overgrowth > 0, "the first enrichment gave no overgrowth strain")
   age(OVERGROWTH, output.find_item_stack(OVERGROWTH))
   storage.holders = place_holders(storage.surface)
 end)

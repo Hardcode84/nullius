@@ -42,6 +42,16 @@ local function assert_planet(force, kept)
   end
 end
 
+-- Biology 2 gained the Gleba line recipes. The engine applies new unlocks of researched
+-- technology on load, so a force that researched it has them without a migration.
+local BIOLOGY_LINES = {"nullius-cyanobacteria-breeding", "nullius-protist-propagation", "nullius-algae-screening",
+  "nullius-selected-algae-oil-harvest"}
+local function assert_biology(force, kept)
+  for _, recipe in ipairs(BIOLOGY_LINES) do
+    assert(force.recipes[recipe].enabled == kept, force.name .. (kept and " lacks " or " has ") .. recipe)
+  end
+end
+
 local function assert_control()
   local control = game.forces["alkali-control"]
   assert(not control.technologies["nullius-alkali-processing"].researched, "migration researched Alkali Processing")
@@ -85,6 +95,7 @@ remote.add_interface("release-upgrade", {
     inherited.force = force
     game.merge_forces(source, force)
     game.create_force("alkali-control")
+    force.technologies["nullius-biology-2"].researched = true
     -- Both forces had every moved recipe from the ordinary research; only one has the
     -- planet research the new research now follows.
     local planet_control = game.create_force("planet-control")
@@ -126,13 +137,16 @@ remote.add_interface("release-upgrade", {
     assert_control()
     assert_planet(force, true)
     assert_planet(game.forces["planet-control"], false)
+    assert_biology(force, true)
+    assert_biology(game.forces["alkali-control"], false)
     force.reset_technology_effects()
     game.forces["planet-control"].reset_technology_effects()
     assert_alkali(force)
     assert_control()
     assert_planet(force, true)
     assert_planet(game.forces["planet-control"], false)
+    assert_biology(force, true)
     helpers.write_file("upgrade-result.json", helpers.table_to_json{status = "pass", alkali_research = true,
-      machine_recipe = true, control_force = true, planet_research = true}, false)
+      machine_recipe = true, control_force = true, planet_research = true, biology_lines = true}, false)
   end,
 })

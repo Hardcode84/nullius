@@ -1,0 +1,4 @@
+@tests/progression/gleba-breeding-boundary.args
+--recipe
+nullius-algae=nullius-algae-founding
+nullius-algae=10

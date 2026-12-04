@@ -1,0 +1,4 @@
+@tests/progression/gleba-breeding-boundary.args
+--recipe
+nullius-protist=nullius-protist-founding
+nullius-protist=10

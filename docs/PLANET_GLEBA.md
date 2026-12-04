@@ -333,8 +333,8 @@ form or pack.
 | Line | Research | Parents | Selection input | Bioreactor | Feed | Gas | Harvest | Dormant form | Pack |
 |---|---|---|---|---|---|---|---|---|---|
 | Cyanobacteria | Biology 2 | Purple phototroph | Oxygen | Flotation cell | Carbon dioxide, water | Makes oxygen | None | None | None |
-| Protist | Biology 2 | Methanogen and purple phototroph | Goop | Flotation cell | Goop, water | None | None | None | None |
-| Algae | Biology 2 | Protist and cyanobacteria | Carbon dioxide | Hydro plant | Carbon dioxide, water, ammonia, leach residue | Makes oxygen | Oil, sugar | Algae spore | None |
+| Protist | Biology 2 | Methanogen and purple phototroph | Goop to breed; digestate to screen | Flotation cell | Goop and water to found; digestate and water to propagate | None | None | None | None |
+| Algae | Biology 2 | Protist and cyanobacteria | Carbon dioxide | Hydro plant | Carbon dioxide, aqueous ammonia, leach residue | Makes oxygen | Oil, sugar | Algae spore | None |
 | Grass | Botany 1 | Algae | Sand | Hydro plant | Carbon dioxide, water, ammonia, sand | Makes oxygen | Cellulose | Grass seed | Botany |
 | Worm | Zoology 1 | Protist | Domesticated culture | Flotation cell | Domesticated culture, sand, oxygen | Burns oxygen | Amino acids | Worm egg | Nematology |
 | Tree | Botany 2 | Grass | Stone | Hydro plant | Carbon dioxide, water, ammonia; worms work the soil | Makes oxygen | Wood, wood chips | Tree seed | Dendrology |
@@ -342,7 +342,9 @@ form or pack.
 | Arthropod | Zoology 3 | Worm | Wood chips | Hydro plant | Oxygen, grass, wood chips | Burns oxygen | Amino acids | Arthropod egg | Zoology |
 
 The protist origin supplies goop but no hydrogen, so the methanogen host lives on
-its symbiont's hydrogen. Worms graze domesticated culture as the first animals
+its symbiont's hydrogen. Goop spoils, so it would freshen any role that passes on age;
+protists propagate and are screened on digestate. Engineered bacteria are the living
+chassis of every progenitor, so founding needs no wild culture. Worms graze domesticated culture as the first animals
 grazed microbial mats.
 Purple phototroph propagation runs on the same light as algae without making oxygen.
 
@@ -352,10 +354,10 @@ Purple phototroph propagation runs on the same light as algae without making oxy
 |---|---|
 | Floor | Wild culture isolation, domestication, the engineered origin, dormancy, germination, harvest and packs are deterministic. Every line's stock comes by chance |
 | Bred origin | Each transition has a bred origin. Its expected cost per new stock is below the engineered origin's in machine time and fixed carbon; the engineered origin bounds an unlucky streak |
-| Screening | Every line can be screened for a selected grade. Selected propagation returns more stock per feed than base propagation |
+| Screening | Every line can be screened for a selected grade. Selected propagation returns more stock per feed than base propagation. Each selected grade has a use base stock lacks: the selected sulfur oxidizer fixes more goop, selected cyanobacteria and protists breed algae more often together, and selected algae harvest more oil and sugar |
 | Drift | Selected propagation returns some reverted base stock by chance, so a selected line needs screening again to keep its share. Reverted stock is ordinary stock |
 | Contamination | Enrichment, propagation, bred origins, screening and selected propagation give a contaminant by chance; see [Contaminants](#contaminants) |
-| Lineage age | An origin gives fresh stock: wild culture grown from mat samples, enrichment, a bred origin or founding. Every other role passes on the age of its living inputs. Propagation feed never spoils, so it cannot freshen a line; stock merged into a stack averages its age |
+| Lineage age | An origin gives fresh stock: wild culture grown from mat samples, enrichment, a bred origin or founding. Every other role passes on the age of its living inputs. Propagation feed and screening inputs never spoil, so they cannot freshen a line; stock merged into a stack averages its age |
 | Line failure | A line spoils within one stock lifetime of its last fresh stock, so its origin keeps running beside propagation. A strain spoils into overgrowth strain, so a strain line left without enrichment becomes a contaminant |
 | Selected chemosynthetic strain | Strain Selection screens the sulfur oxidizer. Its fixation returns more goop than a tier 2 or 3 bioreactor burns, even with the screening and propagation that supply its strain, so Gleba fixation scales past tier 1. Enriched fixation does not |
 | Rolls | The engine rolls each result independently; a craft can give several results or none. No scripted pity counter |
@@ -412,7 +414,7 @@ bill per research unit. A newly listed pack becomes available when its research 
 | Strain Isolation | Biochemistry 1 | None | Biochemistry + microbiology | Enrichment and propagation of the five strains; sterilization of contaminants; enriched chemosynthesis; aerobic sulfur oxidation; iron oxide biomineralization; sulfate reduction; purple phototroph goop; methanogenesis; a microbiology pack from one of each strain, which uses less machine time per pack than the assay |
 | Strain Selection | Strain Isolation | None | Microbiology | Screening of the sulfur oxidizer; selected chemosynthesis and propagation |
 | Biology 1 | Biochemistry 1 | Nanotechnology 1 for the nanofabricator | Biochemistry + microbiology | Sequencing wild culture into the bacteria genome with chemical packs and no physics packs; protocells; engineered bacteria from the genome, protocells and wild culture |
-| Biology 2 | Biology 1, Strain Isolation and Strain Selection | None | Biochemistry + microbiology | Cyanobacteria and protist lines; the algae line with oil and sugar harvest; cellulose synthesis and engineered bacteria propagation on it, whose solvent needs Organic Chemistry 4 from the industrial prerequisites |
+| Biology 2 | Biology 1, Strain Isolation and Strain Selection | None | Biochemistry + microbiology | Cyanobacteria and protist lines; the algae line with oil and sugar harvest; their selected grades and open cultivation |
 | Botany 1 | Biology 2 | None | 20 × 30 s, microbiology + biochemistry | Grass line and cellulose; the botany pack |
 | Zoology 1 | Biology 2 | None | 20 × 30 s, microbiology + biochemistry | Worm line on domesticated culture; the nematology pack |
 | Botany 2 | Botany 1 | Physics | 30 × 40 s, microbiology + botany | Tree line, wood and wood chips; the dendrology pack |
@@ -439,7 +441,7 @@ The second part replaces the existing Nauvis biology research with this branch.
 | Mission goal 11 | The iron reducer is the parent of the uranium-reducing culture |
 | Genetic archives | Genetic Archive 1 requires Gleba Radio Astronomy and Zoology 3. Genetic Archive 2 follows Archive 1 and Evolution 2. Use normal and astronomy packs in an ordinary lab. Astronomy unlocks the fast archive genome recipes. Single-planet astronomy on Gleba enables improved genome recipes; multiple recordings improve output after ships connect the array |
 | Ecology and evolution | Ecology 1 requires Biology 2 and Orbital Construction and costs biochemistry and microbiology. The first cargo delivery supplies algae for the Nauvis drone. Later deployment needs its contained organism and the preceding Nauvis deployment. Keep 25%, 50% and 75% Nauvis oxygen at Ecology 3, 5 and 6; at 100%, keep Air Separation 5 for industrial oxygen separation. Evolution 1 follows Ecology 3 and Archive 1. Contained production can advance a culture-production checkpoint; only deployment and oxygen progress on Nauvis advance its terraforming mission |
-| Process research | Process research keeps the biology prerequisites and the pack bill its inputs require. Biochemistry 2 processes algae after Biology 2. Biochemistry 3 adds plant processing after Biochemistry 2 and Botany 1. Biochemistry 5–9 add processing for the established lines. Evolution 2–7 add a second selected grade to established lines after Evolution 1. Deployment, archive research and oxygen milestones stay outside the prerequisites of the first seven packs. Operations that need a later machine or another surface move to their application research, including deployment drones |
+| Process research | Process research keeps the biology prerequisites and the pack bill its inputs require. Biochemistry 2 processes algae after Biology 2; it also opens cellulose synthesis, engineered bacteria propagation on cellulose, and spore harvesting and disposal, which need Organic Chemistry 4 solvent and the third crusher of Mineral Processing 3. Biochemistry 3 adds plant processing after Biochemistry 2 and Botany 1. Biochemistry 5–9 add processing for the established lines. Evolution 2–7 add a second selected grade to established lines after Evolution 1. Deployment, archive research and oxygen milestones stay outside the prerequisites of the first seven packs. Operations that need a later machine or another surface move to their application research, including deployment drones |
 | Main-tree edges | Keep the industrial prerequisites that supply a recipe ingredient. Replace Locomotion 5 at Artificial Intelligence 2 with Cybernetics 6 for the Android 2 chassis and legs, and retain Parallel Computing 4. Keep the Android 2 checkpoint at Rocket Science 3. Remove the Wildlife Management 2 edges to Battery Storage 5 and Rocket Science 3, and the Evolution edges to Solar Power 4 and Cybernetics 7. Preserve the industrial prerequisites reached through each removed edge that the remaining products need. Rocket Science 1 and 2, Composites 2 and Orbital Construction keep their normal prerequisite trees |
 | Existing saves | Releases up to 0.0.7 make biology packs on Nauvis. Moving them behind Gleba wild culture removes that production from those saves, so the release that moves them needs a changelog compatibility note |
 

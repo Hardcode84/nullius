@@ -1,0 +1,12 @@
+@tests/progression/gleba-industry-routes.args
+--technology
+nullius-biology-2
+--manifest
+--marginal
+--expected
+--recipe
+nullius-sugar=nullius-culture-sugar
+--recipe
+nullius-oxygen=nullius-gypsum-decomposition
+--line
+nullius-wild-culture=nullius-wild-culture-propagation

@@ -392,13 +392,16 @@ local function enrich(strain, category, ingredients)
     {{strain, 3, ENRICHED}, {"overgrowth-strain", 1, ENRICHMENT_OVERGROWTH}})
 end
 -- A product's age is the count-weighted age of its spoiling ingredients, so a spoiling
--- feed would rejuvenate the line.
-local function propagate(strain, category, time, feed)
+-- feed would rejuvenate a line that passes its parent's age on.
+local function assert_lasting(feed)
   for _, entry in ipairs(feed) do
     if not data.raw.fluid["nullius-" .. entry[1]] then
       assert(not data.raw.item[item_id(entry[1])].spoil_ticks, "propagation feed spoils: " .. entry[1])
     end
   end
+end
+local function propagate(strain, category, time, feed)
+  assert_lasting(feed)
   table.insert(feed, 1, {strain, 1})
   recipe(strain_isolation, strain .. "-propagation", category, time, feed,
     {{strain, 3, PROPAGATED}, {"overgrowth-strain", 1, PROPAGATION_OVERGROWTH}})
@@ -475,3 +478,153 @@ recipe(strain_selection, "selected-sulfur-oxidizer-propagation", "gleba-culture"
     {"overgrowth-strain", 1, CONTAMINATED}})
 recipe(strain_selection, "selected-chemosynthesis", "gleba-chemosynthesis", 10,
   {{"crushed-gleba-rock", 15}, {SELECTED, 1}}, {{"nutrient-goop", 30}})
+
+-- Biology 2 breeds the first living lines from the native strains. A bred origin rolls
+-- for fresh stock from its parents and returns part of them; the engineered origin of
+-- genome, progenitor and founding is deterministic and bounds an unlucky streak.
+-- Propagation passes its parent's age on, so a line ages out unless an origin keeps
+-- running. Screening finds a selected grade that only its own recipes use. Until corrosive
+-- biofilm exists, the lines' contaminant rolls give overgrowth strain.
+local ICONPATH = "__nullius-star__/graphics/icons/"
+local biology_2 = {
+  type = "technology", name = "nullius-biology-2", order = "nullius-ge",
+  icon = ICONPATH .. "algae.png", icon_size = 64,
+  prerequisites = {"nullius-biology-1", strain_isolation.name, strain_selection.name}, effects = {},
+  unit = {count = 20, time = 30, ingredients = {
+    {"nullius-biochemistry-pack", 1}, {"nullius-microbiology-pack", 1},
+  }},
+}
+data:extend({biology_2})
+-- Nauvis algae cultivation and the algae pack keep their recipes. Bio-harvesting runs only
+-- in the third crusher, so spore harvesting and disposal open with Biochemistry 2.
+for _, name in ipairs({"algae-genome", "algae-progenitor", "algae", "algae-2", "microbiology-pack"}) do
+  unlock(biology_2, "nullius-" .. name)
+end
+
+local BRED = {independent_probability = 0.05, always_fresh = true}
+local SELECTED_BRED = {independent_probability = 0.15, always_fresh = true}
+local SCREENED = {independent_probability = 0.1}
+local KEPT = {independent_probability = 0.9}
+local REVERTED = {independent_probability = 0.1}
+local FOUNDED = {always_fresh = true}
+local LINE_LIFETIME = 10 * minute
+local GENOME_LIFETIME, PROGENITOR_LIFETIME = 60 * minute, 30 * minute
+
+local function genome_icons(organism)
+  return {{icon = organism.icons[1].icon, icon_size = 64, scale = 0.5, tint = organism.icons[1].tint},
+    {icon = ICONPATH .. "genome.png", icon_size = 64, scale = 0.4}}
+end
+local function progenitor_icons(organism)
+  return {{icon = ICONPATH .. "protocell.png", icon_size = 64},
+    {icon = organism.icons[1].icon, icon_size = 64, scale = 0.3, shift = {9, -9}, tint = organism.icons[1].tint}}
+end
+-- A line's stock, its selected grade, and for the microbial lines its genome and progenitor.
+local function line_items(name, image, tint, selected_tint)
+  local stock = item(name, image, "nullius-culture-sludge", LINE_LIFETIME, tint)
+  item("selected-" .. name, image, "nullius-culture-sludge", LINE_LIFETIME, selected_tint)
+  for suffix, look in pairs({genome = {genome_icons, GENOME_LIFETIME}, progenitor = {progenitor_icons, PROGENITOR_LIFETIME}}) do
+    data:extend({{
+      type = "item", name = "nullius-" .. name .. "-" .. suffix, icons = look[1](stock),
+      subgroup = "biology-material", order = "nullius-g-" .. name .. "-" .. suffix, stack_size = 5,
+      spoil_result = "nullius-culture-sludge", spoil_ticks = look[2],
+    }})
+  end
+end
+line_items("cyanobacteria", "copper-bacteria-1", {r = 0.45, g = 1, b = 0.6}, {r = 0.2, g = 0.85, b = 0.85})
+line_items("protist", "copper-bacteria-3", {r = 1, g = 0.6, b = 0.8}, {r = 1, g = 0.45, b = 0.45})
+-- The algae genome, progenitor and spore are the Nauvis items; only the selected grade is new.
+data:extend({{
+  type = "item", name = "nullius-selected-algae",
+  icons = {{icon = ICONPATH .. "algae.png", icon_size = 64, tint = {r = 1, g = 0.9, b = 0.4}}},
+  subgroup = "biology-material", order = "nullius-g-selected-algae", stack_size = 100,
+  spoil_result = "nullius-culture-sludge", spoil_ticks = LINE_LIFETIME,
+}})
+
+local function with(first, list)
+  local result = {first}
+  for _, entry in ipairs(list) do result[#result + 1] = entry end
+  return result
+end
+-- Every line role except the bred origin and the engineered origin; spec names the line,
+-- its bioreactor category, propagation time, feed, the selection input and the gas it makes.
+local function line_roles(spec)
+  local name, selected = spec.name, "selected-" .. spec.name
+  -- Screening passes on its stock's age too.
+  assert_lasting(spec.feed)
+  assert_lasting({spec.selection})
+  local gas = spec.gas
+  local function results(list)
+    if gas then list[#list + 1] = gas end
+    return list
+  end
+  recipe(biology_2, name .. "-propagation", spec.category, spec.time, with({name, 1}, spec.feed),
+    results({{name, 3, PROPAGATED}, {"overgrowth-strain", 1, PROPAGATION_OVERGROWTH}}))
+  recipe(biology_2, name .. "-screening", spec.category, 12, with({name, 4}, {spec.selection}),
+    {{selected, 1, SCREENED}, {"culture-sludge", 2}, {"overgrowth-strain", 1, CONTAMINATED}})
+  recipe(biology_2, selected .. "-propagation", spec.category, spec.time, with({selected, 1}, spec.feed),
+    results({{selected, 3, KEPT}, {name, 1, REVERTED}, {"overgrowth-strain", 1, CONTAMINATED}}))
+  recipe(biology_2, name .. "-founding", spec.category, 10, with({name .. "-progenitor", 1}, spec.founding),
+    results({{name, 4, FOUNDED}}))
+end
+-- The microbial lines descend from the bacteria genome; each progenitor takes engineered
+-- bacteria as its living chassis.
+local function engineered(name)
+  recipe(biology_2, name .. "-genome", "nanotechnology", 20,
+    {{"bacteria-genome", 1}, {"nucleotides", 10}}, {{name .. "-genome", 1}, {"wastewater", 4}})
+  recipe(biology_2, name .. "-progenitor", "nanotechnology", 60,
+    {{name .. "-genome", 1}, {"bacteria", 1}, {"protocell", 4}, {"amino-acids", 2}, {"sugar", 1}},
+    {{name .. "-progenitor", 1}})
+end
+
+-- Oxygen tolerance: cyanobacteria split water with light. Their oxygen selects them from
+-- purple phototrophs and leaves as a product; aerobic sulfur oxidation is its sink.
+recipe(biology_2, "cyanobacteria-breeding", "gleba-culture", 16,
+  {{"purple-phototroph", 4}, {"oxygen", 20}, {"carbon-dioxide", 20}},
+  {{"cyanobacteria", 1, BRED}, {"purple-phototroph", 2}, {"culture-sludge", 2}, {"overgrowth-strain", 1, CONTAMINATED}})
+engineered("cyanobacteria")
+line_roles{name = "cyanobacteria", category = "gleba-culture", time = 8,
+  feed = {{"carbon-dioxide", 10}, {"water", 10}}, selection = {"oxygen", 20}, gas = {"oxygen", 10},
+  founding = {{"carbon-dioxide", 20}, {"water", 20}}}
+
+-- Endosymbiosis: a methanogen host engulfs a phototroph symbiont on goop. Protists then
+-- graze organic matter; propagation and screening take digestate, since goop spoils and
+-- would freshen the line.
+recipe(biology_2, "protist-breeding", "gleba-culture", 16,
+  {{"methanogen", 2}, {"purple-phototroph", 2}, {"nutrient-goop", 3}, {"water", 20}},
+  {{"protist", 1, BRED}, {"methanogen", 1}, {"purple-phototroph", 1}, {"culture-sludge", 2},
+    {"overgrowth-strain", 1, CONTAMINATED}})
+engineered("protist")
+line_roles{name = "protist", category = "gleba-culture", time = 8,
+  feed = {{"digestate", 2}, {"water", 10}}, selection = {"digestate", 4},
+  founding = {{"nutrient-goop", 2}, {"water", 20}}}
+
+-- Plastid capture: a protist keeps a cyanobacterium. Algae grow in hydro plants on carbon
+-- dioxide, aqueous ammonia and leach residue salts.
+local algae_feed = {{"leach-residue", 1}, {"carbon-dioxide", 10}, {"ammonia", 5}}
+recipe(biology_2, "algae-breeding", "nullius-water-treatment", 16,
+  {{"protist", 2}, {"cyanobacteria", 2}, {"carbon-dioxide", 40}, {"water", 20}},
+  {{"algae", 1, BRED}, {"protist", 1}, {"cyanobacteria", 1}, {"culture-sludge", 2}, {"overgrowth-strain", 1, CONTAMINATED}})
+line_roles{name = "algae", category = "nullius-water-treatment", time = 8,
+  feed = algae_feed, selection = {"carbon-dioxide", 20}, gas = {"oxygen", 10},
+  founding = {{"carbon-dioxide", 20}, {"water", 20}}}
+-- Selected grades of both parents capture plastids more often.
+recipe(biology_2, "selected-algae-breeding", "nullius-water-treatment", 16,
+  {{"selected-protist", 2}, {"selected-cyanobacteria", 2}, {"carbon-dioxide", 40}, {"water", 20}},
+  {{"algae", 1, SELECTED_BRED}, {"selected-protist", 1}, {"selected-cyanobacteria", 1}, {"culture-sludge", 2},
+    {"overgrowth-strain", 1, CONTAMINATED}})
+-- Dormancy and germination keep the age of their living input.
+recipe(biology_2, "algae-dormancy", "gleba-culture", 4, {{"algae", 4}}, {{"algae-spore", 3}})
+recipe(biology_2, "algae-germination", "nullius-water-treatment", 8,
+  {{"algae-spore", 2}, {"carbon-dioxide", 10}, {"water", 10}}, {{"algae", 2}, {"oxygen", 5}})
+recipe(biology_2, "algae-oil-harvest", "gleba-culture", 8, {{"algae", 3}}, {{"oil", 30}, {"sugar", 2}})
+recipe(biology_2, "selected-algae-oil-harvest", "gleba-culture", 8, {{"selected-algae", 3}},
+  {{"oil", 50}, {"sugar", 4}})
+
+-- Open cultivation founds each microbial line from its progenitor at Nauvis scale, as
+-- algae cultivation does.
+recipe(biology_2, "cyanobacteria-cultivation", "ore-flotation", 20,
+  {{"seawater", 600}, {"air", 1000}, {"cyanobacteria-progenitor", 1}},
+  {{"cyanobacteria", 6, FOUNDED}, {"oxygen", 400}})
+recipe(biology_2, "protist-cultivation", "ore-flotation", 20,
+  {{"seawater", 600}, {"wastewater", 300}, {"protist-progenitor", 1}},
+  {{"protist", 6, FOUNDED}, {"carbon-dioxide", 100}})

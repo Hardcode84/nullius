@@ -33,7 +33,6 @@ local RECIPES = {"nullius-sulfur-oxidizer-screening", "nullius-selected-sulfur-o
   "nullius-selected-chemosynthesis"}
 
 local FC = "nullius-flotation-cell-1"
--- Fifty screenings fill one output stack with their dead culture.
 local CASES = {
   {machine = "nullius-flotation-cell-3", mode = "-bioreactor", recipe = RECIPES[1], crafts = 50,
     items = {[SO] = 4}, fluids = {["nullius-acid-sulfuric"] = 20},
@@ -93,10 +92,13 @@ script.on_nth_tick(1, function(event)
   local planet = game.planets["nullius-gleba"]
   local surface = planet.surface or planet.create_surface()
   batches.prepare(surface, ROW_WIDTH)
-  storage.surface, storage.machines, storage.bred = surface, {}, {}
+  storage.surface, storage.machines, storage.bred, storage.tallies = surface, {}, {}, {}
   for index, entry in ipairs(CASES) do
     local machine = batches.start(check, surface, entry, index * 8)
-    if entry.breed then batches.age_input(check, entry, machine, AGED) end
+    if entry.breed then
+      batches.age_input(check, entry, machine, AGED)
+      storage.tallies[index] = batches.tally()
+    end
     storage.machines[index] = machine
   end
   local chemosynthesis = storage.machines[#CASES]
@@ -110,10 +112,11 @@ script.on_nth_tick(REFILL_TICKS, function(event)
   for index, entry in ipairs(CASES) do
     local machine = storage.machines[index]
     if entry.breed and not storage.bred[index] then
+      batches.collect(entry, machine, storage.tallies[index])
       if batches.refill(check, entry, machine) > 0 then
         batches.age_input(check, entry, machine, AGED)
       elseif machine.products_finished == entry.crafts then
-        batches.verify_breeding(check, entry, machine, AGED)
+        batches.verify_breeding(check, entry, machine, AGED, storage.tallies[index])
         storage.bred[index] = true
       end
     end

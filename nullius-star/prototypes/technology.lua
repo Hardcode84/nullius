@@ -13293,75 +13293,6 @@ data:extend({
   },
   {
     type = "technology",
-    name = "nullius-biology-2",
-    order = "nullius-ge",
-    icon = ICONPATH .. "algae.png",
-    icon_size = 64,
-    effects = {
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-bacteria-2"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-cellulose"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-box-cellulose"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-unbox-cellulose"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-algae-genome"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-algae-progenitor"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-algae"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-algae-2"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-algae-spore"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-algae-spore-disposal"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-microbiology-pack"
-      },
-	  {
-        type = "unlock-recipe",
-        recipe = "nullius-composting-cellulose"
-      },
-	  {
-        type = "unlock-recipe",
-        recipe = "nullius-boxed-composting-cellulose"
-      }
-    },
-    unit = {
-      count = 20,
-      ingredients = {
-        {"nullius-biochemistry-pack", 1}, {"nullius-microbiology-pack", 1}
-      },
-      time = 30
-    },
-    prerequisites = {"nullius-biology-1", "nullius-filtration-2", "nullius-barreling-4"}
-  },
-  {
-    type = "technology",
     name = "nullius-ecology-1",
     order = "nullius-gf",
 	  icons = {
@@ -13561,7 +13492,7 @@ data:extend({
       },
       time = 600
     },
-    prerequisites = {"nullius-biology-2", "nullius-distillation-3"}
+    prerequisites = {"nullius-biology-2", "nullius-distillation-3", "nullius-barreling-4"}
   },
   {
     type = "technology",
@@ -13750,6 +13681,38 @@ data:extend({
     effects = {
       {
         type = "unlock-recipe",
+        recipe = "nullius-algae-spore"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-algae-spore-disposal"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-cellulose"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-box-cellulose"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-unbox-cellulose"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-bacteria-2"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-composting-cellulose"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-boxed-composting-cellulose"
+      },
+      {
+        type = "unlock-recipe",
         recipe = "nullius-oil"
       },
       {
@@ -13776,7 +13739,7 @@ data:extend({
       },
       time = 600
     },
-    prerequisites = {"nullius-biology-2", "nullius-energy-storage-4"}
+    prerequisites = {"nullius-biology-2", "nullius-energy-storage-4", "nullius-mineral-processing-3"}
   },
 
   {

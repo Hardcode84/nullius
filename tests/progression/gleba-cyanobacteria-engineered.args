@@ -1,0 +1,4 @@
+@tests/progression/gleba-breeding-boundary.args
+--recipe
+nullius-cyanobacteria=nullius-cyanobacteria-founding
+nullius-cyanobacteria=10

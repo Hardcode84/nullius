@@ -4,18 +4,23 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from check_biology_research import (BIOCHEMISTRY_1, BIOLOGY_1, BIOLOGY_2, FORMER_PREREQUISITES, NANOTECHNOLOGY_1,
-                                    PACKS, RECIPE_UNLOCKS, violations)
+from check_biology_research import (BIOCHEMISTRY_1, BIOCHEMISTRY_2, BIOLOGY_1, BIOLOGY_2, FORMER_PREREQUISITES,
+                                    NANOTECHNOLOGY_1, PACKS, PREREQUISITES, RECIPE_UNLOCKS, STRAIN_ISOLATION,
+                                    STRAIN_SELECTION, violations)
 
-SINGLE_LAYER = FORMER_PREREQUISITES[BIOLOGY_1][1]
+SINGLE_LAYER = 'nullius-single-layer-materials'
 FILTRATION = 'nullius-filtration-2'
+BARRELING = 'nullius-barreling-4'
+NITROGEN = 'nullius-nitrogen-chemistry-3'
 
 
 def tree():
-    # Biology 2 keeps Single-layer Materials through its own industrial prerequisite.
+    # Energy Storage 4 carries the former industrial closure into Biochemistry 2; Nitrogen
+    # Chemistry 3 keeps Barreling 4 directly.
     parents = {BIOCHEMISTRY_1: [], NANOTECHNOLOGY_1: [], SINGLE_LAYER: [NANOTECHNOLOGY_1],
-               FILTRATION: [SINGLE_LAYER], BIOLOGY_1: [BIOCHEMISTRY_1, NANOTECHNOLOGY_1],
-               BIOLOGY_2: [BIOLOGY_1, FILTRATION]}
+               FILTRATION: [SINGLE_LAYER], BARRELING: [], STRAIN_ISOLATION: [BIOCHEMISTRY_1],
+               STRAIN_SELECTION: [STRAIN_ISOLATION], 'nullius-energy-storage-4': [FILTRATION, BARRELING],
+               'nullius-mineral-processing-3': [], **PREREQUISITES, NITROGEN: [BIOLOGY_2, FILTRATION, BARRELING]}
     technologies = {name: {'name': name, 'prerequisites': list(prerequisites), 'effects': [],
                            'unit': {'count': 1, 'time': 1, 'ingredients': [[pack, 1] for pack in PACKS.get(name, [])]}}
                     for name, prerequisites in parents.items()}
@@ -34,10 +39,10 @@ class BiologyResearchTest(unittest.TestCase):
         self.assertIn(f'{BIOLOGY_1} prerequisites: expected {sorted([BIOCHEMISTRY_1, NANOTECHNOLOGY_1])}, '
                       f'found {sorted(FORMER_PREREQUISITES[BIOLOGY_1])}', violations(technologies))
 
-    def test_dependent_losing_single_layer_materials_is_rejected(self):
+    def test_dependent_losing_a_former_industrial_prerequisite_is_rejected(self):
         technologies = tree()
-        technologies[BIOLOGY_2]['prerequisites'] = [BIOLOGY_1]
-        self.assertIn(f"{BIOLOGY_2} closure: lost {[SINGLE_LAYER]}, gained []",
+        technologies[NITROGEN]['prerequisites'] = [BIOLOGY_2, FILTRATION]
+        self.assertIn(f"{NITROGEN} closure: lost {[BARRELING]}, gained {sorted([STRAIN_ISOLATION, STRAIN_SELECTION])}",
                       violations(technologies))
 
     def test_ordinary_pack_bill_is_rejected(self):
@@ -49,7 +54,13 @@ class BiologyResearchTest(unittest.TestCase):
     def test_cellulose_at_biology_1_is_rejected(self):
         technologies = tree()
         technologies[BIOLOGY_1]['effects'].append({'type': 'unlock-recipe', 'recipe': 'nullius-cellulose'})
-        self.assertIn(f'nullius-cellulose: expected {BIOLOGY_2}, found {sorted([BIOLOGY_1, BIOLOGY_2])}',
+        self.assertIn(f'nullius-cellulose: expected {BIOCHEMISTRY_2}, found {sorted([BIOCHEMISTRY_2, BIOLOGY_1])}',
+                      violations(technologies))
+
+    def test_spore_harvest_at_biology_2_is_rejected(self):
+        technologies = tree()
+        technologies[BIOLOGY_2]['effects'].append({'type': 'unlock-recipe', 'recipe': 'nullius-algae-spore'})
+        self.assertIn(f'nullius-algae-spore: expected {BIOCHEMISTRY_2}, found {sorted([BIOCHEMISTRY_2, BIOLOGY_2])}',
                       violations(technologies))
 
 

@@ -505,6 +505,8 @@ def run_validation(args: argparse.Namespace, archive: Path) -> dict[str, object]
                 "check_copper_research.py", "--data-raw", str(data_raw)), "copper research placement", timeout),
             "biology research placement": functools.partial(run_checked, tool(
                 "check_biology_research.py", "--data-raw", str(data_raw)), "biology research placement", timeout),
+            "gleba breeding costs": functools.partial(run_checked, tool(
+                "check_gleba_breeding.py", "--data-raw", str(data_raw)), "gleba breeding costs", timeout),
             "asteroid mining removal": functools.partial(run_checked, tool(
                 "check_asteroid_removal.py", "--data-raw", str(data_raw)), "asteroid mining removal", timeout),
             "nuclear research placement": functools.partial(run_checked, tool(

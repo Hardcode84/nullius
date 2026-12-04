@@ -1,6 +1,6 @@
 @tests/progression/nauvis-raw-boundary.args
 --technology
-nullius-biology-2
+nullius-biochemistry-2
 --require-no-additional-technologies
 --available
 nullius-wild-culture
@@ -14,5 +14,13 @@ nullius-bacteria=nullius-bacteria
 nullius-bacteria-2
 --craft
 nullius-unbox-cellulose
+--craft
+nullius-composting-cellulose
+--craft
+nullius-boxed-composting-cellulose
+--craft
+nullius-algae-spore
+--craft
+nullius-algae-spore-disposal
 nullius-cellulose
 nullius-box-cellulose

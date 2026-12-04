@@ -14,22 +14,38 @@ BIOCHEMISTRY_1 = 'nullius-biochemistry-1'
 BIOLOGY_1 = 'nullius-biology-1'
 BIOLOGY_2 = 'nullius-biology-2'
 NANOTECHNOLOGY_1 = 'nullius-nanotechnology-1'
+STRAIN_ISOLATION = 'nullius-strain-isolation'
+STRAIN_SELECTION = 'nullius-strain-selection'
+BIOCHEMISTRY_2 = 'nullius-biochemistry-2'
 BIOCHEMISTRY_PACK = 'nullius-biochemistry-pack'
 MICROBIOLOGY_PACK = 'nullius-microbiology-pack'
-PREREQUISITES = {BIOLOGY_1: [BIOCHEMISTRY_1, NANOTECHNOLOGY_1]}
-# Single-layer Materials supplied the physics packs of the former bacteria genome.
-FORMER_PREREQUISITES = {BIOLOGY_1: [BIOCHEMISTRY_1, 'nullius-single-layer-materials']}
+# Energy Storage 4 keeps Biology 2's former industrial closure in Biochemistry 2, which adds
+# the third crusher that bio-harvesting needs.
+PREREQUISITES = {BIOLOGY_1: [BIOCHEMISTRY_1, NANOTECHNOLOGY_1],
+                 BIOLOGY_2: [BIOLOGY_1, STRAIN_ISOLATION, STRAIN_SELECTION],
+                 BIOCHEMISTRY_2: [BIOLOGY_2, 'nullius-energy-storage-4', 'nullius-mineral-processing-3']}
+# Single-layer Materials supplied the physics packs of the former bacteria genome; Barreling 4
+# and Filtration 2 the Nauvis industry of the former algae line.
+FORMER_PREREQUISITES = {BIOLOGY_1: [BIOCHEMISTRY_1, 'nullius-single-layer-materials'],
+                        BIOLOGY_2: [BIOLOGY_1, 'nullius-filtration-2', 'nullius-barreling-4']}
 PACKS = {BIOLOGY_1: [BIOCHEMISTRY_PACK, MICROBIOLOGY_PACK], BIOLOGY_2: [BIOCHEMISTRY_PACK, MICROBIOLOGY_PACK]}
-# Bacteria propagation feeds on cellulose, whose solvent needs Organic Chemistry 4; Biology 2
-# reaches it, Biology 1 does not.
+LINES = ['cyanobacteria', 'protist', 'algae']
+LINE_ROLES = ['{}-breeding', '{}-propagation', '{}-screening', 'selected-{}-propagation', '{}-founding']
+# Cellulose needs solvent from Organic Chemistry 4 and bio-harvesting the third crusher; neither
+# is in the Gleba closure of Biology 2, so both open with Biochemistry 2.
 RECIPE_UNLOCKS = {
     'nullius-protocell': BIOLOGY_1,
     'nullius-bacteria-genome': BIOLOGY_1,
     'nullius-bacteria': BIOLOGY_1,
-    'nullius-bacteria-2': BIOLOGY_2,
-    'nullius-cellulose': BIOLOGY_2,
-    'nullius-box-cellulose': BIOLOGY_2,
-    'nullius-unbox-cellulose': BIOLOGY_2,
+    **{'nullius-' + role.format(line): BIOLOGY_2 for line in LINES for role in LINE_ROLES},
+    **{'nullius-' + name: BIOLOGY_2 for name in [
+        'cyanobacteria-genome', 'cyanobacteria-progenitor', 'protist-genome', 'protist-progenitor',
+        'algae-genome', 'algae-progenitor', 'selected-algae-breeding', 'algae-dormancy', 'algae-germination',
+        'algae-oil-harvest', 'selected-algae-oil-harvest', 'cyanobacteria-cultivation', 'protist-cultivation',
+        'algae', 'algae-2']},
+    **{'nullius-' + name: BIOCHEMISTRY_2 for name in [
+        'bacteria-2', 'cellulose', 'box-cellulose', 'unbox-cellulose', 'composting-cellulose',
+        'boxed-composting-cellulose', 'algae-spore', 'algae-spore-disposal']},
 }
 
 
@@ -46,7 +62,11 @@ def violations(technologies):
         unlockers = prereqs.recipe_unlockers(technologies, recipe)
         if unlockers != [expected]:
             errors.append(f'{recipe}: expected {expected}, found {unlockers}')
-    return errors + prereqs.moved_research_violations(technologies, FORMER_PREREQUISITES, set(PREREQUISITES))
+    # Dependents may gain the moved research's new Gleba prerequisites, and must keep the rest.
+    gained = frozenset(prereqs.technology_closure(technologies, {name for names in PREREQUISITES.values()
+                                                                 for name in names}))
+    return errors + prereqs.moved_research_violations(technologies, FORMER_PREREQUISITES, set(PREREQUISITES),
+                                                      gained=gained)
 
 
 def main():
