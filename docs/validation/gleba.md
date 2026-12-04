@@ -179,6 +179,34 @@ Marginal manifests for 10 biochemistry packs on the Gleba boundary at Biochemist
 
 Boxed parity: biochemistry packs, microbiology packs and domesticated culture have no boxed item. Boxed sugar keeps its cellulose route; the design defers boxed Gleba recipes to later bulk research.
 
+## Strain Isolation
+
+`gleba-strain-isolation`, Factorio 2.1.25 (212 assertions, tick 2,190): at Strain Isolation every recipe it unlocks is open. Without electricity, one batch each finishes with its exact outputs: enrichment of the five strains in flotation cell and hydro plant bioreactors, each leaving one overgrowth strain; their propagation; enriched chemosynthesis, sulfate reduction and methanogenesis in chemical plant bioreactors; aerobic sulfur oxidation, iron biomineralization and the strain microbiology pack in flotation cells; phototroph goop in a hydro plant; and sterilization in a nutrient furnace, which leaves nothing. Sterilization is the only recipe that accepts overgrowth strain. Spoiled overgrowth strain:
+
+| Holder | Start | End |
+|---|---|---|
+| Chest | 1 overgrowth, 1 wild culture, 3 domesticated culture, 5 iron plates | 3 overgrowth, 3 domesticated culture, 5 iron plates |
+| Chest | 1 overgrowth, 3 domesticated culture | 3 overgrowth, 2 domesticated culture |
+| Chest with two slots | 100 overgrowth, 1 wild culture | 200 overgrowth, full |
+| Belt | 1 overgrowth, 1 wild culture | 3 overgrowth |
+| Character, car trunk | 1 overgrowth, 1 wild culture | Unchanged |
+| Ground, enrichment output slot | 1 overgrowth | Unchanged |
+
+With the trigger route disabled every chest and belt row fails and the other rows pass.
+
+| Contract | Result |
+|---|---|
+| `gleba-strain-isolation.args` | The five strains, iron oxide, limestone, methane and the strain microbiology pack close, and every propagation, enriched chemosynthesis, aerobic sulfur oxidation, phototroph goop and sterilization batch is craftable, on the Gleba boundary at Strain Isolation without electricity. Sterilization runs in the nutrient small furnace. At Biochemistry 1 alone it requires Strain Isolation |
+
+Manifests for 30 microbiology packs on the Gleba boundary at Strain Isolation, with strains from enrichment:
+
+| Route | Culture machine ticks |
+|---|---:|
+| `nullius-gleba-microbiology` assay with domestication | 82,800 |
+| `nullius-strain-microbiology` with enrichment | 36,000 |
+
+Boxed parity: strains, overgrowth strain and microbiology packs have no boxed item. Iron oxide keeps its ordinary boxed recipe.
+
 ## Bioreactors
 
 `bioreactor-modes`, Factorio 2.1.24 (71 assertions, tick 900):
@@ -212,8 +240,8 @@ The energy bound counts every machine in the marginal manifest at its ordinary p
 | Oxygen | Every Gleba recipe that makes oxygen has a sink that closes on the Gleba boundary at its research |
 | Breeding cost | For each transition, the bred origin's expected cost per new stock, from its exact probabilities, is below the engineered origin's in machine time and fixed carbon |
 | Selected yield | Selected propagation returns more stock per feed than base propagation after drift |
-| Contaminant sink | A release check over resolved prototypes: sterilization is the only recipe that accepts a contaminant, and it has no product |
-| Contaminant growth | A scenario: overgrowth strain grows in a chest until it is full and on a belt until its gaps fill; it stays single in a character, vehicle, inserter hand, machine and on the ground; it turns a living item in its chest into overgrowth strain and leaves a non-living item unchanged |
+| Contaminant sink | Through the recipe filter API, sterilization is the only recipe that accepts a contaminant, and it has no product |
+| Contaminant growth | `gleba-strain-isolation`: overgrowth strain grows in a chest until it is full and on a belt with room at the back of a lane; it stays single in a character, a car, a machine and on the ground; it turns a culture in its chest or on its belt into overgrowth strain and leaves a non-living item unchanged |
 | Biology branch | The proposed `tools/check_biology_branch.py` checks the pack owners, shared research gates, and changes to dependent research in the release build. |
 | Contained culture | Every biology pack closes on the Gleba boundary at the research that unlocks it |
 | Randomness | Every Gleba closure passes with probabilistic results uncredited |

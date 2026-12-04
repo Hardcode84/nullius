@@ -120,7 +120,7 @@ Wild culture keeps its bootstrap recipes; each strain runs its specialty better.
 | Strain | Real basis | Metabolism on Gleba | Industrial use | Lineage role |
 |---|---|---|---|---|
 | Sulfur oxidizer | *Acidithiobacillus* | Oxidizes sulfur and sulfide with ferric iron or oxygen; fixes CO2 | Chemosynthetic goop with more goop per rock than wild culture; acid liquor and rock leaching; aerobic sulfur oxidation, the unbounded oxygen sink; uranium leaching | Screened into the selected chemosynthetic strain |
-| Iron reducer | *Geobacter* | Reduces ferric iron and dissolved metals on goop | Iron liquor conditioning; the uranium-reducing culture for mission goal 11 | None |
+| Iron reducer | *Geobacter* | Reduces ferric iron and dissolved metals on goop | Iron oxide by magnetite biomineralization; iron liquor conditioning; the uranium-reducing culture for mission goal 11 | None |
 | Sulfate reducer | *Desulfovibrio* | Reduces sulfate to sulfide on goop | Turns gypsum into hydrogen sulfide, limestone, carbon dioxide and water; precipitates metals from liquor as sulfides | None |
 | Purple phototroph | Purple bacteria | Fixes CO2 with light and H2S; makes sulfur, not oxygen | Light-limited goop from carbon dioxide without ferric rock | Mitochondrial symbiont; parent of cyanobacteria |
 | Methanogen | Methanogenic archaea | Makes methane from hydrogen and CO2 | Methane, Gleba's hydrocarbon feedstock | Eukaryotic host |
@@ -374,16 +374,17 @@ spoil effect.
 
 | Contaminant | Status | Real basis | Spoil effect | Sources |
 |---|---|---|---|---|
-| Overgrowth strain | Designed for Strain Isolation | Spore-forming opportunists such as *Bacillus*, which outgrow production strains in fermentation and survive until heat-killed | In a chest or on a belt, adds one overgrowth strain and turns one living item in the same holder into overgrowth strain | Every enrichment; screening and selected propagation of strains by chance |
+| Overgrowth strain | Implemented at Strain Isolation | Spore-forming opportunists such as *Bacillus*, which outgrow production strains in fermentation and survive until heat-killed | In a chest or on a belt, adds one overgrowth strain and turns one living item in the same holder into overgrowth strain | Every enrichment; screening and selected propagation of strains by chance |
 | Corrosive biofilm | Design only; waits for [construction robots on Gleba](#unresolved-design-decisions) | Microbially influenced corrosion and biofouling | Damages only its holding chest or belt. A destroyed holder spills it | Bred origins, screening and selected propagation of cyanobacteria, protists and the plant lines by chance |
 | Feral brood | Design only; waits for [weapons and a hostile force](#unresolved-design-decisions) | Escaped organisms | Hatches a hostile creature near its holder, wherever it is held, as a vanilla egg; the brood is used up | Bred origins, screening and selected propagation of the animal lines by chance |
 
 | Rule | Value |
 |---|---|
 | Trigger source | The spoil trigger's source is the holding entity. On the ground it is the item entity only when the item has a spoil result, which every contaminant has |
-| Growth bound | A full chest or a belt without a gap stops growth. A character, vehicle, inserter hand, machine or the ground holds a contaminant unchanged |
+| Infection target | Wild and domesticated culture and the native strains |
+| Growth bound | A full chest, or a belt with no room at the back of any lane, stops growth. A character, vehicle, inserter hand, machine or the ground holds a contaminant unchanged |
 | Spread | Infection stays in its holder. A contaminant never moves between holders by itself |
-| Sterilization | A nutrient furnace sterilizes any contaminant for goop and returns nothing. A dead-culture product would digest into goop and make growth a carbon source |
+| Sterilization | A furnace sterilizes any contaminant for its fuel and returns nothing; on Gleba that is a nutrient furnace burning goop. A dead-culture product would digest into goop and make growth a carbon source |
 | Consumers | No recipe except sterilization accepts a contaminant |
 | Clean routes | Base propagation, dormancy, germination, harvest and packs never give a contaminant |
 | Sources before implementation | Until a design-only contaminant is implemented, its sources give overgrowth strain |
@@ -407,7 +408,7 @@ bill per research unit. A newly listed pack becomes available when its research 
 
 | Research | Biology prerequisites | Main-tree gate | Draft units and packs | Unlocks |
 |---|---|---|---|---|
-| Strain Isolation | Biochemistry 1 | None | 10 × 30 s, biochemistry + microbiology | Enrichment and propagation of the five strains; sterilization of contaminants; enriched chemosynthesis; aerobic sulfur oxidation; sulfate reduction; purple phototroph goop; methanogenesis; a microbiology pack from one of each strain, which uses less machine time per pack than the assay |
+| Strain Isolation | Biochemistry 1 | None | Biochemistry + microbiology | Enrichment and propagation of the five strains; sterilization of contaminants; enriched chemosynthesis; aerobic sulfur oxidation; iron oxide biomineralization; sulfate reduction; purple phototroph goop; methanogenesis; a microbiology pack from one of each strain, which uses less machine time per pack than the assay |
 | Strain Selection | Strain Isolation | None | 10 × 30 s, microbiology | Screening of the sulfur oxidizer; selected chemosynthesis and propagation |
 | Biology 1 | Biochemistry 1 | Nanotechnology 1 for the nanofabricator | 15 × 30 s, biochemistry + microbiology | Sequencing wild culture into the bacteria genome with chemical packs and no physics packs; protocells; engineered bacteria from the genome, protocells and wild culture |
 | Biology 2 | Biology 1, Strain Isolation and Strain Selection | None | 20 × 30 s, biochemistry + microbiology | Cyanobacteria and protist lines; the algae line with oil and sugar harvest |
