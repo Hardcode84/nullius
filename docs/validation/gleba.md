@@ -332,6 +332,41 @@ Upgrade from 0.0.7: a force that had researched Zoology 1 has the worm line reci
 
 Boxed parity: worm stock, selected worms and eggs have no boxed item.
 
+## Botany 2
+
+`gleba-botany-2`, Factorio 2.1.25 (4,226 assertions, tick 25,090): every Botany 2 recipe is locked at Botany 1 and Physics and open after Botany 2. Without electricity, from inputs aged to 40% of their spoil time and each case checked as it finishes:
+
+| Role | Batches | Result |
+|---|---:|---|
+| Bred origin of trees from grass on stone | 100 | Fresh trees at least once, in whole amounts; the returned grass and dead culture every batch; overgrowth within one per batch |
+| Propagation and selected propagation on digestate | 10 each | Stock at least as spoiled as its parent; reversion and overgrowth within one per batch |
+| Screening on stone | 50 | Selected trees at least as spoiled as their parent; dead culture every batch |
+| Founding | 1 | Fresh trees from an aged progenitor |
+| Dormancy and germination | 1 each | Seeds and trees at least as spoiled as their input |
+| Harvests, dendrology pack, genome and progenitor | 1 each | Exact outputs |
+
+Trees, selected trees, seeds, the genome and the progenitor held in a chest spoil into culture sludge. With fresh trees from germination, the germination age check fails.
+
+| Check | Result |
+|---|---|
+| `gleba-botany-2.args` | Every Botany 2 recipe except Nauvis open cultivation is craftable on the Gleba boundary at Botany 2 without electricity or further research, including wood boxing and chip burning. At Botany 1 it requires Botany 2 and Physics |
+| `nauvis-botany-2.args` | With tree progenitors imported, open tree cultivation and the dendrology pack close at Botany 2 on the Nauvis boundary. At Botany 1 they require Botany 2 and Physics |
+| `nauvis-biochemistry-5.args` | With tree, worm, grass and algae progenitors imported, wood milling, wood chipping, seed harvesting, their boxed recipes, composting and seeded tree cultivation close at Biochemistry 5. At Biochemistry 4 they require Botany 2, Biochemistry 5 and their closure |
+| `check_gleba_breeding.py` | Trees join the bred-versus-engineered comparison. Both tree routes take grass from the same propagated grass line; only the tree origin differs |
+| `check_biology_research.py` | Botany 2 requires Botany 1 and Physics instead of Zoology 1, Solar Thermal Power 3, Botany 1, Nitrogen Chemistry 3 and Mining Productivity 17, and costs microbiology and botany packs. Woodworking keeps Zoology 1, Solar Thermal Power 3 and Volcanism 2; the algae checkpoint keeps Solar Thermal Power 3. Every dependent keeps its former closure and gains only the Gleba strain research |
+
+| Line | Bred machine seconds | Engineered machine seconds | Bred rock | Engineered rock | Bred mat samples | Engineered mat samples |
+|---|---:|---:|---:|---:|---:|---:|
+| Tree | 27,576 | 220,740 | 1,404 | 4,988 | 988 | 5,950 |
+
+Without the grass line, the engineered tree contract took its progenitor's cellulose from grass bred at chance from algae bred at chance, and priced ten trees at 141,873,924 machine seconds. The contract now shares the bred route's grass line.
+
+Open tree cultivation took fertilizer from Nitrogen Chemistry 3, outside the Botany 2 closure; it now takes bauxite landfill, the soil open grass cultivation uses. The former dendrology pack took a progenitor, trees and boxed wood in an electric assembler; it now takes trees and wood in a bioreactor.
+
+Upgrade from 0.0.7: a force that had researched Botany 2 has the tree line recipes after loading.
+
+Boxed parity: tree stock, selected trees and seeds have no boxed item, so harvests have no boxed recipe. Boxed wood, boxed chips and boxed chip burning stay at Botany 2; boxed wood milling and chipping move with the crusher recipes to Biochemistry 5.
+
 ## Bioreactors
 
 `bioreactor-modes`, Factorio 2.1.24 (71 assertions, tick 900):

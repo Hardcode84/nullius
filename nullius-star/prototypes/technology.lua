@@ -14241,98 +14241,6 @@ data:extend({
   },
   {
     type = "technology",
-    name = "nullius-botany-2",
-    order = "nullius-gh",
-    icon = "__base__/graphics/icons/tree-08.png",
-    icon_size = 64,
-    
-    effects = {
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-tree-genome"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-tree-progenitor"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-tree"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-tree-2"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-wood"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-wood-chip"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-wood-chip-burning"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-tree-seed-harvest"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-boxed-wood"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-box-wood"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-unbox-wood"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-box-wood-chip"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-unbox-wood-chip"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-boxed-wood-chipping"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-boxed-wood-chip-burning"
-      },
-      {
-        type = "unlock-recipe",
-        recipe = "nullius-dendrology-pack"
-      },
-	  {
-        type = "unlock-recipe",
-        recipe = "nullius-composting-wood"
-      },
-	  {
-        type = "unlock-recipe",
-        recipe = "nullius-boxed-composting-wood"
-      }
-    },
-    unit = {
-      count = 15,
-      ingredients = {
-        {"nullius-biochemistry-pack", 1}, {"nullius-microbiology-pack", 1},
-        {"nullius-botany-pack", 2}, {"nullius-nematology-pack", 1}
-      },
-      time = 600
-    },
-    prerequisites = {"nullius-zoology-1", "nullius-solar-thermal-power-3", "nullius-botany-1",
-      "nullius-nitrogen-chemistry-3", "nullius-mining-productivity-17"}
-  },
-  {
-    type = "technology",
     name = "nullius-ecology-4",
     order = "nullius-gi",
 	  icons = {
@@ -14474,6 +14382,38 @@ data:extend({
       }
     },
     effects = {
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-wood"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-wood-chip"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-tree-seed-harvest"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-boxed-wood"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-boxed-wood-chipping"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-composting-wood"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-boxed-composting-wood"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-tree-2"
+      },
       {
         type = "unlock-recipe",
         recipe = "nullius-latex"
@@ -14738,7 +14678,8 @@ data:extend({
       },
       time = 600
     },
-    prerequisites = {"nullius-botany-2", "nullius-weaving-3", "nullius-inserter-capacity-5"}
+    prerequisites = {"nullius-botany-2", "nullius-weaving-3", "nullius-inserter-capacity-5", "nullius-zoology-1",
+      "nullius-solar-thermal-power-3", "nullius-volcanism-2"}
   },
   {
     type = "technology",

@@ -12,7 +12,7 @@ from pathlib import Path
 import analyze_factorio_prereqs as prereqs
 
 CONTRACTS = Path(__file__).resolve().parents[1] / 'tests/progression'
-LINES = ['cyanobacteria', 'protist', 'algae', 'grass', 'worm']
+LINES = ['cyanobacteria', 'protist', 'algae', 'grass', 'worm', 'tree']
 
 
 def route_cost(data, contract):

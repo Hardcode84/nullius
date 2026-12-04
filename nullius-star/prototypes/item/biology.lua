@@ -2980,7 +2980,9 @@ extend_biology_prototypes({
     },
     subgroup = "biology-tree",
     order = "nullius-b",
-    stack_size = 5
+    stack_size = 5,
+    spoil_ticks = 60 * 60 * 60,
+    spoil_result = "nullius-culture-sludge"
   },
   {
     type = "item",
@@ -2992,7 +2994,9 @@ extend_biology_prototypes({
     }},
     subgroup = "biology-tree",
     order = "nullius-c",
-    stack_size = 5
+    stack_size = 5,
+    spoil_ticks = 30 * 60 * 60,
+    spoil_result = "nullius-culture-sludge"
   },
   {
     type = "item",
@@ -3004,7 +3008,9 @@ extend_biology_prototypes({
     }},
     subgroup = "biology-tree",
     order = "nullius-d",
-    stack_size = 20
+    stack_size = 20,
+    spoil_ticks = 10 * 60 * 60,
+    spoil_result = "nullius-culture-sludge"
   },
   {
     type = "item",
@@ -3024,7 +3030,9 @@ extend_biology_prototypes({
     },
     subgroup = "biology-tree",
     order = "nullius-e",
-    stack_size = 50
+    stack_size = 50,
+    spoil_ticks = 60 * 60 * 60,
+    spoil_result = "nullius-culture-sludge"
   },
   {
     type = "item",
@@ -3196,7 +3204,7 @@ extend_biology_prototypes({
       {type="fluid", name="nullius-freshwater", amount=400},
       {type="fluid", name="nullius-air", amount=3000},
       {type="item", name="nullius-land-fill-sand", amount=1},
-      {type="item", name="nullius-fertilizer", amount=1},
+      {type="item", name="nullius-land-fill-bauxite", amount=1},
       {type="item", name="nullius-tree-progenitor", amount=1}
     },
     results = {
@@ -5627,15 +5635,14 @@ extend_biology_prototypes({
     name = "nullius-dendrology-pack",
     enabled = false,
     always_show_made_in = true,
-    categories = {"huge-crafting"},
-    energy_required = 160,
+    categories = {"gleba-culture"},
+    energy_required = 30,
     ingredients = {
-      {type="item", name="nullius-tree-progenitor", amount=1},
-      {type="item", name="nullius-tree", amount=80},
-      {type="item", name="nullius-box-wood", amount=200}
+      {type="item", name="nullius-tree", amount=2},
+      {type="item", name="nullius-wood", amount=10}
     },
     results = {
-      {type = "item", name = "nullius-dendrology-pack", amount = 1}
+      {type = "item", name = "nullius-dendrology-pack", amount = 2}
     }
   },
   {

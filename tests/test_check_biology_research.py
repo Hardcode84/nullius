@@ -4,9 +4,10 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from check_biology_research import (BIOCHEMISTRY_1, BIOCHEMISTRY_2, BIOCHEMISTRY_3, BIOCHEMISTRY_4, BIOLOGY_1,
-                                    BIOLOGY_2, BOTANY_1, FORMER_PREREQUISITES, NANOTECHNOLOGY_1, PACKS, PREREQUISITES,
-                                    RECIPE_UNLOCKS, STRAIN_ISOLATION, STRAIN_SELECTION, ZOOLOGY_1, violations)
+from check_biology_research import (BIOCHEMISTRY_1, BIOCHEMISTRY_2, BIOCHEMISTRY_3, BIOCHEMISTRY_4, BIOCHEMISTRY_5,
+                                    BIOLOGY_1, BIOLOGY_2, BOTANY_1, BOTANY_2, FORMER_PREREQUISITES, NANOTECHNOLOGY_1,
+                                    PACKS, PREREQUISITES, RECIPE_UNLOCKS, STRAIN_ISOLATION, STRAIN_SELECTION, ZOOLOGY_1,
+                                    violations)
 
 SINGLE_LAYER = 'nullius-single-layer-materials'
 FILTRATION = 'nullius-filtration-2'
@@ -14,18 +15,20 @@ BARRELING = 'nullius-barreling-4'
 NITROGEN = 'nullius-nitrogen-chemistry-3'
 MINING = 'nullius-mining-productivity-17'
 VOLCANISM = 'nullius-volcanism-2'
+SOLAR = 'nullius-solar-thermal-power-3'
 
 
 def tree():
     # Energy Storage 4 carries the former industrial closure into Biochemistry 2; Nitrogen
     # Chemistry 3 keeps Barreling 4 directly; Biochemistry 3 keeps Botany 1's former
-    # prerequisites directly, and Biochemistry 4 Zoology 1's.
+    # prerequisites directly, Biochemistry 4 Zoology 1's and Biochemistry 5 Botany 2's.
     parents = {BIOCHEMISTRY_1: [], NANOTECHNOLOGY_1: [], SINGLE_LAYER: [NANOTECHNOLOGY_1],
                FILTRATION: [SINGLE_LAYER], BARRELING: [], STRAIN_ISOLATION: [BIOCHEMISTRY_1],
                STRAIN_SELECTION: [STRAIN_ISOLATION], 'nullius-energy-storage-4': [FILTRATION, BARRELING],
                'nullius-mineral-processing-3': [], **PREREQUISITES, NITROGEN: [BIOLOGY_2, FILTRATION, BARRELING],
                MINING: [], VOLCANISM: [], BIOCHEMISTRY_3: [BOTANY_1, BIOCHEMISTRY_2, NITROGEN, MINING],
-               BIOCHEMISTRY_4: [BIOCHEMISTRY_3, ZOOLOGY_1, VOLCANISM]}
+               BIOCHEMISTRY_4: [BIOCHEMISTRY_3, ZOOLOGY_1, VOLCANISM], 'nullius-physics': [], SOLAR: [],
+               BIOCHEMISTRY_5: [BIOCHEMISTRY_4, BOTANY_2, SOLAR]}
     technologies = {name: {'name': name, 'prerequisites': list(prerequisites), 'effects': [],
                            'unit': {'count': 1, 'time': 1, 'ingredients': [[pack, 1] for pack in PACKS.get(name, [])]}}
                     for name, prerequisites in parents.items()}
@@ -72,6 +75,12 @@ class BiologyResearchTest(unittest.TestCase):
         technologies = tree()
         technologies[BIOCHEMISTRY_4]['prerequisites'] = [BIOCHEMISTRY_3, ZOOLOGY_1]
         self.assertIn(f"{BIOCHEMISTRY_4} closure: lost {[VOLCANISM]}, gained {sorted([STRAIN_ISOLATION, STRAIN_SELECTION])}",
+                      violations(technologies))
+
+    def test_wood_milling_at_botany_2_is_rejected(self):
+        technologies = tree()
+        technologies[BOTANY_2]['effects'].append({'type': 'unlock-recipe', 'recipe': 'nullius-wood'})
+        self.assertIn(f'nullius-wood: expected {BIOCHEMISTRY_5}, found {sorted([BIOCHEMISTRY_5, BOTANY_2])}',
                       violations(technologies))
 
     def test_seed_harvest_at_botany_1_is_rejected(self):

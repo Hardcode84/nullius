@@ -701,5 +701,44 @@ recipe(zoology_1, "worm-amino-harvest", "gleba-culture", 8, {{"worm", 3}}, {{"am
 recipe(zoology_1, "selected-worm-amino-harvest", "gleba-culture", 8, {{"selected-worm", 3}},
   {{"amino-acids", 70}})
 
+-- Botany 2 breeds trees from grass on stone after Physics, as lignin let plants grow tall.
+-- Trees grow on soil that worms have worked into digestate; live worms would pass their
+-- age on. Trees are harvested for wood and wood chips and made into the dendrology pack;
+-- seeds are their dormant form.
+local botany_2 = {
+  type = "technology", name = "nullius-botany-2", order = "nullius-gh",
+  icon = "__base__/graphics/icons/tree-08.png", icon_size = 64,
+  prerequisites = {botany_1.name, "nullius-physics"}, effects = {},
+  unit = {count = 30, time = 40, ingredients = {
+    {"nullius-microbiology-pack", 1}, {"nullius-botany-pack", 1},
+  }},
+}
+data:extend({botany_2})
+-- Open tree cultivation, wood boxing and chip burning stay. Wood milling and seed harvesting
+-- need the third crusher and composting needs worms, so they open with Biochemistry 5.
+for _, name in ipairs({"tree-genome", "tree-progenitor", "tree", "wood-chip-burning", "box-wood", "unbox-wood",
+    "box-wood-chip", "unbox-wood-chip", "boxed-wood-chip-burning", "dendrology-pack"}) do
+  unlock(botany_2, "nullius-" .. name)
+end
+data:extend({{
+  type = "item", name = "nullius-selected-tree",
+  icons = {{icon = "__base__/graphics/icons/tree-08.png", icon_size = 64, tint = {r = 0.8, g = 1, b = 0.6}}},
+  subgroup = "biology-material", order = "nullius-g-selected-tree", stack_size = 20,
+  spoil_result = "nullius-culture-sludge", spoil_ticks = LINE_LIFETIME,
+}})
+recipe(botany_2, "tree-breeding", "nullius-water-treatment", 16,
+  {{"grass", 4}, {"stone", 4}, {"carbon-dioxide", 40}, {"water", 20}},
+  {{"tree", 1, BRED}, {"grass", 2}, {"culture-sludge", 2}, {"overgrowth-strain", 1, CONTAMINATED}})
+line_roles{name = "tree", technology = botany_2, category = "nullius-water-treatment", time = 8,
+  feed = {{"digestate", 2}, {"carbon-dioxide", 10}, {"ammonia", 5}}, selection = {"stone", 4}, gas = {"oxygen", 10},
+  founding = {{"carbon-dioxide", 20}, {"water", 20}}}
+recipe(botany_2, "tree-dormancy", "gleba-culture", 4, {{"tree", 2}}, {{"tree-seed", 3}})
+recipe(botany_2, "tree-germination", "nullius-water-treatment", 8,
+  {{"tree-seed", 2}, {"carbon-dioxide", 10}, {"water", 10}}, {{"tree", 1}, {"oxygen", 5}})
+recipe(botany_2, "tree-wood-harvest", "gleba-culture", 8, {{"tree", 2}}, {{"wood", 16}, {"wood-chip", 6}})
+-- Selected trees grow denser wood.
+recipe(botany_2, "selected-tree-wood-harvest", "gleba-culture", 8, {{"selected-tree", 2}},
+  {{"wood", 28}, {"wood-chip", 8}})
+
 -- Release checks read the living set from the resolved prototypes.
 data:extend({{type = "mod-data", name = "nullius-living", data = gleba_strains.living}})

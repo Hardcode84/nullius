@@ -2506,7 +2506,7 @@ data:extend({
       ingredients = {{"nullius-checkpoint", 1}, {"nullius-physics-pack", 1}},
       time = 1
     },
-    prerequisites = {"nullius-ecology-1", "nullius-botany-2"},
+    prerequisites = {"nullius-ecology-1", "nullius-botany-2", "nullius-solar-thermal-power-3"},
     ignore_tech_cost_multiplier = true
   },
   {
