@@ -432,7 +432,7 @@ The second part replaces the existing Nauvis biology research with this branch.
 | Point | Rule |
 |---|---|
 | Open cultivation | Each line research also unlocks its organism's open cultivation for other planets: seawater, air and fresh water at Nauvis scale, founded from dormant forms or progenitors. Its oxygen is a terraforming product, not a hazard |
-| Shared organism items | Organism stock, dormant forms and progenitors are the same items on every planet, so they spoil everywhere; a box of a spoiling item spoils on the same clock. Nauvis consumers of organism items need fresh supply |
+| Shared organism items | Organism stock, dormant forms and progenitors are the same items on every planet, so they spoil everywhere; a box of a spoiling item spoils on the same clock. Engineered bacteria are a fluid and do not spoil; see [Seeds](#seeds). Nauvis consumers of organism items need fresh supply |
 | Industrial chemistry | Experimental Chemistry opens local chemical science. Nanotechnology 1 supplies the machine for Biology 1. Organic Chemistry 6, the first research with both that machine and glycerol, unlocks the industrial molecule syntheses and the industrial biochemistry pack. Biochemistry 1 supplies the early culture routes. A Nauvis factory can synthesize nonliving feedstocks; living lines require a Gleba seed |
 | Physics | Gates Botany 2 and Zoology 2 |
 | Methane | Methanogenesis feeds ordinary organic chemistry on Gleba |
@@ -452,10 +452,10 @@ The second part replaces the existing Nauvis biology research with this branch.
 | Life root | Living items are active stock, contaminants, progenitors, dormant forms, engineered bacteria and their packaged forms. Every recipe with a living product has a living ingredient, except wild culture isolation from mat samples, and no non-living item spoils into a living one. A release check over resolved prototypes enforces it. Contaminant growth is a spoil effect of a living item |
 | Living items | Wild and domesticated culture, strains, selected grades, cyanobacteria, protists, engineered bacteria, progenitors, organism stock, dormant forms and contaminants. Genomes, protocells, extracts and harvest products are not living |
 | Gate | Sequencing reads wild culture; engineered bacteria and every progenitor take a living chassis, so every line traces back to Gleba mats |
-| Self-replication | Propagation alone ages out. Founding, the engineered origin, needs no wild culture and keeps a line running anywhere; on Gleba, enrichment and bred origins are cheaper |
+| Self-replication | Propagation alone ages out. Founding, the engineered origin, needs no wild culture and keeps a line running anywhere; on Gleba, enrichment and bred origins are cheaper. Engineered bacteria are the exception: a fluid carries no age and no contaminant, so bacteria propagation keeps the chassis of every progenitor running indefinitely from one seed |
 | Surface | No biology recipe has a surface condition. The life root is the only gate |
 | Before cargo | Biology runs only on Gleba |
-| After cargo | Imported dormant forms, progenitors or wild culture start biology anywhere; spoilage makes the import recurring until a nutrient nanofabricator founds lines locally |
+| After cargo | Imported dormant forms, progenitors, wild culture or engineered bacteria start biology anywhere. Spoilage makes stock, progenitor and genome imports recurring. Engineered bacteria never spoil and propagate from Biochemistry 2, so one import keeps the chassis; genomes still need fresh wild culture until Genetic Archive 1 sequences the bacteria genome from engineered bacteria. From then on a nutrient nanofabricator founds every line locally, and a planet needs Gleba only for its first bacteria |
 | Nauvis | Seeding and industrial biology: open cultivation, harvesting, fermentation, drones |
 
 ### Contained culture
