@@ -6,6 +6,7 @@ import json
 import shutil
 from pathlib import Path
 import analyze_factorio_prereqs as prereqs
+import check_biology_research as biology
 import removed_research
 
 REMOVED = removed_research.ASTEROID_MINING
@@ -36,8 +37,12 @@ def violations(data):
                           if name.startswith(PROTOTYPE_PREFIXES))
     if errors:
         return errors
+    # The biology audit checks research moved onto Gleba lines, including Battery Storage 5
+    # and Rocket Science 3, and what their dropped biology edges release.
     return prereqs.moved_research_violations(removed_research.with_removed(technologies),
-                                             former_prerequisites(technologies), set(REMOVED), frozenset(REMOVED))
+                                             former_prerequisites(technologies),
+                                             set(REMOVED) | set(biology.PREREQUISITES),
+                                             frozenset(REMOVED) | biology.released(technologies))
 
 
 def main():

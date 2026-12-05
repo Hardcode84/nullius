@@ -2,4 +2,5 @@
 --technology
 nullius-rocket-science-3
 --require-no-additional-technologies
+--craft
 nullius-probe

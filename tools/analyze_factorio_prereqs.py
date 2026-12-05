@@ -176,6 +176,11 @@ def dump_resolved_data(args: argparse.Namespace) -> tuple[Prototype, Path | None
         raise
 
 
+def transition_step(step: Prototype) -> bool:
+    """Whether a route step turns one item into another without a recipe: spoilage or burning."""
+    return "spoil_ticks" in step or "burnt_in" in step
+
+
 def recipe_results(recipe: Prototype) -> list[Prototype]:
     if recipe.get("results"):
         return recipe["results"]
@@ -1117,6 +1122,57 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
         if item.get("spoil_result"):
             spoil_sources[item["spoil_result"]].append(item_name)
 
+    # Burning a fuel in a burner with a burnt result slot leaves its burnt
+    # result. Entities burn where they can be placed; equipment burns in a grid.
+    burn_sources: dict[str, list[str]] = defaultdict(list)
+    for item_name, item in data.get("item", {}).items():
+        if item.get("burnt_result"):
+            burn_sources[item["burnt_result"]].append(item_name)
+    equipment_items: dict[str, list[str]] = defaultdict(list)
+    for item_name, item in data.get("item", {}).items():
+        if item.get("place_as_equipment_result"):
+            equipment_items[item["place_as_equipment_result"]].append(item_name)
+    burner_items: dict[str, set[str]] = defaultdict(set)
+    for prototype_type, prototypes in data.items():
+        if not isinstance(prototypes, dict) or prototype_type == "item":
+            continue
+        for prototype_name, prototype in prototypes.items():
+            if not isinstance(prototype, dict):
+                continue
+            for field in ("energy_source", "burner"):
+                burner = prototype.get(field)
+                if (not isinstance(burner, dict) or burner.get("type") != "burner"
+                        or not burner.get("burnt_inventory_size")):
+                    continue
+                if prototype_name in equipment_items:
+                    items = equipment_items[prototype_name]
+                elif allowed_on_surface(prototype, surface_properties):
+                    items = machine_items.get(prototype_name) or []
+                else:
+                    items = []
+                for category in burner.get("fuel_categories") or ["chemical"]:
+                    burner_items[category].update(items)
+
+    def burner_options(fuel: str, states) -> list[tuple[str, tuple[frozenset[str], int]]]:
+        """Return the items placing a burner of the fuel, best first."""
+        categories = data["item"][fuel].get("fuel_categories") or ["chemical"]
+        options = []
+        for item_name in sorted(set().union(*(burner_items.get(category, set()) for category in categories))):
+            if item_name in available_machines:
+                options.append((f"<available:{item_name}>", (frozenset(), 0)))
+            elif item_name in states:
+                options.append((item_name, states[item_name]))
+        return sorted(options, key=lambda option: state_key(option[1]))
+
+    def burn_state(fuel: str, states) -> tuple[tuple[frozenset[str], int], tuple] | None:
+        """Return the state of burning a fuel and the burner that gives it."""
+        burners = burner_options(fuel, states)
+        if fuel not in states or not burners:
+            return None
+        burner_state, fuel_state = burners[0][1], states[fuel]
+        return ((fuel_state[0] | burner_state[0], 1 + max(fuel_state[1], burner_state[1])),
+                (burners[0][0], burner_state, "<burn>"))
+
     production_state: dict[str, tuple[frozenset[str], int]] = {
         product: (frozenset(), 0)
         for product in (set(available) | raw)
@@ -1183,6 +1239,14 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
                     production_state[result]
                 ):
                     production_state[result] = candidate_state
+                    changed = True
+        for result, fuels in burn_sources.items():
+            for fuel in fuels:
+                burned = burn_state(fuel, production_state)
+                if burned is not None and (result not in production_state or state_key(burned[0]) < state_key(
+                    production_state[result]
+                )):
+                    production_state[result] = burned[0]
                     changed = True
         # A product keeps the first minimal state it reaches, and combined
         # research is not monotone in ingredient states, so the visiting order
@@ -1329,9 +1393,18 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
             and product_state
             == (production_state[source][0], production_state[source][1] + 1)
         )
-        labels = [f"<spoil:{name}>" for name in product_spoil_sources] + candidates
+        burned = {fuel: burn_state(fuel, production_state) for fuel in sorted(burn_sources.get(product, []))}
+        product_burn_sources = [fuel for fuel, state in burned.items()
+                                if state is not None and state[0] == product_state]
+        labels = ([f"<spoil:{name}>" for name in product_spoil_sources]
+                  + [f"<burn:{name}>" for name in product_burn_sources] + candidates)
         spoil = [
             (f"<spoil:{name}>", [name], None) for name in product_spoil_sources
+        ] + [
+            (f"<burn:{fuel}>", [fuel] + ([burned[fuel][1][0]] if builds_machines
+                                         and not burned[fuel][1][0].startswith("<") else []),
+             burned[fuel][1])
+            for fuel in product_burn_sources
         ]
         if product not in production_state:
             return labels, []
@@ -1481,6 +1554,14 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
         if producer.startswith("<spoil:"):
             pending.append(producer.removeprefix("<spoil:").removesuffix(">"))
             continue
+        if producer.startswith("<burn:"):
+            pending.append(producer.removeprefix("<burn:").removesuffix(">"))
+            provider_name, provider_state, _ = selected_providers[product]
+            if not builds_machines:
+                required_technologies.update(provider_state[0])
+            elif not provider_name.startswith("<"):
+                pending.append(provider_name)
+            continue
         pending.extend(
             ingredient["name"] for ingredient in recipes[producer].get("ingredients") or []
         )
@@ -1523,6 +1604,22 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
                     "spoil_ticks": data.get("item", {})
                     .get(source, {})
                     .get("spoil_ticks"),
+                    "rank": production_state[product][1],
+                    "alternatives": alternatives[product],
+                }
+            )
+            continue
+        if recipe_name.startswith("<burn:"):
+            fuel = recipe_name.removeprefix("<burn:").removesuffix(">")
+            selected.append(
+                {
+                    "product": product,
+                    "producer": recipe_name,
+                    "category": "<burn>",
+                    "provider": selected_providers[product][0],
+                    "ingredients": [{"type": "item", "name": fuel}],
+                    "results": [{"type": "item", "name": product, "amount": 1}],
+                    "burnt_in": selected_providers[product][0],
                     "rank": production_state[product][1],
                     "alternatives": alternatives[product],
                 }
@@ -1632,7 +1729,7 @@ def add_raw_bootstrap_for_execution(
     outputs: list[list[tuple[str, float]]] = []
     consumers: dict[str, list[int]] = defaultdict(list)
     for index, step in enumerate(steps):
-        divisor = 1 if step.get("spoil_ticks") else float(step["cycles"])
+        divisor = 1 if transition_step(step) else float(step["cycles"])
         needs = [
             (ingredient["name"], float(ingredient["amount"]) / divisor)
             for ingredient in step["ingredients"]
@@ -1674,7 +1771,7 @@ def add_raw_bootstrap_for_execution(
             for name, amount in outputs[selected]:
                 ledger[name] += amount
                 changed.add(name)
-            atomic = bool(steps[selected].get("spoil_ticks"))
+            atomic = transition_step(steps[selected])
             remaining[selected] = 0 if atomic else remaining[selected] - 1
             if remaining[selected] <= 1e-9:
                 unfinished -= 1
@@ -1688,7 +1785,7 @@ def add_raw_bootstrap_for_execution(
         for index, step in enumerate(steps):
             if remaining[index] <= 1e-9:
                 continue
-            divisor = 1 if step.get("spoil_ticks") else float(step["cycles"])
+            divisor = 1 if transition_step(step) else float(step["cycles"])
             for ingredient in step["ingredients"]:
                 name = ingredient["name"]
                 if name not in raw_products:
@@ -1703,7 +1800,7 @@ def add_raw_bootstrap_for_execution(
                 if amount <= 1e-9:
                     continue
                 step = steps[index]
-                divisor = 1 if step.get("spoil_ticks") else float(step["cycles"])
+                divisor = 1 if transition_step(step) else float(step["cycles"])
                 missing = [
                     f"{ingredient['name']} {ledger[ingredient['name']]:g}/"
                     f"{float(ingredient['amount']) / divisor:g}"
@@ -1828,6 +1925,22 @@ def build_production_manifest(
                         {"type": "item", "name": product, "amount": required}
                     ],
                     "spoil_ticks": step["spoil_ticks"],
+                }
+            )
+            continue
+        if step["category"] == "<burn>":
+            source = step["ingredients"][0]["name"]
+            demands[source] += required
+            quantified_steps.append(
+                {
+                    "product": product,
+                    "producer": step["producer"],
+                    "requested": requested,
+                    "from_stock": from_stock,
+                    "cycles": required,
+                    "ingredients": [{"type": "item", "name": source, "amount": required}],
+                    "outputs": [{"type": "item", "name": product, "amount": required}],
+                    "burnt_in": step["burnt_in"],
                 }
             )
             continue
@@ -1983,11 +2096,12 @@ def build_production_manifest(
     for name, amount in deferred_surplus.items():
         stock[name] += amount
 
-    # Spoilage needs no machine. Every other step spends its executor's energy.
+    # Spoilage needs no machine and burning releases energy. Every other step
+    # spends its executor's energy.
     machine_energy_joules = 0.0
     unpriced_energy_steps: list[str] = []
     for step in quantified_steps:
-        if "spoil_ticks" in step:
+        if transition_step(step):
             continue
         if step["energy_per_cycle_joules"] is None:
             unpriced_energy_steps.append(step["producer"])
@@ -2066,7 +2180,7 @@ def fuel_bound(
         target_fuel_value += fuel_value * quantity
     burned = 0.0
     for step in manifest["steps"]:
-        if "spoil_ticks" in step:
+        if transition_step(step):
             continue
         source = step["executor"]["energy_source"]
         if source["type"] != "burner" or not categories & set(source["fuel_categories"]):
@@ -2150,6 +2264,12 @@ def print_human(report: Prototype, compact: bool = False) -> None:
                 print(
                     f"  {step['product']}: spoil {step['ingredients'][0]['amount']:g} "
                     f"{step['ingredients'][0]['name']} for {step['spoil_ticks']} ticks"
+                )
+                continue
+            if "burnt_in" in step:
+                print(
+                    f"  {step['product']}: burn {step['ingredients'][0]['amount']:g} "
+                    f"{step['ingredients'][0]['name']} in {step['burnt_in']}"
                 )
                 continue
             inputs = ", ".join(

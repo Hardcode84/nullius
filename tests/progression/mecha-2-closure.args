@@ -1,0 +1,6 @@
+@tests/progression/antimatter-import-boundary.args
+--technology
+nullius-personal-transportation-5
+--require-no-additional-technologies
+--craft
+nullius-mecha-2

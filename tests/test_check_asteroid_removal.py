@@ -16,10 +16,11 @@ def tree():
     parents = {
         'nullius-astronomy': [], 'nullius-mining-productivity-20': [], 'nullius-land-fill-5': [],
         'nullius-wildlife-management-2': [], 'nullius-air-separation-5': [], 'nullius-checkpoint-android-2': [],
-        'nullius-checkpoint-solar-panel': [],
+        'nullius-checkpoint-solar-panel': [], 'nullius-checkpoint-antimatter': [],
         RECON: ['nullius-astronomy', 'nullius-mining-productivity-20', 'nullius-land-fill-5'],
-        ROCKET: ['nullius-wildlife-management-2', 'nullius-checkpoint-android-2'],
-        BATTERY: ['nullius-air-separation-5', 'nullius-wildlife-management-2', 'nullius-checkpoint-solar-panel'],
+        # The biology audit owns these two since they dropped Wildlife Management 2.
+        ROCKET: ['nullius-checkpoint-antimatter', 'nullius-checkpoint-android-2'],
+        BATTERY: ['nullius-air-separation-5', 'nullius-checkpoint-antimatter', 'nullius-checkpoint-solar-panel'],
         'nullius-robot-speed-5': [RECON],
     }
     technologies = {name: {'name': name, 'prerequisites': list(p), 'effects': []} for name, p in parents.items()}
@@ -43,13 +44,13 @@ class AsteroidRemovalTest(unittest.TestCase):
 
     def test_dropped_prerequisite_is_rejected(self):
         data = tree()
-        data['technology'][BATTERY]['prerequisites'].remove('nullius-wildlife-management-2')
-        self.assertTrue(any(message.startswith(f'{BATTERY} closure') for message in violations(data)))
+        data['technology'][RECON]['prerequisites'].remove('nullius-land-fill-5')
+        self.assertTrue(any(message.startswith(f'{RECON} closure') for message in violations(data)))
 
     def test_gained_prerequisite_is_rejected(self):
         data = tree()
-        data['technology'][ROCKET]['prerequisites'].append('nullius-air-separation-5')
-        self.assertTrue(any(message.startswith(f'{ROCKET} closure') for message in violations(data)))
+        data['technology'][RECON]['prerequisites'].append('nullius-air-separation-5')
+        self.assertTrue(any(message.startswith(f'{RECON} closure') for message in violations(data)))
 
 
 if __name__ == '__main__':

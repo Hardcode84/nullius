@@ -134,6 +134,8 @@ def summarize_workload(data, manifest):
         if "spoil_ticks" in step:
             spoil.append({"product": step["product"], "ticks": step["spoil_ticks"], "amount": step["cycles"]})
             continue
+        if "burnt_in" in step:
+            raise TestFailure(f"Vulcanus workload has no burner model for {step['producer']}")
         executor = step["executor"]
         name = executor["name"]
         if name not in machines:

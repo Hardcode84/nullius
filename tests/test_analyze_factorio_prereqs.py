@@ -124,6 +124,32 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
         args.recipe = [("waste", "locked")]
         self.assertEqual(analyze(data, args)["unresolved"], ["waste"])
 
+    def test_burnt_result_needs_a_burner_with_a_burnt_slot(self):
+        def data(burner_field, prototype_type, slots):
+            burner = {"type": "burner", "fuel_categories": ["vehicle"], "burnt_inventory_size": slots}
+            return {"character": {"character": {"crafting_categories": ["crafting"]}},
+                    "item": {"cell": {"fuel_categories": ["vehicle"], "burnt_result": "spent"},
+                             "spent": {},
+                             "buggy": {"place_as_equipment_result" if prototype_type == "generator-equipment"
+                                       else "place_result": "buggy"}},
+                    "recipe": {"cell": {"result": "cell", "ingredients": []},
+                               "buggy": {"result": "buggy", "ingredients": []}},
+                    prototype_type: {"buggy": {burner_field: burner}}}
+        args = SimpleNamespace(targets=["spent"], technology=[], surface_property=[], available=[],
+                               available_machine=[], raw=[])
+        for burner_field, prototype_type in (("energy_source", "car"), ("burner", "generator-equipment")):
+            report = analyze(data(burner_field, prototype_type, 1), args)
+            self.assertEqual(report["unresolved"], [])
+            steps = {step["product"]: step for step in report["selected_recipes"]}
+            self.assertEqual((steps["spent"]["producer"], steps["spent"]["burnt_in"]), ("<burn:cell>", "buggy"))
+            self.assertEqual(sorted(steps), ["buggy", "cell", "spent"])
+            manifest = build_production_manifest(data(burner_field, prototype_type, 1), report, {"spent": 3},
+                                                 None, {}, False, False)
+            burned = next(step for step in manifest["steps"] if step["product"] == "spent")
+            self.assertEqual((burned["cycles"], burned["ingredients"], burned["burnt_in"]),
+                             (3, [{"type": "item", "name": "cell", "amount": 3}], "buggy"))
+            self.assertEqual(analyze(data(burner_field, prototype_type, 0), args)["unresolved"], ["spent"])
+
     def test_zero_chance_recipe_cannot_supply_target(self):
         args = SimpleNamespace(targets=["ore"], technology=[], surface_property=[], available=[],
                                available_machine=[], raw=[])

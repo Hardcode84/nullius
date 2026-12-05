@@ -40,7 +40,11 @@ def tree():
                'nullius-gleba-radio-astronomy': [ASTRONOMY], BIOCHEMISTRY_7: [],
                # The audit checks only the unlocks of Evolution 2-7.
                **{f'nullius-evolution-{tier}': [] for tier in range(2, 8)},
-               'nullius-battery-storage-5': [], 'nullius-miniaturization-3': [], 'nullius-broadcasting-5': [],
+               'nullius-miniaturization-3': [], 'nullius-broadcasting-5': [],
+               **{name: [] for name in ('nullius-air-separation-5', 'nullius-checkpoint-antimatter',
+                                        'nullius-checkpoint-solar-panel', 'nullius-checkpoint-android-2',
+                                        'nullius-cybernetics-6', 'nullius-parallel-computing-4',
+                                        'nullius-locomotion-5', 'nullius-wildlife-management-2')},
                'nullius-optimization-6': [], BIOCHEMISTRY_8: [ZOOLOGY_3, ARCHIVE_1, CYBERNETICS, BIOCHEMISTRY_7]}
     technologies = {name: {'name': name, 'prerequisites': list(prerequisites), 'effects': [],
                            'unit': {'count': 1, 'time': 1, 'ingredients': [[pack, 1] for pack in PACKS.get(name, [])]}}
@@ -163,6 +167,12 @@ class BiologyResearchTest(unittest.TestCase):
         technologies = tree()
         technologies['nullius-solar-power-4']['prerequisites'].append('nullius-evolution-6')
         self.assertTrue(any(found.startswith('nullius-solar-power-4 prerequisites:')
+                            for found in violations(technologies)))
+
+    def test_rocket_science_3_keeping_wildlife_management_2_is_rejected(self):
+        technologies = tree()
+        technologies['nullius-rocket-science-3']['prerequisites'].append('nullius-wildlife-management-2')
+        self.assertTrue(any(found.startswith('nullius-rocket-science-3 prerequisites:')
                             for found in violations(technologies)))
 
     def test_contract_closes_crafted_and_selected_target_recipes(self):

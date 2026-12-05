@@ -25,9 +25,9 @@ def route_cost(data, contract):
         raise prereqs.TestFailure(f'Unclosed breeding contract: {contract.name}')
     manifest = prereqs.build_production_manifest(data, report, quantities, args.fuel, {}, args.marginal,
                                                  args.expected)
-    # Spoilage steps turn one item into another in storage and take no machine.
+    # Spoilage and burning turn one item into another without a crafting machine.
     seconds = sum(step['cycles'] * step['seconds_per_cycle'] for step in manifest['steps']
-                  if 'spoil_ticks' not in step)
+                  if not prereqs.transition_step(step))
     return {'machine_seconds': seconds, 'raw_inputs': manifest['raw_inputs']}
 
 

@@ -1,6 +1,10 @@
 @tests/progression/antimatter-import-boundary.args
 --technology
 nullius-rocket-science-3
+--technology
+nullius-ecology-6
+--technology
+nullius-carbon-sequestration-4
 --require-no-additional-technologies
 --available
 nullius-wild-culture

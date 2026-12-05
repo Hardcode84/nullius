@@ -844,7 +844,7 @@ data:extend({
       },
       time = 600
     },
-    prerequisites = {"nullius-checkpoint-android-2"},
+    prerequisites = {"nullius-locomotion-5", "nullius-checkpoint-android-2"},
     max_level = "infinite",
     upgrade = true
   }

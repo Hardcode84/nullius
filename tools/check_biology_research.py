@@ -47,6 +47,9 @@ OXYGEN_CHECKPOINTS = ['nullius-checkpoint-oxygen-partial', 'nullius-checkpoint-o
 NITROGEN_CHEMISTRY_3, EXPLORATION_3 = 'nullius-nitrogen-chemistry-3', 'nullius-exploration-3'
 EVOLUTION = [f'nullius-evolution-{tier}' for tier in range(1, 8)]
 SOLAR_POWER_4, CYBERNETICS_7 = 'nullius-solar-power-4', 'nullius-cybernetics-7'
+BATTERY_STORAGE_5, ROCKET_SCIENCE_3 = 'nullius-battery-storage-5', 'nullius-rocket-science-3'
+AI_2, LOCOMOTION_6 = 'nullius-artificial-intelligence-2', 'nullius-locomotion-6'
+WILDLIFE_2, ANTIMATTER = 'nullius-wildlife-management-2', 'nullius-checkpoint-antimatter'
 # Evolution 2-7 give these lines an evolved grade, with its harvest.
 EVOLVED_LINES = {EVOLUTION[1]: ('algae', 'oil-harvest'), EVOLUTION[2]: ('grass', 'cellulose-harvest'),
                  EVOLUTION[3]: ('worm', 'amino-harvest'), EVOLUTION[4]: ('fish', 'oil-harvest'),
@@ -85,7 +88,15 @@ PREREQUISITES = {BIOLOGY_1: [BIOCHEMISTRY_1, NANOTECHNOLOGY_1],
                  # The design drops the Evolution edges from the main tree; each research keeps
                  # every industrial prerequisite it had.
                  SOLAR_POWER_4: ['nullius-battery-storage-5', 'nullius-miniaturization-3'],
-                 CYBERNETICS_7: [SOLAR_POWER_4, 'nullius-broadcasting-5']}
+                 CYBERNETICS_7: [SOLAR_POWER_4, 'nullius-broadcasting-5'],
+                 # Battery 3 and the probe consume antimatter, which Wildlife Management 2 reached
+                 # through the antimatter checkpoint.
+                 BATTERY_STORAGE_5: ['nullius-air-separation-5', ANTIMATTER, 'nullius-checkpoint-solar-panel'],
+                 ROCKET_SCIENCE_3: [ANTIMATTER, 'nullius-checkpoint-android-2'],
+                 # Cybernetics 6 makes the Android 2 chassis and legs, Parallel Computing 4 its
+                 # coprocessor; Locomotion 6 keeps its series.
+                 AI_2: ['nullius-cybernetics-6', 'nullius-parallel-computing-4'],
+                 LOCOMOTION_6: ['nullius-locomotion-5', 'nullius-checkpoint-android-2']}
 # Single-layer Materials supplied the physics packs of the former bacteria genome; Barreling 4
 # and Filtration 2 the Nauvis industry of the former algae line.
 FORMER_PREREQUISITES = {BIOLOGY_1: [BIOCHEMISTRY_1, 'nullius-single-layer-materials'],
@@ -117,7 +128,13 @@ FORMER_PREREQUISITES = {BIOLOGY_1: [BIOCHEMISTRY_1, 'nullius-single-layer-materi
                         'nullius-checkpoint-oxygen': [ECOLOGY[5]],
                         EVOLUTION[0]: [ARCHIVE_1, ECOLOGY[2]],
                         SOLAR_POWER_4: ['nullius-battery-storage-5', 'nullius-miniaturization-3', EVOLUTION[5]],
-                        CYBERNETICS_7: [SOLAR_POWER_4, 'nullius-broadcasting-5', EVOLUTION[6]]}
+                        CYBERNETICS_7: [SOLAR_POWER_4, 'nullius-broadcasting-5', EVOLUTION[6]],
+                        BATTERY_STORAGE_5: ['nullius-air-separation-5', WILDLIFE_2, 'nullius-checkpoint-solar-panel'],
+                        ROCKET_SCIENCE_3: [WILDLIFE_2, 'nullius-checkpoint-android-2'],
+                        AI_2: ['nullius-locomotion-5'],
+                        LOCOMOTION_6: ['nullius-checkpoint-android-2']}
+# Main-tree research whose biology edges the design drops.
+RELEASING = (SOLAR_POWER_4, CYBERNETICS_7, BATTERY_STORAGE_5, ROCKET_SCIENCE_3, AI_2)
 PACKS = {**{name: [BIOCHEMISTRY_PACK, MICROBIOLOGY_PACK] for name in (BIOLOGY_1, BIOLOGY_2, BOTANY_1, ZOOLOGY_1)},
          BOTANY_2: [MICROBIOLOGY_PACK, BOTANY_PACK], ZOOLOGY_2: [MICROBIOLOGY_PACK, NEMATOLOGY_PACK],
          ZOOLOGY_3: [BOTANY_PACK, 'nullius-dendrology-pack', NEMATOLOGY_PACK, 'nullius-ichthyology-pack'],
@@ -229,14 +246,17 @@ def violations(technologies):
     # Dependents may gain the moved research's new Gleba prerequisites, and must keep the rest.
     gained = frozenset(prereqs.technology_closure(technologies, {name for names in PREREQUISITES.values()
                                                                  for name in names}))
-    # Research after Solar Power 4 and Cybernetics 7 may stop requiring what only their
-    # dropped Evolution edges reached.
-    released = frozenset().union(*(
+    return errors + prereqs.moved_research_violations(technologies, FORMER_PREREQUISITES, set(PREREQUISITES),
+                                                      released=released(technologies), gained=gained)
+
+
+def released(technologies):
+    """Return what research after the main-tree moves may stop requiring: what only their
+    dropped biology edges reached. Release contracts close each product of that research."""
+    return frozenset().union(*(
         prereqs.technology_closure(technologies, set(FORMER_PREREQUISITES[name]) - set(PREREQUISITES[name]))
         - prereqs.technology_closure(technologies, set(PREREQUISITES[name]))
-        for name in (SOLAR_POWER_4, CYBERNETICS_7)))
-    return errors + prereqs.moved_research_violations(technologies, FORMER_PREREQUISITES, set(PREREQUISITES),
-                                                      released=released, gained=gained)
+        for name in RELEASING))
 
 
 def main():

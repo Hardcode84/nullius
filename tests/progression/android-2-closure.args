@@ -1,0 +1,6 @@
+@tests/progression/antimatter-import-boundary.args
+--technology
+nullius-artificial-intelligence-2
+--require-no-additional-technologies
+--craft
+nullius-android-2

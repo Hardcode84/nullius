@@ -15201,7 +15201,7 @@ data:extend({
       },
       time = 60
     },
-    prerequisites = {"nullius-locomotion-5"}
+    prerequisites = {"nullius-cybernetics-6", "nullius-parallel-computing-4"}
   },
 
   {
@@ -15227,7 +15227,7 @@ data:extend({
       },
       time = 60
     },
-    prerequisites = {"nullius-wildlife-management-2", "nullius-checkpoint-android-2"},
+    prerequisites = {"nullius-checkpoint-antimatter", "nullius-checkpoint-android-2"},
     essential = true
   },
   {
@@ -15304,7 +15304,7 @@ data:extend({
       },
       time = 60
     },
-    prerequisites = {"nullius-air-separation-5", "nullius-wildlife-management-2", "nullius-checkpoint-solar-panel"}
+    prerequisites = {"nullius-air-separation-5", "nullius-checkpoint-antimatter", "nullius-checkpoint-solar-panel"}
   },
   {
     type = "technology",

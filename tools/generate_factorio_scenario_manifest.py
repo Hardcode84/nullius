@@ -63,6 +63,10 @@ def lua(value: Any, indent: int = 0) -> str:
 
 
 def compact_step(step: dict[str, Any]) -> dict[str, Any]:
+    # A scenario fixture runs recipes in machines and ages items in chests; it
+    # has no burner for burnt results.
+    if "burnt_in" in step:
+        raise ValueError(f"scenario manifests cannot burn {step['ingredients'][0]['name']} in {step['burnt_in']}")
     fields = (
         "cycles",
         "executor",

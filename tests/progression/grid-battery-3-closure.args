@@ -1,0 +1,6 @@
+@tests/progression/antimatter-import-boundary.args
+--technology
+nullius-battery-storage-6
+--require-no-additional-technologies
+--craft
+nullius-grid-battery-3

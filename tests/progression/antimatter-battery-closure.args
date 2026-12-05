@@ -2,4 +2,7 @@
 --technology
 nullius-battery-storage-5
 --require-no-additional-technologies
+--craft
 nullius-battery-3
+--craft
+nullius-battery-recharging-3

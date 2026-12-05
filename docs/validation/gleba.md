@@ -224,7 +224,7 @@ Boxed parity: the selected sulfur oxidizer has no boxed item. Goop keeps its exi
 | Check | Result |
 |---|---|
 | `gleba-biology-1.args` | Protocells, the bacteria genome and engineered bacteria close at Biology 1 on the Gleba boundary without electricity or further research. At Biochemistry 1 or Nanotechnology 1 alone it requires the other and Biology 1 |
-| `victory-equipment-closure.args` | The mission drones close at Rocket Science 3 with wild culture imported |
+| `victory-equipment-closure.args` | The probe and the mission drones close at Rocket Science 3, Ecology 6 and Carbon Sequestration 4 with wild culture imported |
 
 Boxed parity: the bacteria genome has no boxed item; protocells and bacteria are fluids.
 
@@ -508,6 +508,17 @@ Nitrogen Chemistry 3 supplies fertilizer, Exploration 3 the second scout drone a
 | `check_biology_research.py` | Evolution 1 requires Ecology 3 and Genetic Archive 1 without Biochemistry 7 and Mining Productivity 19. Solar Power 4 and Cybernetics 7 drop their Evolution 6 and 7 edges and lose only Evolution 5-7. Carbon Sequestration 4 keeps Biochemistry 7 and Mining Productivity 19, and Wildlife Management 1 Biochemistry 7. Every other technology keeps its former closure |
 
 Gleba line scenarios read their line specifications from `tests/scenarios/gleba-lines.lua`.
+
+## Main-tree biology edges
+
+| Research | Prerequisites now | Dropped | Evidence |
+|---|---|---|---|
+| Battery Storage 5 | Air Separation 5, antimatter checkpoint, solar panel checkpoint | Wildlife Management 2 | `antimatter-battery-closure.args` crafts battery 3 and recharges it from a spent battery burned in a placed burner; at the antimatter checkpoint it requires Battery Storage 5 |
+| Rocket Science 3 | Antimatter checkpoint, Android 2 checkpoint | Wildlife Management 2 | `antimatter-probe-closure.args` crafts the probe; at the Android 2 checkpoint it requires Rocket Science 3 |
+| Artificial Intelligence 2 | Cybernetics 6, Parallel Computing 4 | Locomotion 5 | `android-2-closure.args` crafts Android 2; at Cybernetics 6 it requires Artificial Intelligence 2 |
+| Locomotion 6 | Locomotion 5, Android 2 checkpoint | none | Keeps its series |
+
+Research after these moves stops requiring only what the dropped edges reached. Battery Storage 6, Broadcasting 5, Miniaturization 3 and Personal Transportation 5 lost that closure; `grid-battery-3-closure.args`, `relay-4-closure.args`, `miniaturization-3-closure.args` and `mecha-2-closure.args` craft every product they unlock, and each requires its own research at the preceding one. `check_biology_research.py` and `check_asteroid_removal.py` allow exactly that loss. Victory needs Rocket Science 3, Ecology 6 and Carbon Sequestration 4, which Rocket Science 3 no longer implies.
 
 ## Biology unlock coverage
 
