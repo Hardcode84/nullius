@@ -26,7 +26,7 @@ class CorrelationTests(unittest.TestCase):
 
     def test_contract_mutations(self):
         name = 'nullius-correlate-fulgora-nauvis'
-        for mutation in ('repeated', 'blank-loss', 'productivity', 'missing'):
+        for mutation in ('repeated', 'blank-loss', 'productivity', 'missing', 'flat-yield'):
             with self.subTest(mutation=mutation):
                 data = copy.deepcopy(self.data)
                 recipe = data['recipe'][name]
@@ -36,6 +36,8 @@ class CorrelationTests(unittest.TestCase):
                     recipe['results'][1]['amount'] -= 1
                 elif mutation == 'productivity':
                     recipe['maximum_productivity'] = 1
+                elif mutation == 'flat-yield':
+                    recipe['results'][0]['amount'] = 1
                 else:
                     del data['recipe'][name]
                 self.assertTrue(ladder_violations(data))

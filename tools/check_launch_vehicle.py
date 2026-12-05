@@ -1,44 +1,18 @@
 #!/usr/bin/env python3
-"""Check launch research placement and rocket stage cost bounds."""
+"""Check that Vulcanus launch research follows the Vulcanus probe, and rocket stage cost bounds."""
 import argparse
 import json
 from pathlib import Path
 import shutil
 import analyze_factorio_prereqs as prereqs
-import check_biology_research as biology
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACTS = ROOT / 'tests/progression'
 BOUNDARY = CONTRACTS / 'nauvis-launch-boundary.args'
-CHECKPOINT = 'nullius-checkpoint-rocket-fuel'
-# Prerequisites of the launch research before it moved to the physics tier.
-# Every other technology must keep the closure this tree gave it.
-FORMER_PREREQUISITES = {
-    'nullius-rocket-science-1': ['nullius-demolitions-2', 'nullius-freight-transportation-3',
-                                 'nullius-high-pressure-chemistry-2'],
-    'nullius-rocket-science-2': ['nullius-braking-8', 'nullius-personal-transportation-4'],
-}
 TITANIUM_STRUCTURES = 'nullius-titanium-rocket-structures'
 CO2_PROPELLANT = 'nullius-aluminum-co2-propellant'
-PREREQUISITES = {
-    'nullius-rocket-science-1': ['nullius-physics'],
-    'nullius-rocket-science-2': [CHECKPOINT, 'nullius-composites-2'],
-    TITANIUM_STRUCTURES: ['nullius-rocket-science-2', 'nullius-volcanic-titanium-metallurgy'],
-    CO2_PROPELLANT: ['nullius-rocket-science-1', 'nullius-pneumatic-technology'],
-}
-# Each launch recipe is unlocked by exactly this technology.
-RECIPE_UNLOCKS = {
-    'nullius-rocket-stage': 'nullius-rocket-science-2',
-    'nullius-titanium-rocket-stage': TITANIUM_STRUCTURES,
-    'nullius-aluminum-co2-rocket-fuel': CO2_PROPELLANT,
-    'nullius-boxed-aluminum-co2-rocket-fuel': CO2_PROPELLANT,
-}
-# Vulcanus research: metallurgic science and the Vulcanus probe in its closure.
+# Vulcanus launch research: the Vulcanus probe in its closure.
 VULCANUS_TECHNOLOGIES = (TITANIUM_STRUCTURES, CO2_PROPELLANT)
-# The biology audit checks research moved onto Gleba lines; Ecology 1 now follows Orbital
-# Construction, so its chain reaches the moved launch research by a new edge.
-MOVED = {*FORMER_PREREQUISITES, CHECKPOINT, *biology.PREREQUISITES}
-NEW_TECHNOLOGIES = {CO2_PROPELLANT, 'nullius-rp1-fuel', TITANIUM_STRUCTURES, 'nullius-orbital-construction'}
 # Fulgora's boundary supplies these minerals without a priced local route.
 FULGORA_MINERALS = {'nullius-crushed-iron-ore', 'nullius-crushed-bauxite', 'nullius-sand',
                     'nullius-crushed-limestone', 'stone', 'nullius-gypsum'}
@@ -47,22 +21,9 @@ TIME_BOUND = 1 / 2
 
 
 def research_violations(technologies):
-    """Return launch research placement and closure violations."""
-    violations = [f'{name} prerequisites: expected {expected}, found {technologies[name].get("prerequisites")}'
-                  for name, expected in PREREQUISITES.items()
-                  if sorted(technologies[name].get('prerequisites') or []) != sorted(expected)]
-    for recipe, expected in RECIPE_UNLOCKS.items():
-        unlockers = prereqs.recipe_unlockers(technologies, recipe)
-        if unlockers != [expected]:
-            violations.append(f'{recipe} unlocked by {unlockers}, expected {expected}')
-    violations.extend(prereqs.moved_research_violations(technologies, FORMER_PREREQUISITES,
-                                                        MOVED | NEW_TECHNOLOGIES))
-    for name in VULCANUS_TECHNOLOGIES:
-        if 'nullius-metallurgic-pack' not in (pack for pack, _ in technologies[name]['unit']['ingredients']):
-            violations.append(f'{name} does not require metallurgic science')
-        if 'nullius-probe-vulcanus' not in prereqs.technology_closure(technologies, {name}):
-            violations.append(f'{name} does not require the Vulcanus probe')
-    return violations
+    """Return Vulcanus launch research that does not follow the Vulcanus probe."""
+    return [f'{name} does not require the Vulcanus probe' for name in VULCANUS_TECHNOLOGIES
+            if 'nullius-probe-vulcanus' not in prereqs.technology_closure(technologies, {name})]
 
 
 def split_raw(raw_inputs, local_raw, fluids):
@@ -142,7 +103,7 @@ def main():
         if violations:
             raise prereqs.TestFailure('Launch research violations:\n' + '\n'.join(violations))
         nauvis_raw = set(prereqs.parse_arguments(['@' + str(BOUNDARY)]).raw)
-        results = {'unchanged_research_closures': len(data['technology'].keys() - MOVED - NEW_TECHNOLOGIES)}
+        results = {}
         failed = []
         for fuel in ('composite', 'rp1'):
             costs = {}

@@ -12,103 +12,28 @@ from check_launch_vehicle import (CO2_PROPELLANT, TITANIUM_STRUCTURES, fuel_cost
 
 
 def launch_tree():
-    inherited = ["nullius-demolitions-2", "nullius-freight-transportation-3",
-                 "nullius-high-pressure-chemistry-2"]
     prerequisites = {
-        "nullius-physics": [],
-        "nullius-composites-2": ["nullius-physics"],
-        "nullius-demolitions-2": ["nullius-physics"],
-        "nullius-freight-transportation-3": ["nullius-physics"],
-        "nullius-high-pressure-chemistry-2": ["nullius-physics"],
-        "nullius-cybernetics-5": ["nullius-physics"],
-        "nullius-personal-transportation-4": ["nullius-cybernetics-5"],
-        "nullius-rocket-science-1": ["nullius-physics"],
-        "nullius-checkpoint-rocket-fuel": ["nullius-rocket-science-1"],
-        "nullius-braking-8": ["nullius-checkpoint-rocket-fuel", "nullius-cybernetics-5", *inherited],
-        "nullius-empiricism-6": ["nullius-rocket-science-1", *inherited],
-        "nullius-rocket-science-2": ["nullius-checkpoint-rocket-fuel", "nullius-composites-2"],
-        "nullius-broadcasting-4": ["nullius-composites-2"],
-        "nullius-astronomy": ["nullius-rocket-science-2", "nullius-braking-8",
-                              "nullius-personal-transportation-4", "nullius-broadcasting-4"],
-        "nullius-probe-vulcanus": ["nullius-physics"],
+        "nullius-rocket-science-2": [],
+        "nullius-probe-vulcanus": [],
         "nullius-pneumatic-technology": ["nullius-probe-vulcanus"],
         "nullius-volcanic-titanium-metallurgy": ["nullius-pneumatic-technology"],
         TITANIUM_STRUCTURES: ["nullius-rocket-science-2", "nullius-volcanic-titanium-metallurgy"],
-        CO2_PROPELLANT: ["nullius-rocket-science-1", "nullius-pneumatic-technology"],
+        CO2_PROPELLANT: ["nullius-pneumatic-technology"],
     }
-    unlocks = {
-        "nullius-rocket-science-2": ["nullius-rocket-stage"],
-        TITANIUM_STRUCTURES: ["nullius-titanium-rocket-stage"],
-        CO2_PROPELLANT: ["nullius-aluminum-co2-rocket-fuel", "nullius-boxed-aluminum-co2-rocket-fuel"],
-    }
-    vulcanus_unit = {"ingredients": [["nullius-metallurgic-pack", 20], ["nullius-physics-pack", 2]]}
-    return {name: {"name": name, "prerequisites": list(parents), "unit": vulcanus_unit,
-                   "effects": [{"type": "unlock-recipe", "recipe": recipe} for recipe in unlocks.get(name, [])]}
+    return {name: {"name": name, "prerequisites": list(parents), "effects": []}
             for name, parents in prerequisites.items()}
 
 
-class ResearchViolationsTest(unittest.TestCase):
-    def test_inherited_prerequisites_preserve_former_closures(self):
+class VulcanusResearchTest(unittest.TestCase):
+    def test_tree_passes(self):
         self.assertEqual(research_violations(launch_tree()), [])
 
-    def test_dependent_without_inherited_prerequisite_loses_closure(self):
+    def test_research_without_the_vulcanus_probe_is_rejected(self):
         technologies = launch_tree()
-        technologies["nullius-astronomy"]["prerequisites"].remove("nullius-personal-transportation-4")
-        violations = research_violations(technologies)
-        self.assertEqual(len(violations), 1)
-        self.assertIn("nullius-astronomy closure: lost", violations[0])
-        self.assertIn("nullius-personal-transportation-4", violations[0])
-
-    def test_new_rp1_research_has_no_former_closure(self):
-        technologies = launch_tree()
-        technologies['nullius-rp1-fuel'] = {'name': 'nullius-rp1-fuel',
-                                           'prerequisites': ['nullius-rocket-science-1']}
-        self.assertEqual(research_violations(technologies), [])
-
-    def test_late_launch_research_is_rejected(self):
-        technologies = launch_tree()
-        technologies["nullius-rocket-science-1"]["prerequisites"].append("nullius-demolitions-2")
-        violations = research_violations(technologies)
-        self.assertEqual(len(violations), 1)
-        self.assertIn("nullius-rocket-science-1 prerequisites", violations[0])
-
-
-    def test_titanium_stage_unlocked_with_the_default_is_rejected(self):
-        technologies = launch_tree()
-        technologies["nullius-rocket-science-2"]["effects"].append(
-            {"type": "unlock-recipe", "recipe": "nullius-titanium-rocket-stage"})
-        violations = research_violations(technologies)
-        self.assertEqual(violations, [
-            "nullius-titanium-rocket-stage unlocked by ['nullius-rocket-science-2', "
-            "'nullius-titanium-rocket-structures'], expected nullius-titanium-rocket-structures"])
-
-    def test_titanium_structures_without_vulcanus_research_are_rejected(self):
-        technologies = launch_tree()
-        technologies[TITANIUM_STRUCTURES]["prerequisites"] = ["nullius-rocket-science-2"]
-        violations = research_violations(technologies)
-        self.assertEqual(len(violations), 2)
-        self.assertIn(f"{TITANIUM_STRUCTURES} prerequisites", violations[0])
-        self.assertEqual(violations[1], f"{TITANIUM_STRUCTURES} does not require the Vulcanus probe")
-
-
-class VulcanusResearchTest(unittest.TestCase):
-    def test_fuel_research_without_vulcanus_science_or_probe_is_rejected(self):
-        technologies = launch_tree()
-        technologies[CO2_PROPELLANT]["unit"] = {"ingredients": [["nullius-electromagnetic-pack", 20]]}
         technologies["nullius-pneumatic-technology"]["prerequisites"] = []
         self.assertEqual(research_violations(technologies), [
             f"{TITANIUM_STRUCTURES} does not require the Vulcanus probe",
-            f"{CO2_PROPELLANT} does not require metallurgic science",
             f"{CO2_PROPELLANT} does not require the Vulcanus probe"])
-
-    def test_boxed_fuel_unlocked_elsewhere_is_rejected(self):
-        technologies = launch_tree()
-        technologies[CO2_PROPELLANT]["effects"].pop()
-        technologies["nullius-rocket-science-1"]["effects"].append(
-            {"type": "unlock-recipe", "recipe": "nullius-boxed-aluminum-co2-rocket-fuel"})
-        self.assertEqual(research_violations(technologies), [
-            "nullius-boxed-aluminum-co2-rocket-fuel unlocked by ['nullius-rocket-science-1'], "
-            f"expected {CO2_PROPELLANT}"])
 
 
 class FuelCostTest(unittest.TestCase):

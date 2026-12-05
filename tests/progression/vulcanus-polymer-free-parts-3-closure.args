@@ -1,0 +1,8 @@
+@tests/progression/vulcanus-raw-boundary.args
+--technology
+nullius-bulk-polymer-free-parts-3
+--require-no-additional-technologies
+--craft
+nullius-boxed-levitation-field-1-vulcanus
+--craft
+nullius-boxed-solar-panel-1-vulcanus

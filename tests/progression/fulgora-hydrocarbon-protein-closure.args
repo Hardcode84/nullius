@@ -1,0 +1,6 @@
+@tests/progression/fulgora-bootstrap-boundary.args
+--technology
+nullius-hydrocarbon-protein
+--require-no-additional-technologies
+--craft
+nullius-hydrocarbon-protein

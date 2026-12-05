@@ -35,3 +35,11 @@ nullius-iron-ingot
 nullius-motor-1
 inserter
 nullius-small-assembler-1
+--craft
+nullius-gleba-digestate-recycling
+--craft
+nullius-gleba-rock-crushing
+--craft
+nullius-gleba-sand
+--craft
+nullius-wild-culture-propagation

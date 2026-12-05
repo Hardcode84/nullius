@@ -379,8 +379,10 @@ data:extend({
       "nullius-boxed-repair-pack-vulcanus", "nullius-boxed-rail-vulcanus", "nullius-boxed-antenna-vulcanus",
       "nullius-boxed-inserter-3-vulcanus", "nullius-boxed-power-switch-vulcanus",
     }),
+  -- Boxed optical cable and solar panels take local epoxy and argon.
   vulcanus_bulk("nullius-bulk-polymer-free-parts-2", "nullius-df-zp-bulk-2", parts_icon,
-    {"nullius-bulk-polymer-free-parts-1", "nullius-mass-production-6"}, {
+    {"nullius-bulk-polymer-free-parts-1", "nullius-mass-production-6", "nullius-high-temperature-resin",
+      "nullius-vulcanus-argon"}, {
       "nullius-boxed-transformer-vulcanus", "nullius-boxed-belt-2-vulcanus", "nullius-boxed-battery-1-vulcanus",
       "nullius-boxed-optical-cable-vulcanus", "nullius-boxed-thermite-explosive",
     }),

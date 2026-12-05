@@ -157,7 +157,7 @@ A recipe runs on a surface when its surface conditions and a machine allow it th
 |---|---|---|
 | Bulk Water Quenching | Water Quenching, Mass Production 4 | Boxed quenched iron and aluminum plates and rods |
 | Bulk Polymer-Free Parts 1 | Pneumatic Technology, Mass Production 5 | 15 boxed substitutes |
-| Bulk Polymer-Free Parts 2 | Bulk Polymer-Free Parts 1, Mass Production 6 | Boxed transformer, belt 2, battery, optical cable, thermite explosive |
+| Bulk Polymer-Free Parts 2 | Bulk Polymer-Free Parts 1, Mass Production 6, High-Temperature Resin, Vulcanus Argon | Boxed transformer, belt 2, battery, optical cable, thermite explosive |
 | Bulk Polymer-Free Parts 3 | Bulk Polymer-Free Parts 2, Mass Production 7 | Boxed medium tank 2, levitation field, solar panel |
 | Bulk Refractory Materials | Vulcanus refractory engineering, Mass Production 6 | Boxed refractory insulation and heat pipe 2 |
 | Vulcanus Geology 2, Vulcanus Climatology 2 | Pneumatic Technology; Limestone Processing 1 or Pressure Containment | Tier 2 geology or climatology |
@@ -226,7 +226,7 @@ Runtime: `vulcanus-anfo` checks both unlocks and one pipe-fed craft per recipe.
 |---|---|
 | Local rocket and silo | `tests/progression/vulcanus-launch-closure.args` |
 | Ordinary and boxed fuel, chemical plant, pipes, and tank at unlock | `tests/progression/vulcanus-co2-fuel-closure.args`, `tests/progression/vulcanus-co2-fuel-bulk.args` |
-| Planet costs, Vulcanus research ownership, and both Vulcanus stage costs | `tools/check_launch_vehicle.py` |
+| Planet costs, Vulcanus launch research after the Vulcanus probe, and both Vulcanus stage costs | `tools/check_launch_vehicle.py` |
 | Aluminum recovery without productivity | `tests/scenarios/rocket-fuel-aluminum/` |
 | Finite fuel batches through pneumatic chemical plants and pipes | `tests/scenarios/vulcanus-co2-fuel/` |
 

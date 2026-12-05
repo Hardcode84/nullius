@@ -1,0 +1,8 @@
+@tests/progression/antimatter-import-boundary.args
+--technology
+nullius-wildlife-management-2
+--require-no-additional-technologies
+--craft
+nullius-shield
+--craft
+nullius-turret

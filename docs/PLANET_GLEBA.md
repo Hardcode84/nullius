@@ -609,7 +609,7 @@ and correlates astronomy packs once it joins the array.
 
 | Rule | Value |
 |---|---|
-| Membership | Gleba joins the interferometry array with a nutrient-mode radio dish and correlator. Gleba Radio Astronomy follows Astronomy and Nutrient Technology. It costs biochemistry and physics packs in one ordinary lab |
+| Membership | Gleba joins the interferometry array with a nutrient-mode radio dish and correlator. Gleba Radio Astronomy follows Astronomy and Biogeochemistry, which makes the hydrogen the dish records with. It costs biochemistry and physics packs in one ordinary lab |
 | Effect | Adds parallel correlation routes; existing routes keep their cost |
 | Reference transit | The longest one-way trip between array planets via Nauvis. It stays unchanged only if the measured Gleba-Nauvis leg is no longer than the shorter of the Vulcanus-Nauvis and Fulgora-Nauvis legs. The Gleba space connection length is chosen to meet this, and `astronomy-transit` measures it |
 | Recordings and antimatter | Unchanged spoil times follow from the unchanged reference transit |

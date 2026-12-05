@@ -208,7 +208,23 @@
     "gleba-boxed-sodium.args",
     "gleba-physics-production.args",
     "gleba-rocket-science.args",
-    "gleba-rocket-silo.args"
+    "gleba-rocket-silo.args",
+    "oxygen-separation-closure.args",
+    "fertilizer-closure.args",
+    "gravel-leaching-closure.args",
+    "sequestration-drone-closure.args",
+    "wildlife-management-2-closure.args",
+    "woodworking-closure.args",
+    "leach-residue-washing-closure.args",
+    "gleba-biogeochemistry-closure.args",
+    "fulgora-air-separation-closure.args",
+    "fulgora-pressure-separation-closure.args",
+    "fulgora-hydrocarbon-protein-closure.args",
+    "vulcanus-polymer-free-parts-2-closure.args",
+    "vulcanus-polymer-free-parts-3-closure.args",
+    "vulcanus-refractory-closure.args",
+    "vulcanus-resin-closure.args",
+    "vulcanus-decompression-closure.args"
   ],
   "bootstrap": [
     {
@@ -216,8 +232,5 @@
       "planner": "planner/fulgora-science-scale.json",
       "config": "fulgora-building-bootstrap.json"
     }
-  ],
-  "unlock_audits": [
-    "fulgora-unlock-audit.json"
   ]
 }

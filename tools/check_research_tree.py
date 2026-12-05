@@ -32,6 +32,10 @@ Violations:
     and no research in the closure unlocks that counterpart. Packaging recipes,
     which box finished items, are not counterparts. Loose planet variants may
     precede their ordinary counterparts; bulk production never does.
+  bulk_bypasses: research unlocks a bulk recipe without reaching research that
+    unlocks an ordinary recipe with the same bill. Unboxing every boxed item by
+    its unboxing recipe, the two take and make the same items in proportion and
+    the same fluids, a compressed fluid counting as its plain form.
 
 Surfaces are the planets and space platforms. A planet opens with research
 unlocking its space location, platforms with research unlocking space
@@ -43,6 +47,7 @@ wherever the unbarrelling recipe runs. Fluids from resources, tiles, offshore
 pumps and entity outputs count as present on every surface.
 """
 import argparse
+from fractions import Fraction
 import json
 import re
 import shutil
@@ -55,6 +60,7 @@ import analyze_factorio_prereqs as prereqs
 PREFIX = 'nullius-'
 CHECKPOINT_PREFIX = 'nullius-checkpoint-'
 BOX_PREFIX = 'nullius-box-'
+COMPRESSED_PREFIX = 'nullius-compressed-'
 PACKAGING = 'packaging'
 STARTING_PLANET = 'nauvis'
 SERIES = re.compile(r'^(?P<base>.+)-(?P<level>\d+)$')
@@ -265,6 +271,62 @@ def planet_boxed_bypasses(tree):
     return rows
 
 
+def categories(recipe):
+    return recipe.get('categories') or [recipe.get('category', 'crafting')]
+
+
+def bulk_counterparts(tree):
+    """Return each bulk recipe's ordinary counterparts: recipes without boxed items with the same bill."""
+    contents = {}
+    for recipe in tree.recipes.values():
+        inputs, outputs = recipe.get('ingredients') or [], prereqs.recipe_results(recipe)
+        if (PACKAGING in categories(recipe) and len(inputs) == 1 and len(outputs) == 1
+                and inputs[0]['name'].startswith(BOX_PREFIX)):
+            contents[inputs[0]['name']] = (outputs[0]['name'],
+                                           Fraction(outputs[0]['amount']) / Fraction(inputs[0]['amount']))
+
+    def bill(recipe):
+        items, fluids = {}, set()
+        for side, entries in (('in', recipe.get('ingredients') or []), ('out', prereqs.recipe_results(recipe))):
+            for entry in entries:
+                if entry.get('type', 'item') == 'fluid':
+                    fluids.add((side, entry['name'].replace(COMPRESSED_PREFIX, PREFIX, 1)))
+                    continue
+                if entry.get('amount') is None:
+                    return None
+                name, scale = contents.get(entry['name'], (entry['name'], 1))
+                items[side, name] = items.get((side, name), 0) + Fraction(entry['amount']) * scale
+        if not items:
+            return None
+        unit = min(items.values())
+        return tuple(sorted((key, amount / unit) for key, amount in items.items())), tuple(sorted(fluids))
+
+    def has_boxes(recipe):
+        return any(entry['name'] in contents for entry in [*(recipe.get('ingredients') or []),
+                                                            *prereqs.recipe_results(recipe)])
+
+    candidates = {name: recipe for name, recipe in tree.recipes.items()
+                  if PACKAGING not in categories(recipe) and not recipe.get('hidden')}
+    ordinary = defaultdict(list)
+    for name, recipe in sorted(candidates.items()):
+        if not has_boxes(recipe) and (key := bill(recipe)):
+            ordinary[key].append(name)
+    return {name: ordinary[key] for name, recipe in sorted(candidates.items())
+            if has_boxes(recipe) and (key := bill(recipe)) and key in ordinary}
+
+
+def bulk_bypasses(tree):
+    rows = []
+    for name, counterparts in bulk_counterparts(tree).items():
+        if any(tree.recipes[c].get('enabled', True) for c in counterparts):
+            continue
+        unlockers = {o for c in counterparts for o in tree.owners.get(c, [])}
+        rows += [{'recipe': name, 'technology': owner, 'counterparts': counterparts,
+                  'counterpart_unlocks': sorted(unlockers)}
+                 for owner in tree.owners.get(name, []) if not unlockers & tree.closures[owner]]
+    return rows
+
+
 def violations(data):
     tree = Tree(data)
     technologies = tree.all
@@ -298,6 +360,7 @@ def violations(data):
                                  and not r.get('hidden') and n not in tree.owners),
         'planet_unlocks': planet_unlocks(tree),
         'planet_boxed_bypasses': planet_boxed_bypasses(tree),
+        'bulk_bypasses': bulk_bypasses(tree),
     }
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check radio astronomy research, planetary production, and correlation yields."""
+"""Check radio astronomy recordings, planetary production, media cost, and correlation yields."""
 import argparse
 import itertools
 import json
@@ -10,9 +10,6 @@ from check_launch_vehicle import material_cost
 
 ROOT = Path(__file__).resolve().parents[1]
 PLANETS = ('fulgora', 'gleba', 'nauvis', 'vulcanus')
-# Each remote planet's recording research follows Astronomy and this entry research.
-RADIO_ENTRIES = {'fulgora': 'nullius-primitive-filtration', 'gleba': 'nullius-nutrient-technology',
-                 'vulcanus': 'nullius-pneumatic-technology'}
 
 
 def planet_surface(planet):
@@ -33,11 +30,17 @@ def recording_violations(data):
 
 
 def ladder_violations(data):
-    """Return errors in the resolved distinct-planet correlation ladder."""
+    """Return errors in the resolved distinct-planet correlation ladder.
+
+    Each correlation takes equal recordings of distinct planets, returns a blank
+    module per recording, and yields more astronomy packs per recording than every
+    smaller array.
+    """
     errors = []
     expected_names = set()
-    previous = 0
+    smaller = 0
     for size in range(1, len(PLANETS) + 1):
+        yields = []
         for planets in itertools.combinations(PLANETS, size):
             name = 'nullius-correlate-' + '-'.join(planets)
             expected_names.add(name)
@@ -45,20 +48,24 @@ def ladder_violations(data):
             if not recipe:
                 errors.append('Missing ' + name)
                 continue
-            count = 20 if size == 1 else 10
-            inputs = {f'nullius-{p}-interferometric-recording': count for p in planets}
-            products = {'nullius-blank-recording-module': count * size,
-                        'nullius-astronomy-pack': 1 if size == 1 else 10 * size * (size - 1) // 2}
-            if {i['name']: i['amount'] for i in recipe['ingredients']} != inputs:
+            inputs = {i['name']: i['amount'] for i in recipe['ingredients']}
+            recordings = sum(inputs.values())
+            if (set(inputs) != {f'nullius-{p}-interferometric-recording' for p in planets}
+                    or len(set(inputs.values())) != 1):
                 errors.append(name + ': unequal or repeated source planets')
-            if {p['name']: p['amount'] for p in recipe['results']} != products:
-                errors.append(name + ': incorrect science yield or blank return')
+            products = {p['name']: p['amount'] for p in recipe['results']}
+            if set(products) != {'nullius-blank-recording-module', 'nullius-astronomy-pack'}:
+                errors.append(name + ': unexpected products')
+                continue
+            if products['nullius-blank-recording-module'] != recordings:
+                errors.append(name + ': blank media not returned')
             if recipe.get('maximum_productivity') != 0:
                 errors.append(name + ': productivity permitted')
-            ratio = products['nullius-astronomy-pack'] / (count * size)
-            if ratio <= previous:
+            ratio = products['nullius-astronomy-pack'] / recordings
+            if ratio <= smaller:
                 errors.append(name + ': no benefit from larger array')
-        previous = 0.05 if size == 1 else (size - 1) / 2
+            yields.append(ratio)
+        smaller = max(yields, default=smaller)
     actual = {name for name in data['recipe'] if name.startswith('nullius-correlate-')}
     if actual != expected_names:
         errors.append('Unexpected correlation recipes: ' + str(actual - expected_names))
@@ -75,31 +82,11 @@ def main():
     data, temporary = prereqs.dump_resolved_data(dump_args)
     try:
         errors = ladder_violations(data) + recording_violations(data)
-        technologies = data['technology']
-        for planet, entry in RADIO_ENTRIES.items():
-            name = f'nullius-{planet}-radio-astronomy'
-            if set(technologies[name]['prerequisites']) != {'nullius-astronomy', entry}:
-                errors.append(name + ': incorrect research boundary')
-        expected_unlocks = {'nullius-radio-dish': 'nullius-astronomy',
-                            'nullius-correlator': 'nullius-astronomy',
-                            'nullius-blank-recording-module': 'nullius-astronomy',
-                            'nullius-boxed-blank-recording-module': 'nullius-astronomy',
-                            'nullius-radio-dish-pneumatic': 'nullius-vulcanus-radio-astronomy'}
+        # A returned recording rides the rocket as a new blank module would.
+        blank = data['item']['nullius-blank-recording-module']['weight']
         for planet in PLANETS:
-            expected_unlocks[f'nullius-{planet}-interferometric-recording'] = (
-                'nullius-astronomy' if planet == 'nauvis' else f'nullius-{planet}-radio-astronomy')
-        for recipe in data['recipe']:
-            if recipe.startswith('nullius-correlate-'):
-                expected_unlocks[recipe] = 'nullius-astronomy'
-        for recipe, expected in expected_unlocks.items():
-            actual = prereqs.recipe_unlockers(technologies, recipe)
-            if actual != [expected]:
-                errors.append(recipe + ': unexpected unlocks ' + str(actual))
-        for name, weight in {'nullius-blank-recording-module': 1000,
-                             'nullius-box-blank-recording-module': 5000,
-                             **{f'nullius-{p}-interferometric-recording': 1000 for p in PLANETS}}.items():
-            if data['item'][name]['weight'] != weight:
-                errors.append(name + ': cargo weight breaks the return comparison')
+            if data['item'][f'nullius-{planet}-interferometric-recording']['weight'] != blank:
+                errors.append(f'{planet} recording weighs other than blank media')
         ordinary = data['recipe']['nullius-blank-recording-module']
         bulk = data['recipe']['nullius-boxed-blank-recording-module']
         bulk_inputs = {}

@@ -1,0 +1,8 @@
+@tests/progression/fulgora-bootstrap-boundary.args
+--technology
+nullius-fulgora-air-separation-2
+--require-no-additional-technologies
+--craft
+nullius-air-separation-fulgora-2
+--craft
+nullius-residual-separation-fulgora

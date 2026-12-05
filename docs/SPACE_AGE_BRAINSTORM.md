@@ -916,7 +916,7 @@ array_planets: Nauvis, Vulcanus, Fulgora; Gleba and Aquilo join when implemented
 |---|---|
 | Research cost | Provisional until the research cost pass: Astronomy keeps its unit; planet technologies use `launch_research` with their planet pack |
 | Planet entry | Pneumatic Technology and Primitive Filtration unlock each planet's science pack, so each planet technology needs that planet |
-| Astronomy closure | Unchanged; `tools/check_launch_vehicle.py` already protects it |
+| Astronomy closure | Unchanged; `tools/check_research_changes.py` requires its unlocks to close again if it changes |
 | Existing saves | The engine resets recipes and technologies whenever mods change, so researched Astronomy grants its new unlocks. A migration creates the dish state first, because other mods' configuration handlers raise technology events before this mod rebuilds. `tests/upgrades/0.0.6` checks both |
 
 Correlation recipes are unlocked before every source planet is available, so
@@ -1174,7 +1174,7 @@ close it at Titanium Rocket Structures; Vulcanus still lacks only launch fuel.
 | Rocket Science 1 dependents | Empiricism 6 and Robot Speed 4 take Demolitions 2, Freight Transportation 3, and High Pressure Chemistry 2 |
 | Checkpoint dependents | Braking 8 takes the same three |
 | Rocket Science 2 dependents | Astronomy takes Braking 8 and Personal Transportation 4 |
-| Check | `tools/check_launch_vehicle.py` rebuilds the former tree from the moved technologies' former prerequisites; every other technology keeps its closure |
+| Check | `tools/check_launch_vehicle.py` requires the Vulcanus probe for Vulcanus launch research; `tools/check_research_changes.py` requires a closing contract for every unlock of changed research |
 
 #### Rocket stage
 
@@ -1289,8 +1289,8 @@ python3 tools/analyze_factorio_prereqs.py @tests/progression/fulgora-launch-clos
 ```
 
 `tests/progression/fulgora-launch-manifest.args` checks the local rocket and silo
-production quantities. `tools/check_launch_vehicle.py` checks the launch research
-closures, prices both titanium supply routes against the default stage, and
+production quantities. `tools/check_launch_vehicle.py` checks that Vulcanus launch research
+follows the Vulcanus probe, prices both titanium supply routes against the default stage, and
 enforces the ore, gas, and time bounds.
 
 The Vulcanus and Fulgora queries pass. Gleba and Aquilo need the same query.
@@ -1341,8 +1341,7 @@ adsorption.
 
 | Check | Contract |
 |---|---|
-| Absence | `tools/check_asteroid_removal.py`: no technology of the removed branch, and no prototype of any type named as an asteroid miner or guide drone, remote, flare, or projectile |
-| Rewired closures | The same check restores the removed technologies from `tools/removed_research.py` and the former prerequisites in a copy of the tree; every remaining technology keeps that closure minus the removed technologies and gains nothing. Other moved-research checks restore the same catalog |
+| Rewired research | `tools/check_research_changes.py` requires a closing contract for every unlock of research that changed or lost closure since the last release |
 | Ore routes | `nauvis-copper-ore.args` and `nuclear-uranium-ore-closure.args` close the ore routes at Copper Production and Uranium Processing |
 | Mission | `mission-stub-goals` completes every required goal and expects victory with goals 10 and 11 at zero and absent from the panel; `mission-stub-upgrade` finishes a pre-stub save on load |
 
@@ -1361,8 +1360,8 @@ Antimatter:      Antimatter Containment is Fulgora orbit research, independent o
 
 The reactor split, the fission detachment from the fusion ladder, seawater
 uranium, fluorine chemistry, conversion, and centrifuge enrichment are implemented
-without a new planet; `tools/check_nuclear_research.py` checks the placement and
-closures in the release build, `tests/progression/nuclear-*` prove each unlock
+without a new planet; `tools/check_nuclear_research.py` checks in the release build that
+fission research avoids Astronomy and antimatter consumers follow containment, `tests/progression/nuclear-*` prove each unlock
 closes at its technology, and the `seawater-uranium` and `uranium-enrichment`
 scenarios craft every new recipe in placed machines. The rules below describe that
 implemented state; [Fission branch](#fission-branch) describes the planned rest.

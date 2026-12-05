@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 import fcntl
 import functools
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -379,20 +380,6 @@ def run_progression_contracts(data_raw: Path, timeout: int) -> int:
 
 
 
-def run_unlock_audits(data_raw: Path, timeout: int, directory: Path) -> int:
-    configs = json.loads((PROGRESSION_CONTRACTS / "release.json").read_text())["unlock_audits"]
-    if not configs:
-        raise TestFailure("no recipe unlock audits found")
-    for config in configs:
-        run_checked([sys.executable, str(REPOSITORY / "tools/audit_recipe_unlocks.py"),
-                     "--config", str(PROGRESSION_CONTRACTS / config),
-                     "--data-raw", str(data_raw),
-                     "--output", str(directory / (Path(config).stem + "-report.json")),
-                     "--check"],
-                    f"recipe unlock audit {config}", timeout)
-    return len(configs)
-
-
 def run_bootstrap_checks(data_raw: Path, timeout: int, directory: Path) -> list[dict]:
     checks = json.loads((PROGRESSION_CONTRACTS / "release.json").read_text())["bootstrap"]
     if not checks:
@@ -416,6 +403,27 @@ def run_bootstrap_checks(data_raw: Path, timeout: int, directory: Path) -> list[
                         "targets": len(report["targets"]), "buildings": len(report["building_targets"]),
                         "dump_sha256": report["dump_sha256"]})
     return results
+
+
+def dump_release_data(factorio: Path, dependencies: Path, version: str, timeout: int,
+                      run_directory: Path) -> Path:
+    """Dump the resolved prototypes of the tagged release on the given engine."""
+    for name in ("saves", "script-output", "temp", "release"):
+        (run_directory / name).mkdir(parents=True)
+    tagged = subprocess.run(["git", "archive", "--format=zip", f"v{version}", "nullius-star"],
+                            cwd=REPOSITORY, check=True, stdout=subprocess.PIPE).stdout
+    with zipfile.ZipFile(io.BytesIO(tagged)) as archive:
+        safe_archive_members(archive, "nullius-star")
+        archive.extractall(run_directory / "release")
+    mods = run_directory / "mods"
+    prepare_release_mods(mods, dependencies, run_directory / "release" / "nullius-star")
+    run_checked([str(factorio), "--config", str(prepare_config(run_directory, factorio)),
+                 "--mod-directory", str(mods), "--disable-audio", "--dump-data"],
+                f"{version} prototype dump", timeout)
+    data_raw = run_directory / "script-output" / "data-raw-dump.json"
+    if not data_raw.is_file():
+        raise TestFailure(f"{version} prototype dump did not produce data-raw-dump.json")
+    return data_raw
 
 
 def extract_release(release_archive: Path, destination: Path) -> Path:
@@ -489,6 +497,17 @@ def run_validation(args: argparse.Namespace, archive: Path) -> dict[str, object]
             return [sys.executable, str(REPOSITORY / "tools" / name), *arguments]
 
         # Every job below reads only the archive, the dump, or its own files.
+        upgrades = {"0.0.1": (args.upgrade_factorio, args.upgrade_dependency_mod_directory),
+                    "0.0.2": (args.upgrade_factorio, args.upgrade_dependency_mod_directory),
+                    "0.0.3": (args.upgrade_factorio, args.upgrade_dependency_mod_directory),
+                    "0.0.4": (args.upgrade_factorio_2_1 and historical_engine(args.upgrade_factorio_2_1,
+                                                                               engine_cache()), dependencies),
+                    "0.0.5": (None, None),
+                    "0.0.6": (None, None),
+                    "0.0.7": (None, None)}
+        # Research changed since the newest release must close its unlocks again.
+        last_release = max(upgrades, key=lambda version: tuple(map(int, version.split("."))))
+        baseline_data_raw = dump_release_data(factorio, dependencies, last_release, timeout, root / "baseline")
         jobs = {
             "menu and tip simulations": functools.partial(run_checked, tool(
                 "check_factorio_simulations.py", "--mod-under-test", str(extracted_mod),
@@ -501,35 +520,25 @@ def run_validation(args: argparse.Namespace, archive: Path) -> dict[str, object]
             "radio astronomy contracts": functools.partial(run_checked, tool(
                 "check_astronomy.py", "--data-raw", str(data_raw), "--output", str(root / "astronomy.json")),
                 "radio astronomy contracts", timeout),
-            "copper research placement": functools.partial(run_checked, tool(
-                "check_copper_research.py", "--data-raw", str(data_raw)), "copper research placement", timeout),
-            "biology research placement": functools.partial(run_checked, tool(
-                "check_biology_research.py", "--data-raw", str(data_raw)), "biology research placement", timeout),
+            "research changes": functools.partial(run_checked, tool(
+                "check_research_changes.py", "--data-raw", str(data_raw), "--baseline-data-raw",
+                str(baseline_data_raw)), "research changes", timeout),
+            "deep copper supply": functools.partial(run_checked, tool(
+                "check_deep_copper_supply.py", "--data-raw", str(data_raw)), "deep copper supply", timeout),
             "gleba breeding costs": functools.partial(run_checked, tool(
                 "check_gleba_breeding.py", "--data-raw", str(data_raw)), "gleba breeding costs", timeout),
             "life root": functools.partial(run_checked, tool(
                 "check_life_root.py", "--data-raw", str(data_raw)), "life root", timeout),
-            "asteroid mining removal": functools.partial(run_checked, tool(
-                "check_asteroid_removal.py", "--data-raw", str(data_raw)), "asteroid mining removal", timeout),
             "nuclear research placement": functools.partial(run_checked, tool(
                 "check_nuclear_research.py", "--data-raw", str(data_raw)), "nuclear research placement", timeout),
             "research tree structure": functools.partial(run_checked, tool(
                 "check_research_tree.py", "--data-raw", str(data_raw)), "research tree structure", timeout),
-            "recipe unlock audits": functools.partial(run_unlock_audits, data_raw, timeout, root),
             "staged bootstrap": functools.partial(run_bootstrap_checks, data_raw, timeout, root),
             "prototype locale audit": functools.partial(run_checked, tool(
                 "check_factorio_locale.py", "--mod", str(extracted_mod), "--factorio", str(factorio),
                 "--dependency-mod-directory", str(dependencies), "--timeout-seconds", str(timeout)),
                 "prototype locale audit", timeout * 2),
         }
-        upgrades = {"0.0.1": (args.upgrade_factorio, args.upgrade_dependency_mod_directory),
-                    "0.0.2": (args.upgrade_factorio, args.upgrade_dependency_mod_directory),
-                    "0.0.3": (args.upgrade_factorio, args.upgrade_dependency_mod_directory),
-                    "0.0.4": (args.upgrade_factorio_2_1 and historical_engine(args.upgrade_factorio_2_1,
-                                                                               engine_cache()), dependencies),
-                    "0.0.5": (None, None),
-                    "0.0.6": (None, None),
-                    "0.0.7": (None, None)}
         for version, (engine, mods) in upgrades.items():
             jobs[f"{version} upgrade"] = functools.partial(
                 check_upgrade, archive, factorio, dependencies, timeout, version, engine, mods)

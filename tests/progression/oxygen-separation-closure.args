@@ -1,0 +1,8 @@
+@tests/progression/nauvis-raw-boundary.args
+--technology
+nullius-air-separation-5
+--require-no-additional-technologies
+--craft
+nullius-oxygen-separation
+--craft
+nullius-pressure-oxygen-separation

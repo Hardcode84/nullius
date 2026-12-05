@@ -1,0 +1,6 @@
+@tests/progression/nauvis-raw-boundary.args
+--technology
+nullius-alkali-processing
+--require-no-additional-technologies
+--craft
+nullius-gravel-leaching

@@ -13,8 +13,9 @@ from unittest.mock import patch
 
 import tools.build_release as build_release
 
-from tools.build_release import (build_archive, historical_engine, read_metadata, run_progression_contracts,
-                                 run_bootstrap_checks, run_unlock_audits, prepare_release_mods,
+from tools.build_release import (REPOSITORY, build_archive, historical_engine, read_metadata,
+                                 run_progression_contracts,
+                                 run_bootstrap_checks, prepare_release_mods,
                                  TestFailure)
 
 
@@ -45,7 +46,9 @@ class GraphicalReleaseTests(unittest.TestCase):
                                    timeout_seconds=30, workers=1, upgrade_factorio=None,
                                    upgrade_dependency_mod_directory=None, upgrade_factorio_2_1=None)
 
+            baseline = root / "baseline.json"
             with (patch.object(build_release, "validate_factorio_archive"),
+                  patch.object(build_release, "dump_release_data", return_value=baseline) as dump,
                   patch.object(build_release, "extract_release", return_value=candidate),
                   patch.object(build_release, "run_jobs", side_effect=TestFailure("stop before execution")) as jobs):
                 with self.assertRaisesRegex(TestFailure, "stop before execution"):
@@ -56,6 +59,12 @@ class GraphicalReleaseTests(unittest.TestCase):
             simulations = phases["release checks"].args[0]["menu and tip simulations"].args[0]
             self.assertEqual(Path(simulations[1]).name, "check_factorio_simulations.py")
             self.assertEqual(scenarios[scenarios.index("--suite") + 1], "all")
+            # The baseline is the newest release with an upgrade fixture.
+            released = max((path.name for path in (REPOSITORY / "tests/upgrades").iterdir()),
+                           key=lambda version: tuple(map(int, version.split("."))))
+            self.assertEqual(dump.call_args.args[2], released)
+            changes = phases["release checks"].args[0]["research changes"].args[0]
+            self.assertEqual(Path(changes[changes.index("--baseline-data-raw") + 1]), baseline)
             for command in (scenarios, simulations):
                 self.assertEqual(Path(command[command.index("--mod-under-test") + 1]), candidate)
 
@@ -195,21 +204,6 @@ class ReleaseBuilderTests(unittest.TestCase):
                             build_release.publish_release(candidate, marker, output)
                         self.assertEqual((output / candidate.name).read_text(), "previous archive")
                         self.assertEqual((output / marker.name).read_text(), "previous manifest")
-
-    def test_unlock_audits_check_declared_configs_against_packaged_dump(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            (root / "release.json").write_text(json.dumps({"unlock_audits": ["planet.json"]}))
-            with patch("tools.build_release.PROGRESSION_CONTRACTS", root), \
-                 patch("tools.build_release.run_checked") as run:
-                self.assertEqual(run_unlock_audits(root / "packaged.json", 10, root), 1)
-                command = run.call_args.args[0]
-                self.assertIn("--check", command)
-                self.assertEqual(command[command.index("--data-raw") + 1], str(root / "packaged.json"))
-                self.assertEqual(command[command.index("--config") + 1], str(root / "planet.json"))
-                run.side_effect = TestFailure("bulk bypass")
-                with self.assertRaisesRegex(TestFailure, "bulk bypass"):
-                    run_unlock_audits(root / "packaged.json", 10, root)
 
     def test_bootstrap_rejects_blocked_research_and_uses_packaged_dump(self):
         with tempfile.TemporaryDirectory() as temporary:

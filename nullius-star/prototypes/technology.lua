@@ -13503,7 +13503,7 @@ data:extend({
       },
       time = 600
     },
-    prerequisites = {"nullius-biology-2", "nullius-distillation-3", "nullius-barreling-4"}
+    prerequisites = {"nullius-botany-1", "nullius-distillation-3", "nullius-barreling-4"}
   },
   {
     type = "technology",

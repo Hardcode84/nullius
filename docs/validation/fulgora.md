@@ -171,7 +171,7 @@ cannot produce construction items; use the bootstrap audit for those routes.
 | Check | Expected result |
 |---|---|
 | Copper-free closure | Copper Production closes from the Fulgora boundary without `copper-ore` raw or any copper item, with `--require-no-additional-technologies` |
-| Dependents | `tools/check_copper_research.py` compares every technology's closure with the former tree under the moved-closure rule above; `tools/check_asteroid_removal.py` proves no technology keeps the asteroid branch |
+| Dependents | `tools/check_research_changes.py` requires a closing contract for every unlock of research that changed or lost closure since the last release; `tools/check_deep_copper_supply.py` keeps productivity off deep supply |
 | Mode switch | Three-mode cycle on a vent; deep mode skipped before research; no mode on Vulcanus gas vents |
 | Lifecycle | Blueprint, robot, revive, clone, and upgrade placements as reinjection |
 | Chain | A scenario runs deep slurry to copper ingot through placed machines with declared inputs |

@@ -121,6 +121,35 @@ class ResearchTreeCheckTest(unittest.TestCase):
             {'recipe': 'nullius-boxed-early-plate', 'technology': 'nullius-early-hot',
              'counterparts': ['nullius-boxed-plate'], 'counterpart_unlocks': ['nullius-mass-production']}]})
 
+    def test_bulk_recipe_never_precedes_its_ordinary_counterpart(self):
+        def item(name, amount):
+            return {'type': 'item', 'name': name, 'amount': amount}
+
+        def unbox(name):
+            return recipe('nullius-unbox-' + name, True, category='packaging', ingredients=[item('nullius-box-' + name, 1)],
+                          results=[item('nullius-' + name, 5)])
+
+        def well(fluid):
+            return recipe('nullius-' + fluid + '-well', True, results=[{'type': 'fluid', 'name': 'nullius-' + fluid,
+                                                                        'amount': 10}])
+        smelt = dict(ingredients=[item('nullius-ore', 2), {'type': 'fluid', 'name': 'nullius-methane', 'amount': 10}],
+                     results=[item('nullius-plate', 1)])
+        bulk = dict(ingredients=[item('nullius-box-ore', 2), {'type': 'fluid', 'name': 'nullius-compressed-methane',
+                                                               'amount': 10}],
+                    results=[item('nullius-box-plate', 1)])
+        late = technology('nullius-smelting', ['nullius-middle-science'], effects=unlock('nullius-plate-smelting'))
+        recipes = [unbox('ore'), unbox('plate'), well('methane'), well('compressed-methane'),
+                   recipe('nullius-plate-smelting', **smelt),
+                   recipe('nullius-boxed-plate-smelting', **bulk)]
+        self.assertEqual(violations(late, technology('nullius-bulk', ['nullius-smelting'],
+                                                     effects=unlock('nullius-boxed-plate-smelting')),
+                                    recipes=recipes), {})
+        found = violations(late, technology('nullius-early-bulk', ['nullius-low-science'],
+                                            effects=unlock('nullius-boxed-plate-smelting')), recipes=recipes)
+        self.assertEqual(found, {'bulk_bypasses': [
+            {'recipe': 'nullius-boxed-plate-smelting', 'technology': 'nullius-early-bulk',
+             'counterparts': ['nullius-plate-smelting'], 'counterpart_unlocks': ['nullius-smelting']}]})
+
     def test_checkpoint_marker_needs_its_pack_in_the_closure(self):
         self.assertEqual(violations(
             technology('nullius-checkpoint-early', ['nullius-low-science'], ['nullius-middle-pack'], effects=[]),

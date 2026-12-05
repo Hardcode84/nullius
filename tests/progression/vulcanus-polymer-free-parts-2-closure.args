@@ -1,0 +1,12 @@
+@tests/progression/vulcanus-raw-boundary.args
+--technology
+nullius-bulk-polymer-free-parts-2
+--require-no-additional-technologies
+--craft
+nullius-boxed-battery-1-vulcanus
+--craft
+nullius-boxed-belt-2-vulcanus
+--craft
+nullius-boxed-optical-cable-vulcanus
+--craft
+nullius-boxed-thermite-explosive

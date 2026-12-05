@@ -250,7 +250,6 @@ Cyanobacteria, selected protists, algae, spores, genomes and progenitors held in
 | `nauvis-open-cultivation.args` | With progenitors imported, algae, cyanobacteria and protist open cultivation close at Biology 2 on the Nauvis boundary. At Biology 1 they require Biology 2 and Strain Isolation and Selection |
 | `nauvis-biochemistry-2.args` | With wild culture imported, cellulose, its boxing and composting, bacteria propagation, and spore harvesting and disposal close at Biochemistry 2 on the Nauvis boundary. At Biology 2 they require further industrial research |
 | `check_gleba_breeding.py` | For ten expected stock of each line, the bred origin takes fewer machine seconds, less Gleba rock and fewer mat samples than genome, progenitor and founding |
-| `check_biology_research.py` | Biology 1 requires Biochemistry 1 and Nanotechnology 1; Biology 2 requires Biology 1, Strain Isolation and Strain Selection; Biochemistry 2 adds Mineral Processing 3; Nitrogen Chemistry 3 keeps Barreling 4. Both biology researches cost biochemistry and microbiology packs, and each moved recipe has one unlocker. Every other technology keeps its former prerequisite closure, gaining only the Gleba strain research |
 
 | Line | Bred machine seconds | Engineered machine seconds | Bred rock | Engineered rock | Bred mat samples | Engineered mat samples |
 |---|---:|---:|---:|---:|---:|---:|
@@ -285,7 +284,6 @@ Grass, selected grass, seeds, boxed seeds, the genome and the progenitor held in
 | `nauvis-botany-1.args` | With grass progenitors imported, open grass cultivation and the botany pack close at Botany 1 on the Nauvis boundary. At Biology 2 they require Botany 1 |
 | `nauvis-biochemistry-3.args` | With grass and algae progenitors imported, seed harvesting, its boxed recipe, seed unboxing and seeded grass cultivation close at Biochemistry 3. At Biochemistry 2 they require further research |
 | `check_gleba_breeding.py` | Grass joins the bred-versus-engineered comparison |
-| `check_biology_research.py` | Botany 1 requires Biology 2 instead of Nitrogen Chemistry 3 and Mining Productivity 17 and costs biochemistry and microbiology packs. Biochemistry 3 and Zoology 1 keep both former prerequisites directly, so every dependent keeps its former closure and gains only the Gleba strain research |
 | `check_life_root.py` | Holds with grass, selected grass, seeds and boxed seeds |
 
 | Line | Bred machine seconds | Engineered machine seconds | Bred rock | Engineered rock | Bred mat samples | Engineered mat samples |
@@ -319,8 +317,7 @@ Worms, selected worms, eggs, the genome and the progenitor held in a chest spoil
 | `nauvis-zoology-1.args` | With worm and algae progenitors imported, open worm cultivation and the nematology pack close at Zoology 1 on the Nauvis boundary. At Biology 2 they require Zoology 1 |
 | `nauvis-biochemistry-4.args` | With worm, algae and grass progenitors imported, worm and egg disposal and seeded worm cultivation close at Biochemistry 4. At Biochemistry 3 they require further research |
 | `check_gleba_breeding.py` | Worms join the bred-versus-engineered comparison |
-| `check_biology_research.py` | Zoology 1 requires Biology 2 instead of Botany 1, Volcanism 2, Nitrogen Chemistry 3 and Mining Productivity 17, and costs biochemistry and microbiology packs without botany packs. Biochemistry 4 keeps Volcanism 2; Botany 2 keeps Botany 1, Nitrogen Chemistry 3 and Mining Productivity 17; Ecology 1 keeps all of them and Experimental Chemistry 2. Every dependent keeps its former closure and gains only the Gleba strain research |
-| Nuclear research placement | Biochemistry 4 still follows Biochemistry 3 and Zoology 1; the fission chain keeps its closure |
+| Nuclear research placement | Fission research still avoids Astronomy |
 
 | Line | Bred machine seconds | Engineered machine seconds | Bred rock | Engineered rock | Bred mat samples | Engineered mat samples |
 |---|---:|---:|---:|---:|---:|---:|
@@ -353,7 +350,6 @@ Trees, selected trees, seeds, the genome and the progenitor held in a chest spoi
 | `nauvis-botany-2.args` | With tree progenitors imported, open tree cultivation and the dendrology pack close at Botany 2 on the Nauvis boundary. At Botany 1 they require Botany 2 and Physics |
 | `nauvis-biochemistry-5.args` | With tree, worm, grass and algae progenitors imported, wood milling, wood chipping, seed harvesting, their boxed recipes, composting and seeded tree cultivation close at Biochemistry 5. At Biochemistry 4 they require Botany 2, Biochemistry 5 and their closure |
 | `check_gleba_breeding.py` | Trees join the bred-versus-engineered comparison. Both tree routes take grass from the same propagated grass line; only the tree origin differs |
-| `check_biology_research.py` | Botany 2 requires Botany 1 and Physics instead of Zoology 1, Solar Thermal Power 3, Botany 1, Nitrogen Chemistry 3 and Mining Productivity 17, and costs microbiology and botany packs. Woodworking keeps Zoology 1, Solar Thermal Power 3 and Volcanism 2; the algae checkpoint keeps Solar Thermal Power 3. Every dependent keeps its former closure and gains only the Gleba strain research |
 
 | Line | Bred machine seconds | Engineered machine seconds | Bred rock | Engineered rock | Bred mat samples | Engineered mat samples |
 |---|---:|---:|---:|---:|---:|---:|
@@ -403,7 +399,6 @@ Fish, selected fish, eggs, the genome and the progenitor held in a chest spoil i
 | `nauvis-zoology-2.args` | With fish, worm and algae progenitors imported, open fish cultivation, seeded fish and the ichthyology pack close at Zoology 2 on the Nauvis boundary. At Zoology 1 they require Zoology 2 and its closure |
 | `nauvis-biochemistry-6.args` | Fish and egg disposal close at Biochemistry 6. At Biochemistry 5 they require Biochemistry 6 and its closure |
 | `check_gleba_breeding.py` | Fish join the bred-versus-engineered comparison; both routes take worms from the same propagated worm line |
-| `check_biology_research.py` | Zoology 2 requires Zoology 1 and Physics instead of Sensors 4 and Biochemistry 4, and costs microbiology and nematology packs. Biochemistry 6 keeps Sensors 4. Every dependent keeps its former closure and gains only the Gleba strain research |
 
 | Line | Bred machine seconds | Engineered machine seconds | Bred rock | Engineered rock | Bred mat samples | Engineered mat samples |
 |---|---:|---:|---:|---:|---:|---:|
@@ -436,7 +431,6 @@ Arthropods, selected arthropods, eggs, the genome and the progenitor held in a c
 | `nauvis-zoology-3.args` | With arthropod, fish, worm, algae and tree progenitors imported, open arthropod cultivation, seeded arthropods and the zoology pack close at Zoology 3 on the Nauvis boundary. At Zoology 2 they require Botany 1, Botany 2 and Zoology 3 |
 | `nauvis-biochemistry-8.args` | Arthropod disposal, its boxed recipe and egg disposal close at Biochemistry 8. At Biochemistry 7 they require Biochemistry 8 and Zoology 3 |
 | `check_gleba_breeding.py` | Arthropods join the bred-versus-engineered comparison; both routes take worms, grass and wood chips from the same propagated lines |
-| `check_biology_research.py` | Zoology 3 requires Botany 2 and Zoology 2 instead of Genetic Archive 1 and the cybernetics checkpoint, and costs botany, dendrology, nematology and ichthyology packs. Biochemistry 8 keeps Genetic Archive 1 and the cybernetics checkpoint; the worm checkpoint keeps the cybernetics checkpoint. Every dependent keeps its former closure and gains only the Gleba strain research |
 
 | Line | Bred machine seconds | Engineered machine seconds | Bred rock | Engineered rock | Bred mat samples | Engineered mat samples |
 |---|---:|---:|---:|---:|---:|---:|
@@ -456,7 +450,7 @@ Boxed parity: arthropod stock, selected arthropods and eggs have no boxed item, 
 |---|---|
 | `gleba-astronomy-closure.args` | Dish, correlator, blank media, boxed media, Gleba recordings and single-recording astronomy packs close on the Gleba boundary at Gleba Radio Astronomy without electricity or further research. At Astronomy they require Gleba Radio Astronomy |
 | `correlate-*gleba*-astronomy-closure.args` | Each of the eight correlations with Gleba closes at Astronomy and the radio astronomy research of its source planets |
-| `check_astronomy.py` | The four-planet ladder yields more per recording at each size; each recording's surface conditions admit only its own planet; Gleba Radio Astronomy follows Astronomy and Nutrient Technology. New Gleba media cost 2.6 times a rocket return in rock |
+| `check_astronomy.py` | The four-planet ladder yields more per recording at each size; each recording's surface conditions admit only its own planet; Gleba Radio Astronomy follows Astronomy and Biogeochemistry, which makes the hydrogen the dish records with. New Gleba media cost 2.6 times a rocket return in rock |
 | `astronomy-transit` | All six one-way trips between Vulcanus, Fulgora and Gleba through Nauvis take 11,070 ticks; the recording spoil time stays 16,605 ticks |
 
 The recording recipes required only the planet's magnetic field and a non-zero pressure. Gleba's magnetic field equals Vulcanus's, so either planet could have made the other's recording. Each recording now also requires its planet's exact pressure.
@@ -471,7 +465,6 @@ The recording recipes required only the planet's magnetic field and a non-zero p
 | `gleba-genetic-archive-2.args` | Worm, tree, fish and arthropod archive genomes close on the Gleba boundary at Genetic Archive 2 without electricity. At Genetic Archive 1 they require Evolution 1, Evolution 2 and Genetic Archive 2 |
 | `nauvis-genetic-archive-1.args` | With one barrel of engineered bacteria imported and wild culture forbidden, every Genetic Archive 1 genome closes on Nauvis. Without the import the bacteria and algae archive genomes do not resolve. At Zoology 3 they require Genetic Archive 1 and Gleba Radio Astronomy |
 | `nauvis-genetic-archive-2.args` | With the same import, engineered bacteria propagation and every Genetic Archive 2 genome close on Nauvis without wild culture |
-| `check_biology_research.py` | Genetic Archive 1 requires Gleba Radio Astronomy and Zoology 3 instead of Astronomy and Biochemistry 7; Genetic Archive 2 requires Genetic Archive 1 and Evolution 2 instead of Evolution 2 and Optimization 6. Biochemistry 8 keeps Biochemistry 7, and Evolution 3 keeps Optimization 6. Every dependent keeps its former closure |
 
 Cyanobacteria, protists and arthropods had no archive genome; each now has one.
 
@@ -494,7 +487,6 @@ Nitrogen Chemistry 3 supplies fertilizer, Exploration 3 the second scout drone a
 |---|---|
 | `nauvis-ecology-1.args` through `nauvis-ecology-6.args` | Each drone and the drone launcher close on the Nauvis boundary at their research from imported wild culture, progenitors and dormant forms; living drone inputs come from line recipes. At the preceding research each requires its Ecology research, and Ecology 2-6 also their contained organism |
 | `gleba-ecology-1.args` | Algae progenitors, algae spores, bacteria barrels, the nutrient silo and rockets close on Gleba at Ecology 1 without electricity |
-| `check_biology_research.py` | Ecology research and the deployment checkpoints have the prerequisites, packs and drone unlocks above. Every other technology keeps its former closure: Evolution 1 keeps Biochemistry 7 and Mining Productivity 19; Evolution 3 Reconnaissance 3 and Solar Power 3; Evolution 4 and Wildlife Management 1 the worm checkpoint's former closure; Evolution 5, Wildlife Management 2 and Air Separation 5 Evolution 4 and Cybernetics 6; Locomotion 5 Evolution 4; Air Separation 5 also Solar Power 3 |
 | `drone-recipes` | The horticulture drone crafts from loose grass seeds |
 
 ## Evolution
@@ -505,7 +497,6 @@ Nitrogen Chemistry 3 supplies fertilizer, Exploration 3 the second scout drone a
 |---|---|
 | `gleba-evolution-2.args` through `gleba-evolution-7.args` | Screening, evolved propagation and the evolved harvest close on the Gleba boundary at their Evolution research without electricity. At the preceding Evolution research each requires its own |
 | `nauvis-evolution-1.args` through `nauvis-evolution-7.args` | Engineered bacteria, tier 3 open cultivation and the second progenitor recipes close on the Nauvis boundary at their Evolution research from imported wild culture, progenitors and dormant forms. At Genetic Archive 1, Evolution 1 also requires Ecology 1-3 |
-| `check_biology_research.py` | Evolution 1 requires Ecology 3 and Genetic Archive 1 without Biochemistry 7 and Mining Productivity 19. Solar Power 4 and Cybernetics 7 drop their Evolution 6 and 7 edges and lose only Evolution 5-7. Carbon Sequestration 4 keeps Biochemistry 7 and Mining Productivity 19, and Wildlife Management 1 Biochemistry 7. Every other technology keeps its former closure |
 
 Gleba line scenarios read their line specifications from `tests/scenarios/gleba-lines.lua`.
 
@@ -518,11 +509,11 @@ Gleba line scenarios read their line specifications from `tests/scenarios/gleba-
 | Artificial Intelligence 2 | Cybernetics 6, Parallel Computing 4 | Locomotion 5 | `android-2-closure.args` crafts Android 2; at Cybernetics 6 it requires Artificial Intelligence 2 |
 | Locomotion 6 | Locomotion 5, Android 2 checkpoint | none | Keeps its series |
 
-Research after these moves stops requiring only what the dropped edges reached. Battery Storage 6, Broadcasting 5, Miniaturization 3 and Personal Transportation 5 lost that closure; `grid-battery-3-closure.args`, `relay-4-closure.args`, `miniaturization-3-closure.args` and `mecha-2-closure.args` craft every product they unlock, and each requires its own research at the preceding one. `check_biology_research.py` and `check_asteroid_removal.py` allow exactly that loss. Victory needs Rocket Science 3, Ecology 6 and Carbon Sequestration 4, which Rocket Science 3 no longer implies.
+Research after these moves stops requiring only what the dropped edges reached. Battery Storage 6, Broadcasting 5, Miniaturization 3 and Personal Transportation 5 lost that closure; `grid-battery-3-closure.args`, `relay-4-closure.args`, `miniaturization-3-closure.args` and `mecha-2-closure.args` craft every product they unlock, and each requires its own research at the preceding one. `check_research_changes.py` requires those contracts because each research lost closure since the last release. Victory needs Rocket Science 3, Ecology 6 and Carbon Sequestration 4, which Rocket Science 3 no longer implies.
 
-## Biology unlock coverage
+## Research change coverage
 
-`check_biology_research.py` fails when a recipe unlocked by moved biology research, by research owning a moved recipe, or by Biochemistry 1-9 has no release contract that crafts it, or selects it for a target, with `--require-no-additional-technologies`.
+`check_research_changes.py` compares the packaged tree with the last release's resolved prototypes. It fails when a recipe unlocked by new research, research with new prerequisites, or research that lost closure, or a recipe newly unlocked by other research, has no release contract that crafts it, or selects it for a target, with `--require-no-additional-technologies`. The contract may name only research in that research's closure; a correlation may also name its source planets' radio astronomy research.
 
 | Contract | Closes | At the preceding research |
 |---|---|---|
@@ -531,6 +522,14 @@ Research after these moves stops requiring only what the dropped edges reached. 
 | `nauvis-ecology-1.args` through `nauvis-ecology-6.args` | Each drone | Requires its Ecology research |
 | `antimatter-solar-panel-closure.args` | Solar panel 4 from imported antimatter | Requires Solar Power 4 |
 | `antimatter-stabilizer-closure.args` | Stabilizer 2 and chassis 6 from imported antimatter | Requires Cybernetics 7 |
+| `oxygen-separation-closure.args`, `sequestration-drone-closure.args`, `woodworking-closure.args`, `wildlife-management-2-closure.args` | Every unlock of Air Separation 5, Carbon Sequestration 4, Woodworking and Wildlife Management 2 | Requires its own research |
+| `fertilizer-closure.args` | Fertilizer from grass cellulose | Requires Nitrogen Chemistry 3 |
+| `gravel-leaching-closure.args`, `leach-residue-washing-closure.args` | Gravel leaching and leach residue washing on Nauvis | Requires Alkali Processing and Sodium Processing |
+| `gleba-biogeochemistry-closure.args` | Every Biogeochemistry unlock on Gleba in bioreactor and nutrient modes | Requires Biogeochemistry |
+| `fulgora-air-separation-closure.args`, `fulgora-pressure-separation-closure.args`, `fulgora-hydrocarbon-protein-closure.args` | The new Fulgora unlocks on the Fulgora boundary | Requires its own research |
+| `vulcanus-*-closure.args` | Bulk polymer-free parts 2 and 3, bulk refractory materials, high-temperature resin and gas decompression on the Vulcanus boundary | Requires its own research |
+
+The coverage closed two regressions. Fertilizer takes cellulose, which now comes from Botany 1's grass, so Nitrogen Chemistry 3 requires Botany 1. Boxed optical cable and solar panels take Vulcanus epoxy and argon, so Bulk Polymer-Free Parts 2 requires High-Temperature Resin and Vulcanus Argon.
 
 ## Bioreactors
 

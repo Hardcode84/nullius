@@ -1,4 +1,4 @@
--- given: a force with Nutrient Technology and Astronomy; declared goop, hydrogen, blank media
+-- given: a force with Nutrient Technology, Biogeochemistry and Astronomy; declared goop, hydrogen, blank media
 --   and Gleba recordings; gleba-astronomy-closure.args proves the dish, correlator, media and
 --   recordings close on Gleba at Gleba Radio Astronomy without electricity.
 -- place: an ordinary radio dish and correlator on cleared Gleba ground, each switched to its
@@ -47,6 +47,7 @@ script.on_nth_tick(1, function(event)
   surface.set_tiles(tiles)
   local force = game.forces.player
   force.technologies['nullius-nutrient-technology'].researched = true
+  force.technologies['nullius-biogeochemistry'].researched = true
   force.technologies['nullius-astronomy'].researched = true
   local research = force.technologies[spec.research('gleba')]
   check(not research.researched, 'Gleba Radio Astronomy researched with Astronomy')

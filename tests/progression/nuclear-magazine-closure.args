@@ -7,3 +7,9 @@ nullius-copper-ingot
 nullius-wildlife-management-1
 --require-no-additional-technologies
 nullius-magazine-2
+--craft
+nullius-magazine-2
+--craft
+nullius-rifle
+--craft
+nullius-armor-plate
