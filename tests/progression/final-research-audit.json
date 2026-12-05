@@ -1,5 +1,8 @@
 {
   "milestones": [
+    "nullius-pneumatic-technology",
+    "nullius-primitive-filtration",
+    "nullius-nutrient-technology",
     "nullius-physics",
     "nullius-rocket-science-1",
     "nullius-orbital-construction",
@@ -24,6 +27,23 @@
       "nullius-carbon-sequestration-4",
       "nullius-terraforming-3",
       "nullius-wildlife-management-2"
+    ]
+  },
+  "pack_groups": {
+    "Vulcanus": [
+      "nullius-metallurgic-pack"
+    ],
+    "Fulgora": [
+      "nullius-electromagnetic-pack"
+    ],
+    "Gleba": [
+      "nullius-biochemistry-pack",
+      "nullius-microbiology-pack",
+      "nullius-botany-pack",
+      "nullius-nematology-pack",
+      "nullius-dendrology-pack",
+      "nullius-ichthyology-pack",
+      "nullius-zoology-pack"
     ]
   },
   "recipe_cases": [
@@ -91,6 +111,22 @@
     [
       "nullius-astronomy",
       "nullius-rocket-science-3"
+    ],
+    [
+      "nullius-pneumatic-technology",
+      "nullius-orbital-construction"
+    ],
+    [
+      "nullius-primitive-filtration",
+      "nullius-orbital-construction"
+    ],
+    [
+      "nullius-nutrient-technology",
+      "nullius-orbital-construction"
+    ],
+    [
+      "nullius-nutrient-technology",
+      "nullius-zoology-3"
     ]
   ]
 }

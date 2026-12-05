@@ -208,6 +208,25 @@ def audit(data, runtime, config):
                     supply_hours={str(rate): max(bill['packs'].values(), default=0)/rate/60
                                   for rate in config['supply_rates_per_minute']})
         milestone_rows[label] = bill
+    branches = {}
+    for label, group_packs in config.get('pack_groups', {}).items():
+        own = {name for name in active if not name.startswith('nullius-checkpoint-')
+               and any(pack in group_packs for pack, _ in technologies[name].get('unit', {}).get('ingredients', []))}
+        depths = {}
+        def depth(name):
+            if name not in depths:
+                depths[name] = 1 + max((depth(parent) for parent in technologies[name].get('prerequisites', [])
+                                        if parent in own), default=0)
+            return depths[name]
+        required = set().union(set(), *(closures[name] for name in own))
+        gates = {parent for name in own for parent in technologies[name].get('prerequisites', [])} - own
+        branches[label] = dict(packs=group_packs, technologies=len(own), depth=max(map(depth, own), default=0),
+                               own=costs(data, runtime['research'], own),
+                               outside_prerequisites=dict(technologies=len(required - own),
+                                                          **costs(data, runtime['research'], required - own)),
+                               gates=sorted(gates),
+                               rows=[dict(technology=name, depth=depth(name), **costs(data, runtime['research'], {name}))
+                                     for name in sorted(own, key=lambda name: (depth(name), name))])
     intervals = []
     for start, end in config.get('cost_intervals', []):
         intervals.append(dict(start=start, end=end, **costs(data, runtime['research'], closures[end] - closures[start])))
@@ -228,7 +247,7 @@ def audit(data, runtime, config):
                 missing_prerequisites=sorted(set(missing)), cycles=cycles,
                 science_gate_gaps=science_gaps, recipe_input_gate_gaps=input_gaps,
                 checkpoint_gaps=[row for row in checkpoints if row['status'].startswith('missing')],
-                checkpoints=checkpoints, milestones=milestone_rows, cost_intervals=intervals, recipe_cases=recipe_cases(data, config), largest_direct_costs=direct[:config['largest_costs']])
+                checkpoints=checkpoints, milestones=milestone_rows, pack_groups=branches, cost_intervals=intervals, recipe_cases=recipe_cases(data, config), largest_direct_costs=direct[:config['largest_costs']])
 
 
 def main():
@@ -237,7 +256,7 @@ def main():
     parser.add_argument('--runtime', type=Path)
     parser.add_argument('--output', type=Path, help='Report written when auditing a runtime export')
     parser.add_argument('--read-report', type=Path)
-    parser.add_argument('--section', choices=['summary','checkpoints','checkpoint_gaps','science_gate_gaps','recipe_input_gate_gaps','milestones','cost_intervals','recipe_cases','largest_direct_costs'], default='summary')
+    parser.add_argument('--section', choices=['summary','checkpoints','checkpoint_gaps','science_gate_gaps','recipe_input_gate_gaps','milestones','pack_groups','cost_intervals','recipe_cases','largest_direct_costs'], default='summary')
     args = parser.parse_args()
     if args.read_report:
         report = json.loads(args.read_report.read_text())
