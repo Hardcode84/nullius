@@ -75,22 +75,13 @@ frame_item.name, frame_item.order = frame_recipe.name, "nullius-cbg"
 frame_item.icons = tinted({{icon = frame_item.icon, icon_size = frame_item.icon_size}})
 frame_item.icon, frame_item.icon_size = nil, nil
 
--- A failed robot leaves its cargo here; the order to deconstruct it brings it back.
-local cargo = table.deepcopy(data.raw.container["wooden-chest"])
-cargo.name, cargo.hidden, cargo.inventory_size = "nullius-dropped-cargo", true, 2
-cargo.flags = {"placeable-neutral", "player-creation", "placeable-off-grid", "not-blueprintable"}
-cargo.minable = {mining_time = 0.1}
-cargo.collision_mask = {layers = {}}
-cargo.collision_box, cargo.selection_box = {{-0.1, -0.1}, {0.1, 0.1}}, {{-0.3, -0.3}, {0.3, 0.3}}
-cargo.next_upgrade, cargo.fast_replaceable_group, cargo.surface_conditions = nil, nil, nil
-
 data:extend({
   {
     type = "item", name = bladder_recipe.name,
     icons = {{icon = "__space-age__/graphics/icons/jelly.png", icon_size = 64}},
     subgroup = "biology-material", order = "nullius-g-gas-bladder", stack_size = 50,
   },
-  frame_item, bladder_recipe, frame_recipe, cargo,
+  frame_item, bladder_recipe, frame_recipe,
   {
     type = "technology", name = "nullius-gleba-robotics", order = "nullius-dgac",
     icons = {{icon = "__base__/graphics/technology/robotics.png", icon_size = 256, tint = tint}},

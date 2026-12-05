@@ -95,9 +95,9 @@ empties back into the supply every 60 ticks.
 | Mining | A mined Gleba hangar returns one Hangar 2 item |
 | Failures | 22 robots lost against 22.3 expected from the busy robot counts; the network holds exactly the others |
 | Idle robots | 20 docked robots in a separate network never fail |
-| Cargo | Construction robots return 10 dropped-cargo containers; each container left is marked for deconstruction; 2,000 of 2,000 plates are accounted for |
+| Cargo | Failed robots drop 12 piles; construction robots return all 12; each pile left is marked for deconstruction; 2,000 of 2,000 plates are accounted for |
 | Batteries | Every flying robot keeps its full charge |
-| Mutations | Twice the hazard: 39 lost against 19.9 expected. No cargo handoff: 1,984 of 2,000 plates and no container returned. Both fail |
+| Mutations | Twice the hazard: 39 lost against 19.9 expected. No cargo spill: 1,984 of 2,000 plates and no pile returned. Both fail |
 
 `gleba-robot-platform-request` (14 assertions, tick 7,020) on Gleba without electricity: a
 platform above Gleba requests 10 Gleba rock and 1 Gleba logistic robot. Ten Gleba logistic
@@ -116,7 +116,7 @@ on Gleba but not on Nauvis. Without the charger and relay surface condition it f
 
 `experiment-rocket-cargo-weights` checks that the bladder, the frame and both robots weigh more than a rocket lifts. No Gleba robot item has a boxed form.
 
-One-off probes with temporary prototypes, not checked in:
+One-off probes, not checked in:
 
 | Probe | Result |
 |---|---|
@@ -130,6 +130,9 @@ One-off probes with temporary prototypes, not checked in:
 | Robot placed in flight with open jobs | Picks up for the job without visiting a roboport first |
 | Inserter at a roboport and a new request in the same tick | A waiting inserter takes the robot; a newly placed one loses to the dispatch |
 | Player travel to space | Engine locale `cant-travel-with-items`: main, trash and ammo slots must be empty |
+| `spill_item_stack` with a deconstruction force | Copies the stack without clearing the source. A culture keeps 50% and robot cargo 25% spoilage, a chest keeps 0.4 health, a blueprint keeps its label and entity; 5 plates with `drop_full_stack` form one pile. Every pile is marked for deconstruction and construction robots return it |
+| Spill over water | The default search moves a pile from the middle of a 21-tile lake 15 tiles to the shore, and from 60 tiles out about 100 tiles to the nearest land, out of the network; disabling the start-position fallback changes nothing. With `max_radius = 2` the pile stays on deep water at the spill point and construction robots return it |
+| Robot picks up a pile | Raises neither `on_robot_mined_entity` nor `on_robot_mined` |
 
 ### Cost and attrition rate
 

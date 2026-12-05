@@ -38,7 +38,7 @@ local function finish(tick)
   helpers.write_file("factorio-tests/" .. CASE .. ".json", helpers.table_to_json{
     schema = 1, case = CASE, status = failed and "fail" or "pass", failure_count = #storage.failures,
     failures = storage.failures, assertions = storage.assertions, tick = tick,
-    expected_failures = storage.expected, failed_robots = storage.lost, collected_drops = storage.collected,
+    expected_failures = storage.expected, failed_robots = storage.lost, dropped_piles = storage.dropped, collected_piles = storage.collected,
     factorio_version = script.active_mods.base}, false)
   script.on_nth_tick(PERIOD, nil)
   if failed then error(helpers.table_to_json(storage.failures)) end
@@ -95,6 +95,8 @@ local function plates(surface)
       total = total + e.get_inventory(defines.inventory.robot_cargo).get_item_count("iron-plate")
     elseif e.type == "container" or e.type == "logistic-container" then
       total = total + e.get_item_count("iron-plate")
+    elseif e.type == "item-entity" and e.stack.name == "iron-plate" then
+      total = total + e.stack.count
     end
   end
   return total
@@ -186,7 +188,7 @@ local function expect(tick)
   check(storage.idle.valid and storage.idle.get_inventory(defines.inventory.roboport_robot).get_item_count(LOGISTIC)
     == IDLE_ROBOTS, "idle robots lost")
   check(storage.collected > 0, "construction robots returned no dropped cargo")
-  for _, drop in pairs(surface.find_entities_filtered{name = "nullius-dropped-cargo"}) do
+  for _, drop in pairs(surface.find_entities_filtered{name = "item-on-ground"}) do
     check(drop.to_be_deconstructed(), "dropped cargo not marked for deconstruction")
   end
   check(plates(surface) == STOCK, plates(surface) .. " plates of " .. STOCK)
@@ -212,10 +214,23 @@ end
 
 script.on_init(function()
   storage.assertions, storage.failures, storage.expected, storage.collected = 0, {}, 0, 0
+  storage.piles, storage.dropped = {}, 0
 end)
 
-script.on_event(defines.events.on_robot_mined_entity, function(event)
-  if event.entity.name == "nullius-dropped-cargo" then storage.collected = storage.collected + 1 end
+-- Picking up a pile raises no mining event, so each new pile is registered and its
+-- removal counted.
+local function watch_piles()
+  for _, pile in pairs(storage.surface.find_entities_filtered{name = "item-on-ground"}) do
+    local id = script.register_on_object_destroyed(pile)
+    if not storage.piles[id] then
+      storage.piles[id] = true
+      storage.dropped = storage.dropped + 1
+    end
+  end
+end
+
+script.on_event(defines.events.on_object_destroyed, function(event)
+  if storage.piles[event.registration_number] then storage.collected = storage.collected + 1 end
 end)
 
 script.on_nth_tick(PERIOD, function(event)
@@ -225,6 +240,7 @@ script.on_nth_tick(PERIOD, function(event)
     return
   end
   integrate()
+  watch_piles()
   if event.tick % 60 == 0 then restock() end
   if event.tick >= FINISH then expect(event.tick) end
 end)

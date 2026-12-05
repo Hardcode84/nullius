@@ -252,14 +252,15 @@ attrition. Robots are an upkeep, so they cost less than Nauvis robots.
 | Surface lock | The bladder, frame and robot recipes need Gleba air. Each item weighs more than a rocket lifts, as the vanilla rocket silo item. Players cannot carry them to space: rocket travel needs empty main, trash and ammo slots |
 | Gleba hangar | A hangar built on Gleba becomes the Gleba hangar, a mode variant that uses no energy and has no charging power; built anywhere else it becomes the ordinary hangar again. The ordinary item places it and returns from mining. The construction-mode switch keeps the Gleba mode. Chargers and relays cannot stand on Gleba |
 | Other robots | Nauvis robots in a Gleba network are never charged and fail as Gleba robots do. Personal roboports keep their own power and are exempt from attrition |
-| Attrition | Each busy robot in a Gleba hangar network fails with a fixed chance per tile a Gleba robot flies, set so robot upkeep stays a small share of a robot-heavy factory's intake: [cost and rate](validation/gleba.md#cost-and-attrition-rate). Speed research raises throughput without raising losses per delivery. Docked and idle robots are safe. A failed robot leaves its cargo in a dropped-cargo container marked for deconstruction, so construction robots return it |
+| Attrition | Each busy robot in a Gleba hangar network fails with a fixed chance per tile a Gleba robot flies, set so robot upkeep stays a small share of a robot-heavy factory's intake: [cost and rate](validation/gleba.md#cost-and-attrition-rate). Speed research raises throughput without raising losses per delivery. Docked and idle robots are safe. A failed robot drops its cargo where it fails, even over water, marked for deconstruction, so construction robots return it |
 | Script cost | A short fixed period reads each Gleba network's robot counts. The robot list is read only when a robot fails |
 
 | Engine constraint | Consequence |
 |---|---|
 | A roboport takes only electric or void energy and needs charging points | The Gleba hangar uses void energy and a negligible charging power |
 | Roboports and personal roboports ignore robot surface conditions | The surface lock acts on recipes and rocket cargo, not on robot placement |
-| A robot killed by script loses its cargo | Attrition moves the cargo into the container before the robot dies |
+| A robot killed by script loses its cargo | Attrition spills the cargo before the robot dies |
+| A spill searches far for open ground and can carry cargo from a lake to a distant shore | Attrition limits the spill radius; the cargo falls at the failure point when no ground is near |
 | No event fires when a robot docks or launches | Attrition samples robot counts on a schedule |
 
 ## Biology branch

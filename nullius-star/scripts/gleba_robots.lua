@@ -14,23 +14,22 @@ function gleba_robots.init()
   storage.nullius_gleba_robot_rng = storage.nullius_gleba_robot_rng or game.create_random_generator()
 end
 
--- Moves the cargo into a container marked for deconstruction, so construction
--- robots return it, then destroys the robot without counting it as a kill.
+-- Drops the cargo marked for deconstruction, so construction robots return it,
+-- then destroys the robot without counting it as a kill. A spill searches far for
+-- open ground and can carry cargo from a lake to a distant shore; the small radius
+-- keeps it within reach, on water if need be.
 local function fail(robot)
   local force = robot.force
-  local drop, slot = nil, 0
   for _, index in ipairs({defines.inventory.robot_cargo, defines.inventory.robot_repair}) do
     local inventory = robot.get_inventory(index)
     if inventory and not inventory.is_empty() then
-      drop = drop or assert(robot.surface.create_entity{
-        name = "nullius-dropped-cargo", position = robot.position, force = force},
-        "Cannot place dropped cargo")
-      slot = slot + 1
-      assert(drop.get_inventory(defines.inventory.chest)[slot].transfer_stack(inventory[1]),
-        "Dropped cargo does not fit")
+      local stack = inventory[1]
+      local piles = robot.surface.spill_item_stack{position = robot.position, stack = stack, force = force,
+        allow_belts = false, drop_full_stack = true, max_radius = 2, use_start_position_on_failure = true}
+      assert(#piles == 1, "Robot cargo spilled into " .. #piles .. " piles")
+      stack.clear()
     end
   end
-  if drop then drop.order_deconstruction(force) end
   force.get_kill_count_statistics(robot.surface).on_flow(robot.name, -1)
   robot.force = "neutral"
   robot.die()
