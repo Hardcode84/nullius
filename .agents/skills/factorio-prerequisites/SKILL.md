@@ -112,7 +112,8 @@ each step must burn the targets' fuel category.
 
 Declare finite bootstrap material with `--stock ITEM=COUNT`. Unlike
 `--available`, stock is consumed and the checker expands production after it is
-exhausted. A self-powered fuel recipe must name the first-cycle prime this way;
+exhausted. Stock also lets a machine start on its fuel in the closure. A
+self-powered fuel recipe must name the first-cycle prime this way;
 net-positive steady state does not prove startup from an empty pipe.
 
 Use `--prototype-overlay PATH` only to quantify a deliberately specified
@@ -124,7 +125,11 @@ Use `--json` when another script or test consumes the report. A successful
 query proves an acyclic material route and an executor for every selected
 recipe. A producer that needs a product still being resolved, its executor's
 machine included, gives way to the next; when every producer closes a loop, the
-product is unresolved and the report names each loop. In manifest mode it also proves the reported arithmetic for that exact
+product is unresolved and the report names each loop. A burner or
+fluid-burning executor runs only once a fuel it burns is reachable without it,
+from the boundary, stock, or a producer that does not need that executor; the
+step reports the fuel and its own route is resolved separately. A hidden recipe
+counts only as the fixed recipe of a machine, such as the Vulcanus gas vent. In manifest mode it also proves the reported arithmetic for that exact
 route and executor selection. Unknown raw declarations and unresolved products
 fail with a nonzero exit status. Do not replace those failures with guessed
 recipes or injected items.
