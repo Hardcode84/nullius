@@ -12,7 +12,7 @@ example. The schema version is `1`.
 | `entrance_technologies` | Research already completed at the start. |
 | `unavailable_science` | Exclude research that consumes these packs and all its dependent research. A stage can override this list. |
 | `raw` | Explicit external material supplies. |
-| `extractors` | Product to resource, machine, and resource yield fraction. |
+| `extractors` | Product to resource, candidate `machines`, and resource yield fraction. The flow solve chooses among the candidates. Every candidate must be allowed on the stage surface. |
 | `prime_stock` | Finite starting material, separate from continuous supply. |
 | `wreck_machines` | Placement items and counts already supplied. |
 | `solid_discard` | Solid products that may leave the model as surplus. |

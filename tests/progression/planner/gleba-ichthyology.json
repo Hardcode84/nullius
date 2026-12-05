@@ -46,12 +46,12 @@
   ],
   "extractors": {
     "nullius-gleba-rock": {
-      "machine": "nullius-small-miner-1-nutrient",
+      "machines": ["nullius-small-miner-1-nutrient"],
       "resource": "nullius-gleba-rock",
       "yield_fraction": 1
     },
     "nullius-mat-sample": {
-      "machine": "nullius-small-miner-1-nutrient",
+      "machines": ["nullius-small-miner-1-nutrient"],
       "resource": "nullius-microbial-mat",
       "yield_fraction": 1
     }

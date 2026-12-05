@@ -19,7 +19,7 @@
   "lab": "nullius-lab-1",
   "extractors": {
     "nullius-hydrocarbon-slurry": {
-      "machine": "nullius-extractor-1",
+      "machines": ["nullius-extractor-1"],
       "resource": "nullius-hydrocarbon-vent",
       "yield_fraction": 1
     }

@@ -619,7 +619,7 @@ Victory needs 511 technologies and 11,095 lab-hours. Post-game research is Cyber
 - From Nutrient Technology to Zoology 3, the biology packs are 115 biochemistry, 167 microbiology, 80 botany, 80 nematology, 50 dendrology and 50 ichthyology. Physics takes 531 of the interval's 534 lab-hours.
 - Reaching access costs 4.0 lab-hours for Nutrient Technology, against 1.75 for Pneumatic Technology and 1.76 for Primitive Filtration. From access to Orbital Construction, all three cost 567-569 lab-hours, with 53,520 chemical and 6,400 physics packs.
 
-Industry scale uses the first-physics stage on each planet. Each plan supplies the six common packs, plus the planet's own pack, at the stated rate each. It uses the planet's second-tier machine catalog, guaranteed outputs and no beacons. Every machine and recipe that accepts Efficiency Module 2 holds one in each slot, and the construction bill builds the modules. `gleba-efficiency-module` checks on Gleba that Efficiency Modules 2 and 3 cut a bioreactor's goop to the engine floor of a fifth.
+Industry scale uses the first-physics stage on each planet. Each plan supplies the six common packs, plus the planet's own pack, at the stated rate each. It uses the planet's second-tier machine catalog, guaranteed outputs and no beacons. Each resource can use any drill available before Physics, and the plan chooses among them; it picks Large Miner 1 for every solid resource. Every machine and recipe that accepts Efficiency Module 2 holds one in each slot, and the construction bill builds the modules. `gleba-efficiency-module` checks on Gleba that Efficiency Modules 2 and 3 cut a bioreactor's goop to the engine floor of a fifth.
 
 ```
 python tools/plan_factorio_factory.py --config tests/progression/planner/industry-PLANET.json --output DIR/industry-PLANET.json
@@ -629,20 +629,21 @@ python tools/plan_factorio_factory.py --config tests/progression/planner/industr
 
 | Packs/min each | Nauvis | Vulcanus | Fulgora | Gleba | Gleba with Strain Selection |
 |---:|---:|---:|---:|---:|---:|
-| 60 | 685 | 784 | 736 | 1,508 | 790 |
-| 120 | 1,089 | 1,291 | 1,225 | 2,756 | 1,307 |
-| 240 | 1,927 | 2,316 | 2,217 | 5,255 | 2,348 |
+| 60 | 600 | 784 | 736 | 1,248 | 689 |
+| 120 | 924 | 1,291 | 1,225 | 2,231 | 1,103 |
+| 240 | 1,587 | 2,316 | 2,217 | 4,205 | 1,939 |
 
 | At 60/min | Nauvis | Vulcanus | Fulgora | Gleba | Gleba with Strain Selection |
 |---|---:|---:|---:|---:|---:|
-| Active machine equivalents | 426 | 524 | 503 | 1,258 | 531 |
-| Energy | 84 MW electric | 92 MW heat and 80,356 compressed gas/min | 83 MW electric | 1,716 goop/min | 4,839 goop/min |
-| Raw input/min | 1,774 ore and stone, 951 fumarole | 438 geyser | 7,272 vent | 1,737 rock, 1,890 mat samples | 1,090 rock, 507 mat samples |
+| Active machine equivalents | 340 | 524 | 503 | 996 | 429 |
+| Energy | 77 MW electric | 92 MW heat and 80,356 compressed gas/min | 83 MW electric | 2,465 goop/min | 4,706 goop/min |
+| Raw input/min | 2,536 ore and stone, 406 fumarole | 438 geyser | 7,272 vent | 2,078 rock, 2,000 mat samples | 1,200 rock, 626 mat samples |
 
 - Research time is 16.5-16.7 hours on every planet at 60 packs per minute, in 40 labs.
-- Efficiency modules change machine counts only where the plan makes its own fuel. Without them, the 60/min plans need 949 machines on Vulcanus, 1,824 on Gleba and 1,051 on Gleba with Strain Selection; Nauvis and Fulgora draw 166 and 240 MW.
-- Gleba's guaranteed plan is 2.2-2.7 times the size of Nauvis's. Fuel still dominates it: mat mining runs 210 active machines, ordinary chemosynthesis 205, rock mining 96 and wild culture propagation 94. Supplying goop from outside cuts the 60/min plan to 750 machines. With cheaper fuel, the plan moves work to tier 2 bioreactors, so goop burned falls by less than machine work.
-- Strain Selection is the designed route past tier 1 fixation. With sulfur oxidizer enrichment, screening and selected propagation counted at their expected returns, Gleba is 1.15-1.22 times Nauvis and matches Vulcanus. Selected chemosynthesis nets 28.56 goop per batch from 15 crushed rock and one selected strain after its own fuel. Ordinary chemosynthesis nets 1.95 goop from 4 crushed rock and one wild culture.
+- Efficiency modules change machine counts only where the plan makes its own fuel. With Small Miner 1 and no modules, the 60/min plans need 685 machines on Nauvis, 949 on Vulcanus, 1,824 on Gleba and 1,051 on Gleba with Strain Selection; Nauvis and Fulgora draw 166 and 240 MW. Vulcanus and Fulgora pump fluids with Extractor 1, the only fluid drill before Physics.
+- Machine counts do not cover resource field area. Large miners need patches that hold their mining area.
+- Gleba's guaranteed plan is 2.1-2.6 times the size of Nauvis's. Fuel still dominates it: ordinary chemosynthesis runs 273 active machines, wild culture propagation 100 and mat mining 44. Supplying goop from outside cuts the 60/min plan to 688 machines.
+- Strain Selection is the designed route past tier 1 fixation. With sulfur oxidizer enrichment, screening and selected propagation counted at their expected returns, Gleba is 1.15-1.22 times Nauvis and 0.84-0.88 times Vulcanus. Selected chemosynthesis nets 28.56 goop per batch from 15 crushed rock and one selected strain after its own fuel. Ordinary chemosynthesis nets 1.95 goop from 4 crushed rock and one wild culture.
 - The planner sizes a single lab type. Strain Isolation and Strain Selection consume microbiology packs, which the nutrient lab cannot hold, so the matched comparison excludes them. The selected-strain plan's research schedule reports their supply as missing.
 - Neither plan models lineage age; see the placed line in [Zoology 2](#zoology-2).
 - The ichthyology plan uses 9 placed machines per pack per minute. The Nauvis first-physics factory uses 1.9 machines per pack per minute of each pack.

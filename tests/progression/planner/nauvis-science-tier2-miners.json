@@ -179,27 +179,27 @@
   "heat_controller": "nullius-star/scripts/vulcanus_heat.lua",
   "extractors": {
     "iron-ore": {
-      "machine": "nullius-small-miner-2",
+      "machines": ["nullius-small-miner-2"],
       "resource": "iron-ore",
       "yield_fraction": 1
     },
     "nullius-bauxite": {
-      "machine": "nullius-small-miner-2",
+      "machines": ["nullius-small-miner-2"],
       "resource": "nullius-bauxite",
       "yield_fraction": 1
     },
     "nullius-sandstone": {
-      "machine": "nullius-small-miner-2",
+      "machines": ["nullius-small-miner-2"],
       "resource": "nullius-sandstone",
       "yield_fraction": 1
     },
     "nullius-limestone": {
-      "machine": "nullius-small-miner-2",
+      "machines": ["nullius-small-miner-2"],
       "resource": "nullius-limestone",
       "yield_fraction": 1
     },
     "nullius-volcanic-gas": {
-      "machine": "nullius-extractor-1",
+      "machines": ["nullius-extractor-1"],
       "resource": "nullius-fumarole",
       "yield_fraction": 1
     }

@@ -195,7 +195,7 @@ class FactoryPlannerTest(unittest.TestCase):
         boundary = {"technologies": [], "surface": {}, "fuel": "gas", "machines": [],
                     "forbid_categories": [], "uncertain_outputs": "exact", "electric_grid": True,
                     "heat_contract": {"MAX_HEAT": 500},
-                    "extractors": {"ore": {"resource": "ore", "machine": "miner", "yield_fraction": 1}}}
+                    "extractors": {"ore": {"resource": "ore", "machines": ["miner"], "yield_fraction": 1}}}
         rows, _, _ = recipe_catalog(data, boundary)
         sized = size_factory(solve_flow(rows, {"ore": 90}, ["@resource:ore"], []))
         self.assertEqual(sized["process_machines"], 6)
@@ -205,6 +205,30 @@ class FactoryPlannerTest(unittest.TestCase):
         with self.assertRaisesRegex(TestFailure, "mining fluid"):
             recipe_catalog(data, boundary)
 
+    def test_flow_chooses_among_candidate_drills_and_rejects_surface_restrictions(self):
+        # The fast drill takes a third of the machine time for the same ore.
+        drill = {"type": "mining-drill", "resource_categories": ["basic-solid"],
+                 "energy_usage": "100kW", "energy_source": {"type": "electric"}}
+        data = {"technology": {}, "recipe": {}, "mining-drill": {
+                    "slow": dict(drill, name="slow", mining_speed=0.5, minable={"result": "slow"}),
+                    "fast": dict(drill, name="fast", mining_speed=1.5, minable={"result": "fast"}),
+                    "vacuum": dict(drill, name="vacuum", mining_speed=1, minable={"result": "vacuum"},
+                                   surface_conditions=[{"property": "pressure", "max": 0}])},
+                "resource": {"ore": {"minable": {"mining_time": 1, "result": "ore"}}}}
+        boundary = {"technologies": [], "surface": {"pressure": 1000}, "machines": [], "forbid_categories": [],
+                    "uncertain_outputs": "exact", "electric_grid": True, "heat_contract": None,
+                    "extractors": {"ore": {"resource": "ore", "machines": ["slow", "fast"], "yield_fraction": 1}}}
+        rows, _, _ = recipe_catalog(data, boundary)
+        self.assertEqual(sorted(row["machine"] for row in rows), ["fast", "slow"])
+        sized = size_factory(solve_flow(rows, {"ore": 90}, ["@resource:ore"], []))
+        self.assertEqual(sized["placement_items"], {"fast": 1})
+        boundary["extractors"]["ore"]["machines"] = ["fast", "vacuum"]
+        with self.assertRaisesRegex(TestFailure, "extractor surface restriction: vacuum"):
+            recipe_catalog(data, boundary)
+        boundary["extractors"]["ore"]["machines"] = ["fast", "fast"]
+        with self.assertRaisesRegex(TestFailure, "distinct candidate machines"):
+            recipe_catalog(data, boundary)
+
     def test_extraction_needs_fuel_at_startup_and_deducts_it_from_its_own_yield(self):
         data = {"technology": {}, "recipe": {}, "fluid": {"gas": {"fuel_value": "1kJ"}},
                 "mining-drill": {"miner": {"name": "miner", "type": "mining-drill",
@@ -212,7 +236,7 @@ class FactoryPlannerTest(unittest.TestCase):
                     "energy_usage": "1kW", "energy_source": {"type": "fluid", "burns_fluid": True},
                     "minable": {"result": "miner"}}},
                 "resource": {"ore": {"minable": {"mining_time": 1, "result": "ore"}}}}
-        extractor = {"resource": "ore", "machine": "miner", "yield_fraction": 1}
+        extractor = {"resource": "ore", "machines": ["miner"], "yield_fraction": 1}
         boundary = {"technologies": [], "surface": {}, "fuel": "gas", "machines": [],
                     "forbid_categories": [], "uncertain_outputs": "exact",
                     "heat_contract": {"MAX_HEAT": 500}, "extractors": {"ore": extractor}}

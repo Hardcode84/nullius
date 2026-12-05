@@ -247,6 +247,19 @@ def available_technologies(data, boundary):
     return technologies - blocked
 
 
+def extractor_machines(data, boundary):
+    """Yield each product's candidate drills; the flow solve chooses among them."""
+    for product, spec in boundary["extractors"].items():
+        names = spec["machines"]
+        if not names or len(set(names)) != len(names):
+            raise TestFailure(f"extractor {product} needs distinct candidate machines")
+        for name in names:
+            _, machine = entity(data, name)
+            if not prereqs.allowed_on_surface(machine, boundary["surface"]):
+                raise TestFailure(f"extractor surface restriction: {name}")
+            yield product, spec, machine
+
+
 def recipe_catalog(data, boundary):
     """Compile the cold planning path; never add hand-crafting executors."""
     excluded_names = set(boundary.get("excluded_recipes", []))
@@ -343,8 +356,7 @@ def recipe_catalog(data, boundary):
                             "unlock_technologies": [] if recipe.get("enabled", True) else sorted(t for t in technologies if any(
                                 e.get("type") == "unlock-recipe" and e["recipe"] == name
                                 for e in data["technology"][t].get("effects", [])))})
-    for product, spec in boundary["extractors"].items():
-        _, machine = entity(data, spec["machine"])
+    for product, spec, machine in extractor_machines(data, boundary):
         resource = data["resource"][spec["resource"]]
         if resource.get("category", "basic-solid") not in machine["resource_categories"]:
             raise TestFailure(f"extractor cannot mine {spec['resource']}")

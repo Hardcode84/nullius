@@ -40,7 +40,8 @@
     "research_access": "Exclude research requiring science that cannot be produced locally, and all dependent research. No imported planetary science.",
     "waste": "No solid discard; all surplus requires a real local processing or fluid disposal recipe.",
     "comparison_outputs": "Six common science packs at the stated rate, plus local metallurgic or electromagnetic science at that rate where available.",
-    "productivity": "Native machine effects included. Every machine and recipe that accepts Efficiency Module 2 fills its slots with it; consumption stops at the engine floor of 20%. No other modules, beacons, or technology productivity bonus."
+    "productivity": "Native machine effects included. Every machine and recipe that accepts Efficiency Module 2 fills its slots with it; consumption stops at the engine floor of 20%. No other modules, beacons, or technology productivity bonus.",
+    "extraction": "Each resource can use any drill whose recipe is available before Physics; the plan chooses among them."
   },
   "stages": [
     {
@@ -100,7 +101,9 @@
   "heat_controller": "nullius-star/scripts/vulcanus_heat.lua",
   "extractors": {
     "nullius-hydrocarbon-slurry": {
-      "machine": "nullius-extractor-1",
+      "machines": [
+        "nullius-extractor-1"
+      ],
       "resource": "nullius-hydrocarbon-vent",
       "yield_fraction": 1
     }

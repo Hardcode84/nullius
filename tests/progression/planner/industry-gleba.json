@@ -21,7 +21,7 @@
   "assumptions": {
     "objective": "Minimize active process-machine seconds with all eligible alternative recipes and co-products.",
     "rates": "Configured industrial comparison points, not an assertion of optimal player targets.",
-    "raw": "Gleba rock and mat samples mined by nutrient small miners at full yield.",
+    "raw": "Gleba rock and mat samples mined by nutrient drills at full yield.",
     "productivity": "Native machine effects included. Every machine and recipe that accepts Efficiency Module 2 fills its slots with it; consumption stops at the engine floor of 20%. No other modules, beacons, or technology productivity bonus.",
     "uncertainty": "Guaranteed outputs only, never expected probabilistic returns.",
     "construction": "Compute placement-item demand beyond wreck stock and its production flow. Supplied machine catalog is not a timed startup sequence.",
@@ -31,7 +31,8 @@
     "research_access": "Exclude research requiring science that cannot be produced locally, and all dependent research. No imported planetary science. Biology-lab packs are unavailable: the nutrient lab cannot hold them, so Strain Selection and its selected chemosynthesis are excluded.",
     "waste": "Surplus gases leave through Venting 1 chimneys and surplus liquids through outfalls. No solid is discarded.",
     "comparison_outputs": "Six common science packs at the stated rate, plus the local biochemistry pack at that rate.",
-    "fuel": "Every nutrient machine and miner burns goop that the plan makes; each burned goop returns digestate, which must leave through a recipe."
+    "fuel": "Every nutrient machine and miner burns goop that the plan makes; each burned goop returns digestate, which must leave through a recipe.",
+    "extraction": "Each resource can use any drill whose recipe is available before Physics; the plan chooses among them."
   },
   "stages": [
     {
@@ -76,12 +77,24 @@
   ],
   "extractors": {
     "nullius-gleba-rock": {
-      "machine": "nullius-small-miner-1-nutrient",
+      "machines": [
+        "nullius-small-miner-1-nutrient",
+        "nullius-small-miner-2-nutrient",
+        "nullius-medium-miner-1-nutrient",
+        "nullius-medium-miner-2-nutrient",
+        "nullius-large-miner-1-nutrient"
+      ],
       "resource": "nullius-gleba-rock",
       "yield_fraction": 1
     },
     "nullius-mat-sample": {
-      "machine": "nullius-small-miner-1-nutrient",
+      "machines": [
+        "nullius-small-miner-1-nutrient",
+        "nullius-small-miner-2-nutrient",
+        "nullius-medium-miner-1-nutrient",
+        "nullius-medium-miner-2-nutrient",
+        "nullius-large-miner-1-nutrient"
+      ],
       "resource": "nullius-microbial-mat",
       "yield_fraction": 1
     }

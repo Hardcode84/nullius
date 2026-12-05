@@ -52,7 +52,8 @@
     "standalone": "Starter and industrial single-pack rows are independent full supply networks without labs; shared factory co-products can change these costs. Industrial rows allow all pre-physics recipes and the declared second-tier machine catalog.",
     "research_access": "Exclude research requiring science that cannot be produced locally, and all dependent research. No imported planetary science.",
     "waste": "Listed solid residues can be thrown into lava. Fluid disposal uses real recipes. Filled barrels cannot serve as fluid waste sinks.",
-    "comparison_outputs": "Six common science packs at the stated rate, plus local metallurgic or electromagnetic science at that rate where available."
+    "comparison_outputs": "Six common science packs at the stated rate, plus local metallurgic or electromagnetic science at that rate where available.",
+    "extraction": "Each resource can use any drill whose recipe is available before Physics; the plan chooses among them."
   },
   "stages": [
     {
@@ -99,7 +100,9 @@
   "heat_controller": "nullius-star/scripts/vulcanus_heat.lua",
   "extractors": {
     "nullius-hydrogen-chloride": {
-      "machine": "nullius-extractor-1-pneumatic",
+      "machines": [
+        "nullius-extractor-1-pneumatic"
+      ],
       "resource": "sulfuric-acid-geyser",
       "yield_fraction": 1.0
     }

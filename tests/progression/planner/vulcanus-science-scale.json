@@ -220,7 +220,7 @@
   "heat_controller": "nullius-star/scripts/vulcanus_heat.lua",
   "extractors": {
     "nullius-hydrogen-chloride": {
-      "machine": "nullius-extractor-1-pneumatic",
+      "machines": ["nullius-extractor-1-pneumatic"],
       "resource": "sulfuric-acid-geyser",
       "yield_fraction": 1.0
     }
