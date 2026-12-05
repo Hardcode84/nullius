@@ -256,13 +256,21 @@ local tailings = {
   }},
 }
 data:extend({tailings})
-recipe(tailings, "sludge-bioleaching", "gleba-culture", 30,
+-- Each recipe shows its tailing with the culture in the corner, since two share a main product.
+local function bioleaching(name, time, tailing, ingredients, products)
+  local prototype = recipe(tailings, name, "gleba-culture", time, ingredients, products)
+  local source = assert(data.raw.fluid[tailing] or data.raw.item[tailing], "Unknown tailing: " .. tailing)
+  prototype.icons = source.icons and table.deepcopy(source.icons)
+    or {{icon = source.icon, icon_size = source.icon_size or 64}}
+  table.insert(prototype.icons, {icon = icon_dir .. "iron-bacteria.png", icon_size = 64, scale = 0.25, shift = {8, -8}})
+end
+bioleaching("sludge-bioleaching", 30, "nullius-sludge",
   {{"sludge", 200}, {"nutrient-goop", 2}, {"wild-culture", 1}},
   {{"crushed-iron-ore", 6}, {"crushed-bauxite", 4}, {"wastewater", 150}})
-recipe(tailings, "gravel-bioleaching", "gleba-culture", 8,
+bioleaching("gravel-bioleaching", 8, "nullius-gravel",
   {{"gravel", 10}, {"nutrient-goop", 2}, {"wild-culture", 1}, {"water", 20}},
   {{"crushed-iron-ore", 2}, {"mineral-dust", 7}})
-recipe(tailings, "mineral-dust-bioleaching", "gleba-culture", 10,
+bioleaching("mineral-dust-bioleaching", 10, "nullius-mineral-dust",
   {{"mineral-dust", 10}, {"nutrient-goop", 3}, {"wild-culture", 1}, {"water", 20}},
   {{"aluminum-hydroxide", 2}, {"sand", 6}})
 -- Gleba has no electrolysis, so its salt, soda ash and hydrogen chloride come from
