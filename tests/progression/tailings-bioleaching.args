@@ -1,0 +1,13 @@
+@tests/progression/nauvis-raw-boundary.args
+--technology
+nullius-tailings-bioleaching
+--require-no-additional-technologies
+--available
+nullius-wild-culture
+--craft
+nullius-sludge-bioleaching
+--craft
+nullius-gravel-bioleaching
+--craft
+nullius-mineral-dust-bioleaching
+nullius-crushed-bauxite

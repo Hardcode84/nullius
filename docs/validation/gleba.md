@@ -629,21 +629,21 @@ python tools/plan_factorio_factory.py --config tests/progression/planner/industr
 
 | Packs/min each | Nauvis | Vulcanus | Fulgora | Gleba | Gleba with Strain Selection |
 |---:|---:|---:|---:|---:|---:|
-| 60 | 600 | 784 | 736 | 1,248 | 689 |
-| 120 | 924 | 1,291 | 1,225 | 2,231 | 1,103 |
-| 240 | 1,587 | 2,316 | 2,217 | 4,205 | 1,939 |
+| 60 | 600 | 784 | 736 | 1,248 | 687 |
+| 120 | 924 | 1,291 | 1,225 | 2,231 | 1,104 |
+| 240 | 1,587 | 2,316 | 2,217 | 4,205 | 1,933 |
 
 | At 60/min | Nauvis | Vulcanus | Fulgora | Gleba | Gleba with Strain Selection |
 |---|---:|---:|---:|---:|---:|
-| Active machine equivalents | 340 | 524 | 503 | 996 | 429 |
-| Energy | 77 MW electric | 92 MW heat and 80,356 compressed gas/min | 83 MW electric | 2,465 goop/min | 4,706 goop/min |
-| Raw input/min | 2,536 ore and stone, 406 fumarole | 438 geyser | 7,272 vent | 2,078 rock, 2,000 mat samples | 1,200 rock, 626 mat samples |
+| Active machine equivalents | 340 | 524 | 503 | 996 | 427 |
+| Energy | 77 MW electric | 92 MW heat and 80,356 compressed gas/min | 83 MW electric | 2,465 goop/min | 4,591 goop/min |
+| Raw input/min | 2,536 ore and stone, 406 fumarole | 438 geyser | 7,272 vent | 2,078 rock, 2,000 mat samples | 1,230 rock, 657 mat samples |
 
 - Research time is 16.5-16.7 hours on every planet at 60 packs per minute, in 40 labs.
 - Efficiency modules change machine counts only where the plan makes its own fuel. With Small Miner 1 and no modules, the 60/min plans need 685 machines on Nauvis, 949 on Vulcanus, 1,824 on Gleba and 1,051 on Gleba with Strain Selection; Nauvis and Fulgora draw 166 and 240 MW. Vulcanus and Fulgora pump fluids with Extractor 1, the only fluid drill before Physics.
 - Machine counts do not cover resource field area. Large miners need patches that hold their mining area.
 - Gleba's guaranteed plan is 2.1-2.6 times the size of Nauvis's. Fuel still dominates it: ordinary chemosynthesis runs 273 active machines, wild culture propagation 100 and mat mining 44. Supplying goop from outside cuts the 60/min plan to 688 machines.
-- Strain Selection is the designed route past tier 1 fixation. With sulfur oxidizer enrichment, screening and selected propagation counted at their expected returns, Gleba is 1.15-1.22 times Nauvis and 0.84-0.88 times Vulcanus. Selected chemosynthesis nets 28.56 goop per batch from 15 crushed rock and one selected strain after its own fuel. Ordinary chemosynthesis nets 1.95 goop from 4 crushed rock and one wild culture.
+- Strain Selection is the designed route past tier 1 fixation. With sulfur oxidizer enrichment, screening and selected propagation counted at their expected returns, Gleba is 1.15-1.22 times Nauvis and 0.83-0.88 times Vulcanus. Its microbiology packs also open Tailings Bioleaching, which recovers iron and bauxite from the plan's industrial sludge. Selected chemosynthesis nets 28.56 goop per batch from 15 crushed rock and one selected strain after its own fuel. Ordinary chemosynthesis nets 1.95 goop from 4 crushed rock and one wild culture.
 - The planner sizes a single lab type. Strain Isolation and Strain Selection consume microbiology packs, which the nutrient lab cannot hold, so the matched comparison excludes them. The selected-strain plan's research schedule reports their supply as missing.
 - Neither plan models lineage age; see the placed line in [Zoology 2](#zoology-2).
 - The ichthyology plan uses 9 placed machines per pack per minute. The Nauvis first-physics factory uses 1.9 machines per pack per minute of each pack.
@@ -674,6 +674,7 @@ python tools/plan_factorio_factory.py --config tests/progression/planner/industr
 | Early research | From the equipment-only wreck, complete Wild Strain Cultivation in Lab 1. Build the biology lab from local materials and complete Biochemistry 1 there before chemical science. Record handcrafts and elapsed ticks. |
 | Science | Supply all six normal packs, all seven biology packs and single-planet astronomy at their named research boundaries. Check the machines, fuel and ingredients with `--require-no-additional-technologies`. |
 | Bioreactor closure | Goop on Nauvis and Fulgora closes on each boundary at the research that unlocks bioreactor tier 1 |
+| Tailings bioleaching | `tailings-bioleaching.args` closes all three recipes on the Nauvis boundary at their research with imported wild culture. `tailings-bioleaching` runs one craft of each in tier 1 flotation cell bioreactors on Nauvis and checks every product |
 | Transit | `astronomy-transit` measures the Gleba-Nauvis leg and the reference transit stays at its current value |
 | Space logistics | From the probe boundary, finish Orbital Construction with locally earned checkpoints and packs. Launch a locally built platform, fill a cargo request, deliver to Nauvis and return using only Gleba supplies. |
 | Spoiling exports | Every spoiling Gleba export outlasts the recording spoil time |

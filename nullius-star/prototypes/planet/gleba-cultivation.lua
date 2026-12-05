@@ -244,6 +244,28 @@ recipe(chemistry, "gleba-nitrogen-fixation", "gleba-culture", 8,
 recipe(chemistry, "gleba-aluminum-leaching", "gleba-culture", 8,
   {{"leach-residue", 6}, {"nutrient-goop", 2}, {"wild-culture", 1}, {"water", 20}},
   {{"aluminum-hydroxide", 2}, {"sand", 3}})
+-- The same organic-acid leaching recovers metals from tailings on any planet. Wild culture
+-- grows only from Gleba mats, so other planets keep importing it. Dust leaching burns more
+-- goop per hydroxide than leach residue does, so it never cheapens Gleba aluminum.
+local tailings = {
+  type = "technology", name = "nullius-tailings-bioleaching", order = "nullius-gcb",
+  icons = {{icon = "__nullius-star__/graphics/icons/fluid/sludge.png", icon_size = 64},
+    {icon = icon_dir .. "iron-bacteria.png", icon_size = 64, scale = 0.3, shift = {9, -9}}},
+  prerequisites = {biochemistry.name, "nullius-waste-reclamation"}, effects = {},
+  unit = {count = 20, time = 30, ingredients = {
+    {"nullius-biochemistry-pack", 1}, {"nullius-microbiology-pack", 1},
+  }},
+}
+data:extend({tailings})
+recipe(tailings, "sludge-bioleaching", "gleba-culture", 30,
+  {{"sludge", 200}, {"nutrient-goop", 2}, {"wild-culture", 1}},
+  {{"crushed-iron-ore", 6}, {"crushed-bauxite", 4}, {"wastewater", 150}})
+recipe(tailings, "gravel-bioleaching", "gleba-culture", 8,
+  {{"gravel", 10}, {"nutrient-goop", 2}, {"wild-culture", 1}, {"water", 20}},
+  {{"crushed-iron-ore", 2}, {"mineral-dust", 7}})
+recipe(tailings, "mineral-dust-bioleaching", "gleba-culture", 10,
+  {{"mineral-dust", 10}, {"nutrient-goop", 3}, {"wild-culture", 1}, {"water", 20}},
+  {{"aluminum-hydroxide", 2}, {"sand", 6}})
 -- Gleba has no electrolysis, so its salt, soda ash and hydrogen chloride come from
 -- leach residue before Sodium Processing and Sulfur Processing 2 open them elsewhere.
 for _, name in ipairs({"nullius-leach-residue-washing", "nullius-sodium-sulfate", "nullius-hydrochloric-stripping"}) do
