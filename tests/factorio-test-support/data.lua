@@ -271,7 +271,6 @@ require("fluid-preservation")
 
 require("drone-mining")
 
-require("gleba-robot-experiments")
 
 require("recipe-filter")
 

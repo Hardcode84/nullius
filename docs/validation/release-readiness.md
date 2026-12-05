@@ -4,13 +4,13 @@ The last Nullius* release was `v0.0.7` at `94a97cd7`. The audit covered the
 96 commits through `2cae7663`. They changed 576 files, including 91 in the
 mod. Hold the next release until the research check passes and the release
 has its own version and changelog. The documented Gleba campaign also has
-two progression gaps.
+one progression gap.
 
 ## Changes for players
 
 | Area | Change since 0.0.7 |
 |---|---|
-| Gleba | A probe opens the planet. Players harvest microbial mats, make their first fuel by hand and run machines on nutrient goop. Local factories can make ordinary science packs and launch a rocket. |
+| Gleba | A probe opens the planet. Players harvest microbial mats, make their first fuel by hand and run machines on nutrient goop. Local factories can make ordinary science packs and launch a rocket. Gleba robots float on grown bladders, never need a charge and sometimes fail. |
 | Biology | Gleba cultures supply the biology tree. Players breed plant and animal lines, sequence genomes and deploy organisms on Nauvis. Living stock spoils, including boxed stock. Existing biology factories need fresh supplies. |
 | Research and resources | Gleba joins radio astronomy. Tailings bioleaching recovers metals. Repeatable research raises metal and harvest yields. Map settings include controls for Gleba rock and mats. |
 | Other planets | Vulcanus and Fulgora research now controls planet recipes. Mining checkpoints accept molten blooms. Barrel recycling returns iron. The mod removes its SafeFill and Train Upgrader integrations. |
@@ -20,9 +20,14 @@ two progression gaps.
 | Finding | Evidence | Release condition |
 |---|---|---|
 | Sodium Processing and Bulk Alkali Processing unlock recipes too early | The research tree check found two violations. Loose and boxed carbothermic sodium run only on Gleba and Vulcanus. Neither research opens either planet. | Preserve independent routes on Gleba and Vulcanus. At each unlock, require access to a planet with a usable executor. Check both the loose and boxed recipes. |
-| The first local Gleba platform request cannot run as designed | On cleared concrete, Factorio rejected manual placement of the clockwork roboport, clockwork logistic robot and primitive storage chest on Gleba. It accepted all three on Vulcanus. Their minimum ambient temperature is 100. The surfaces have values of 25 and 200. The Gleba silo scenario calls `launch_rocket()` directly. | Implement [Gleba robots](../PLANET_GLEBA.md#robots), which replace clockwork logistics on Gleba. Verify that Gleba robots deliver local cargo to a real platform request. The tested silo endpoint is a rocket launch. |
 | The documented landing starts before the first handcraft | With only Gleba probe research and its prerequisites, the landing contract needs 17 more technologies for `nullius-isolate-wild-culture`. They include the limestone, plumbing and compressed nitrogen checkpoints. With Nutrient Technology, it needs zero more. | State Nutrient Technology as the departure requirement in the campaign and player instructions, or supply and test a way to start from the probe alone. |
 | The package still has the released version | Both the package and changelog say 0.0.7. The builder accepted a different ZIP with the same name as the tagged ZIP. Its publication step can replace the archive and manifest at that name. | Set the next version, write the player changelog, and run the complete gate on that commit. Protect the tagged artifacts from replacement by a different commit. |
+
+## Resolved findings
+
+| Finding | Resolution |
+|---|---|
+| The first local Gleba platform request could not run as designed: clockwork robots, roboports and primitive storage chests cannot be placed on Gleba, and the Gleba silo scenario called `launch_rocket()` directly | [Gleba robots](../PLANET_GLEBA.md#robots) replace clockwork logistics on Gleba. `gleba-robot-platform-request` has Gleba robots load the nutrient silo for a platform request; the silo launches without a script call ([validation](gleba.md#robots)) |
 
 ## Validation
 

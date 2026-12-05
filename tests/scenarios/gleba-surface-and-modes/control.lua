@@ -5,11 +5,12 @@
 --   fuel release and upgrade chains; then vent gases, filter air and hand-craft Gleba recipes
 --   on both surfaces.
 -- run: 900 ticks.
--- expect: Gleba blocks electricity generators, water intakes, normal logistic bots, pneumatic
---   machines, oxygen venting and ordinary air; its filters make Gleba air, which separates into
---   nitrogen and hydrogen sulfide; both Gleba air and hydrogen sulfide vent, and hydrogen
---   sulfide has no barrel; Gleba air separation, Gleba hand crafts and nutrient machines fail
---   on Nauvis, and digestate dissolution fails on Gleba.
+-- expect: Gleba blocks electricity generators, water intakes, normal logistic bots, chargers,
+--   relays, pneumatic machines, oxygen venting and ordinary air, but not hangars; its filters
+--   make Gleba air, which separates into nitrogen and hydrogen sulfide; both Gleba air and
+--   hydrogen sulfide vent, and hydrogen sulfide has no barrel; Gleba air separation, Gleba
+--   robot recipes, Gleba hand crafts and nutrient machines fail on Nauvis, and digestate
+--   dissolution fails on Gleba.
 local research = require("__nullius-star__/scripts/research")
 local CASE = "gleba-surface-and-modes"
 local SULFIDE = "nullius-hydrogen-sulfide"
@@ -96,11 +97,17 @@ local function character(surface, position, force, items)
   return body
 end
 
--- Exactly one wild culture isolation and one silica motor.
+-- Exactly one wild culture isolation, one silica motor and one Gleba robot frame.
 local HAND_INPUTS = {
   {name = "nullius-mat-sample", count = 3}, {name = "nullius-iron-wire", count = 2},
   {name = "nullius-iron-plate", count = 1}, {name = "nullius-silica", count = 2},
-  {name = "nullius-iron-rod", count = 1},
+  {name = "nullius-iron-rod", count = 1}, {name = "nullius-gas-bladder", count = 1},
+  {name = "nullius-capacitor", count = 1}, {name = "constant-combinator", count = 1},
+}
+local HAND_CRAFTS = {
+  ["nullius-isolate-wild-culture"] = "nullius-wild-culture",
+  ["nullius-motor-1-gleba"] = "nullius-motor-1",
+  ["nullius-gleba-robot-frame"] = "nullius-gleba-robot-frame",
 }
 
 function start_attempts(force)
@@ -153,7 +160,8 @@ function start_attempts(force)
   -- Gleba hand crafts complete on Gleba and fail on Nauvis.
   a.gleba_hands = character(gleba, {150, 95}, force, HAND_INPUTS)
   a.nauvis_hands = character(nauvis, {80, 90}, force, HAND_INPUTS)
-  for _, recipe in ipairs({"nullius-isolate-wild-culture", "nullius-motor-1-gleba"}) do
+  force.recipes["nullius-gleba-robot-frame"].enabled = true
+  for recipe in pairs(HAND_CRAFTS) do
     check(hand_craft(a.gleba_hands, recipe) == 1, "Gleba character could not hand-craft " .. recipe)
     hand_craft(a.nauvis_hands, recipe)
   end
@@ -168,7 +176,7 @@ function check_attempts()
   check(a.gleba_filter.get_fluid_count("nullius-air") == 0, "Gleba filter made ordinary air")
   check(a.separator.get_fluid_count("nullius-nitrogen") > 0, "Gleba air separation made no nitrogen")
   check(a.separator.get_fluid_count(SULFIDE) > 0, "Gleba air separation made no hydrogen sulfide")
-  for _, product in ipairs({"nullius-wild-culture", "nullius-motor-1"}) do
+  for _, product in pairs(HAND_CRAFTS) do
     check(a.gleba_hands.get_item_count(product) > 0, "Gleba hand craft made no " .. product)
     check(a.nauvis_hands.get_item_count(product) == 0, "Nauvis hand craft made " .. product)
   end
@@ -196,6 +204,8 @@ script.on_nth_tick(1, function(event)
       "nullius-seawater-intake-1", "nullius-seawater-intake-2",
       "nullius-well-1", "nullius-well-2",
       "nullius-logistic-bot-1", "nullius-logistic-bot-4",
+      "nullius-charger-1", "nullius-charger-4", "nullius-relay-1", "nullius-relay-4",
+      "nullius-relay-construction-2",
       "nullius-air-filter-1-pneumatic", "nullius-small-assembler-1-pneumatic",
     }
     for _, name in ipairs(forbidden_on_gleba) do
@@ -203,6 +213,18 @@ script.on_nth_tick(1, function(event)
       check(not allowed(proto.surface_conditions, gleba), name .. " allowed on Gleba")
       check(not gleba.can_place_entity{name = name, position = {80, 80}, force = force},
         name .. " placeable on Gleba")
+    end
+
+    -- Hangars stand on Gleba; a placed hangar becomes its Gleba mode.
+    check(gleba.can_place_entity{name = "nullius-hangar-1", position = {80, 80}, force = force},
+      "hangar not placeable on Gleba")
+
+    -- Gleba robots and their parts are made only on Gleba.
+    for _, name in ipairs({"nullius-gas-bladder", "nullius-gleba-robot-frame",
+        "nullius-gleba-logistic-robot", "nullius-gleba-construction-robot"}) do
+      local proto = assert(prototypes.recipe[name], "missing recipe " .. name)
+      check(allowed(proto.surface_conditions, gleba), name .. " blocked on Gleba")
+      check(not allowed(proto.surface_conditions, nauvis), name .. " allowed on Nauvis")
     end
 
     -- Compressed oxygen and sulfur dioxide share the oxygen void's rule; venting is run below.

@@ -68,6 +68,13 @@ items["nullius-box-blank-recording-module"].weight = 5000
 for _, planet in ipairs(require("shared.astronomy").planets) do
   items[require("shared.astronomy").recording(planet)].weight = 1000
 end
+-- Gleba robots and their parts outweigh a rocket's lift, as the rocket silo does,
+-- so no rocket carries them off Gleba.
+local unliftable = data.raw["utility-constants"].default.default_rocket_lift_weight + 1
+for _, name in ipairs({"nullius-gas-bladder", "nullius-gleba-robot-frame",
+    "nullius-gleba-logistic-robot", "nullius-gleba-construction-robot"}) do
+  items[name].weight = unliftable
+end
 
 local weights = {}
 local visiting = {}

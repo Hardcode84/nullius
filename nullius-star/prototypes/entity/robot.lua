@@ -1450,12 +1450,22 @@ android2.mining_speed = 0.8
 data:extend({ android2 })
 
 
-local hangar_paste = {
-  "nullius-hangar-1", "nullius-hangar-2",
-  "nullius-hangar-4", "nullius-hangar-4",
-  "nullius-relay-1", "nullius-relay-2",
-  "nullius-relay-4", "nullius-relay-4"
-}
+-- Hangars and relays of every tier take each other's settings, as do the Gleba
+-- modes of the hangars.
+local hangar_paste = {}
+for i=1,4 do
+  for _, name in ipairs({"nullius-hangar-" .. i, "nullius-relay-" .. i,
+      "nullius-hangar-" .. i .. "-gleba", "nullius-hangar-construction-" .. i .. "-gleba"}) do
+    hangar_paste[#hangar_paste + 1] = name
+  end
+end
+
+-- Gleba has no power for chargers and relays, and Gleba robots need no charge.
+for i=1,4 do
+  for _, name in ipairs({"nullius-charger-" .. i, "nullius-relay-" .. i}) do
+    data.raw.roboport[name].surface_conditions = {{property = "nullius-hydrogen-sulfide", max = 0}}
+  end
+end
 
 for i=1,4 do
   local bh = data.raw.roboport["nullius-hangar-" .. i]
@@ -1484,6 +1494,7 @@ for i=1,4 do
 end
 
 data.raw.roboport["nullius-hangar-construction-3"].next_upgrade = nil
+
 data.raw.roboport["nullius-hangar-construction-4"].logistics_connection_distance = 65
 data.raw.roboport["nullius-hangar-construction-4"].construction_radius = 133
 data.raw.roboport["nullius-relay-construction-4"].logistics_connection_distance = 96.5
@@ -1518,3 +1529,18 @@ data.raw.roboport["nullius-hangar-construction-4"].base_animation.filename =
 data.raw.roboport["nullius-relay-construction-4"].base_animation.filename =
 	"__boblogistics__/graphics/entity/roboport/roboport-base-animation.png"
 data.raw.roboport["nullius-relay-construction-4"].base_animation.tint = {0.7, 0.7, 0.7}
+
+-- A hangar built on Gleba becomes its Gleba mode (scripts/gleba_transitions.lua).
+-- Gleba robots never draw energy. A roboport with robot slots must have charging
+-- points, so the Gleba mode keeps them with a charging power too small to matter.
+local mode_variant = require("prototypes.mode-variant")
+for i=1,4 do
+  for _, name in ipairs({"nullius-hangar-" .. i, "nullius-hangar-construction-" .. i}) do
+    local base = data.raw.roboport[name]
+    local hangar = mode_variant(base, "-gleba")
+    hangar.localised_name = {"entity-name.nullius-gleba-mode", base.localised_name}
+    hangar.localised_description = {"entity-description.nullius-gleba-hangar"}
+    hangar.energy_source, hangar.charging_energy = {type = "void"}, "1W"
+    data:extend({hangar})
+  end
+end

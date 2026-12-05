@@ -80,30 +80,41 @@ The nutrient filter's fixed recipe therefore selects Gleba air, and the scenario
 
 ## Robots
 
-Experiments for the [Gleba robot design](../PLANET_GLEBA.md#robots), Factorio 2.1.25.
+[Gleba robot design](../PLANET_GLEBA.md#robots), Factorio 2.1.25.
 
-`experiment-gleba-robot-attrition` (62 assertions, tick 7,200) on Gleba: 60 logistic and 10
-construction robots without energy draw, in hangars with void energy and 1 W charging
-power, move 1,500 iron plates. Every ten ticks each busy robot fails with chance 4e-4.
+`gleba-robots` (262 assertions, tick 12,000) on Gleba with Gleba Robotics and a robot speed
+bonus of 4: 100 Gleba logistic and 20 Gleba construction robots in Hangar 2s built through the
+build event move 2,000 iron plates between a supply chest and a demand chest, which the test
+empties back into the supply every 60 ticks.
 
 | Check | Result |
 |---|---|
-| Failures | 13 logistic robots against 13.02 expected; no construction robot |
-| Robot list reads | 13, one per failure |
-| Cargo | 6 failed robots carried plates; each left a dropped-cargo container, and construction robots collected all 6 |
-| Plates | 1,500 of 1,500 accounted for; 425 delivered |
-| Network | Holds exactly the robots that did not fail |
+| Hangar mode | Every Hangar 2 built on Gleba becomes `nullius-hangar-2-gleba` without electricity; a Gleba-mode Hangar 1 built on Nauvis becomes `nullius-hangar-1` |
+| Ghost | Construction robots build a Hangar 2 ghost from the ordinary item as a Gleba hangar; its red wire and robot statistics setting survive |
+| Mode switch | The construction-mode switch on a Gleba hangar with 20 docked robots makes `nullius-hangar-construction-2-gleba` and keeps the robots |
+| Mining | A mined Gleba hangar returns one Hangar 2 item |
+| Failures | 22 robots lost against 22.3 expected from the busy robot counts; the network holds exactly the others |
+| Idle robots | 20 docked robots in a separate network never fail |
+| Cargo | Construction robots return 10 dropped-cargo containers; each container left is marked for deconstruction; 2,000 of 2,000 plates are accounted for |
 | Batteries | Every flying robot keeps its full charge |
-| Mutation | Without the cargo container no loaded failure is recorded, and the experiment fails |
+| Mutations | Twice the hazard: 39 lost against 19.9 expected. No cargo handoff: 1,984 of 2,000 plates and no container returned. Both fail |
 
-The experiment's hazard is per busy robot-tick and about ten times the design rate below,
-so that a short run sees failures. Its result also records each Nullius robot's speed,
-payload and battery from the runtime prototypes.
+`gleba-robot-platform-request` (14 assertions, tick 7,020) on Gleba without electricity: a
+platform above Gleba requests 10 Gleba rock and 1 Gleba logistic robot. Ten Gleba logistic
+robots in a Gleba hangar load the nutrient silo; it launches without a script launch call and
+the hub receives exactly 10 rock. The robot request stays open and no robot leaves storage.
+With the robot items at their computed weight the hub receives a robot and the test fails.
 
-`experiment-heavy-cargo` (10 assertions, tick 6,900) on the `silo-platform-request` path: a
-platform requests 10 iron plates and 1 item weighing the rocket lift plus 1 g. The rocket
-launches the plates; the heavy item stays in the network and its request stays open. A
-direct script insert into the rocket loads 0, although `can_insert` reports true.
+`gleba-surface-and-modes` checks that chargers 1 and 4, relays 1 and 4 and construction relay 2
+cannot be placed on Gleba while Hangar 1 can, that the bladder, frame and robot recipes are
+allowed on Gleba and refused on Nauvis, and that a character hand-crafts the Gleba robot frame
+on Gleba but not on Nauvis. Without the charger and relay surface condition it fails.
+
+| Contract | Result |
+|---|---|
+| `gleba-robotics.args` | Both Gleba robots and Hangar 1 close on the Gleba boundary at Gleba Robotics with no further research; at Biogeochemistry the contract requires Gleba Robotics, Robotics 1 and its closure |
+
+`experiment-rocket-cargo-weights` checks that the bladder, the frame and both robots weigh more than a rocket lifts. No Gleba robot item has a boxed form.
 
 One-off probes with temporary prototypes, not checked in:
 
@@ -123,10 +134,10 @@ One-off probes with temporary prototypes, not checked in:
 ### Cost and attrition rate
 
 `tests/progression/planner/gleba-robot-cost.json` prices one item on the Gleba boundary at
-Physics with Robotics 1, Logistic Robot 1 and Construction Robot 1. The Gleba recipes come
-from `gleba-robot-cost-overlay.json`: a bioreactor grows the gas bladder from 1 rubber, 2
-plastic, 1 wild culture and 20 hydrogen; the frame takes 1 bladder, 1 capacitor and 1 constant combinator;
-the logistic robot takes 1 frame and 1 decider combinator; the construction robot also takes 1
+Physics with Robotics 1, Logistic Robot 1, Construction Robot 1 and Gleba Robotics. A
+bioreactor grows the gas bladder from 1 rubber, 2 plastic, 1 wild culture and 20 hydrogen
+without productivity; the frame takes 1 bladder, 1 capacitor and 1 constant combinator; the
+logistic robot takes 1 frame and 1 decider combinator; the construction robot also takes 1
 fabrication tool 1.
 
 | Item | Gleba rock | Mat samples | Goop burned | Machine seconds |
@@ -228,7 +239,7 @@ python tools/audit_factorio_checkpoints.py --config tests/progression/gleba-chec
 | Blocked checkpoints | 0 |
 | Physics research | Reachable |
 
-Executors run on burner or void energy; a burner runs once a fuel it accepts is made. Mat samples are hand-mined; Gleba rock is mined by the nutrient Small Miner 1 once goop exists. Lab 2 and Chemical Plant 2 count by placement, Stirling engines by production, subsurface fluid extraction by Gleba air separation, and robot checkpoints by made robots and placed roboports. The audit proves an action route for each checkpoint; it does not measure quantities, goop supply or elapsed time.
+Executors run on burner or void energy; a burner runs once a fuel it accepts is made. Mat samples are hand-mined; Gleba rock is mined by the nutrient Small Miner 1 once goop exists. Lab 2 and Chemical Plant 2 count by placement, Stirling engines by production, subsurface fluid extraction by Gleba air separation, and robot checkpoints by made Gleba robots and placed Gleba hangars, since chargers and relays cannot stand on Gleba. The audit proves an action route for each checkpoint; it does not measure quantities, goop supply or elapsed time.
 
 ## Rocket fuel
 

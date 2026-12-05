@@ -239,7 +239,7 @@ The recycling carbon loss is a design value in the recipe.
 
 ## Robots
 
-Status: design. Gleba robots float on grown gas bladders. They never need a charge, but
+Status: implemented; see [validation](validation/gleba.md#robots). Gleba robots float on grown gas bladders. They never need a charge, but
 a working robot fails by chance and drops its cargo, as in Space Exploration's robot
 attrition. Robots are an upkeep, so they cost less than Nauvis robots.
 
@@ -250,9 +250,9 @@ attrition. Robots are an upkeep, so they cost less than Nauvis robots.
 | Gleba robot frame | A gas bladder, a capacitor and a constant combinator: no open turbine, turbo inserters, speakers, sensors or aluminum plate |
 | Gleba logistic and construction robots | The Gleba frame and a decider combinator; the construction robot adds a fabrication tool 1. No energy draw; payload of tier 1 Nauvis robots, slower. About a fifth of the cost of tier 1 Nauvis robots: [cost and rate](validation/gleba.md#cost-and-attrition-rate) |
 | Surface lock | The bladder, frame and robot recipes need Gleba air. Each item weighs more than a rocket lifts, as the vanilla rocket silo item. Players cannot carry them to space: rocket travel needs empty main, trash and ammo slots |
-| Gleba hangar | A hangar placed on Gleba becomes the Gleba hangar, a mode variant that uses no energy and has no charging power. The ordinary item places it and returns from mining. Chargers and relays cannot stand on Gleba |
-| Other robots | Nauvis robots in a Gleba network are never charged. Personal roboports keep their own power and are exempt from attrition |
-| Attrition | Each busy robot in a Gleba hangar network fails with a fixed chance per tile flown, set so robot upkeep stays a small share of a robot-heavy factory's intake: [cost and rate](validation/gleba.md#cost-and-attrition-rate). Speed research raises throughput without raising losses per delivery. Docked and idle robots are safe. A failed robot leaves its cargo in a dropped-cargo container marked for deconstruction, so construction robots return it |
+| Gleba hangar | A hangar built on Gleba becomes the Gleba hangar, a mode variant that uses no energy and has no charging power; built anywhere else it becomes the ordinary hangar again. The ordinary item places it and returns from mining. The construction-mode switch keeps the Gleba mode. Chargers and relays cannot stand on Gleba |
+| Other robots | Nauvis robots in a Gleba network are never charged and fail as Gleba robots do. Personal roboports keep their own power and are exempt from attrition |
+| Attrition | Each busy robot in a Gleba hangar network fails with a fixed chance per tile a Gleba robot flies, set so robot upkeep stays a small share of a robot-heavy factory's intake: [cost and rate](validation/gleba.md#cost-and-attrition-rate). Speed research raises throughput without raising losses per delivery. Docked and idle robots are safe. A failed robot leaves its cargo in a dropped-cargo container marked for deconstruction, so construction robots return it |
 | Script cost | A short fixed period reads each Gleba network's robot counts. The robot list is read only when a robot fails |
 
 | Engine constraint | Consequence |
@@ -601,7 +601,7 @@ the loose and boxed products. On
 the platform use the normal solar-powered equipment and the existing canister
 conditioning recipe. The zero-electricity requirement applies on the surface.
 
-The industrial checkpoints keep their action and threshold on every planet. A building counts in each operating mode: nutrient, bioreactor, pneumatic, thermal and overcharged. Stirling engines cannot stand on Gleba, so the Stirling engine checkpoint counts made engines on every planet. Hydrogen sulfide from Gleba air counts for subsurface fluid extraction. Robot checkpoints count made robots and placed roboports, as on Nauvis; Gleba robots and Gleba hangars count. Processed minerals count by their material yield.
+The industrial checkpoints keep their action and threshold on every planet. A building counts in each operating mode: nutrient, bioreactor, pneumatic, thermal and overcharged. Stirling engines cannot stand on Gleba, so the Stirling engine checkpoint counts made engines on every planet. Hydrogen sulfide from Gleba air counts for subsurface fluid extraction. Robot checkpoints count made robots and placed roboports, as on Nauvis. Gleba robots count as tier 1 robots; Gleba Hangar 2s count for the chargers, and construction-mode Gleba Hangar 2s for the construction relays, that cannot stand on Gleba. Processed minerals count by their material yield.
 
 Rocket Science 1, Composites 2, Rocket Science 2
 and Orbital Construction each cost 800 units with two physics packs per unit.

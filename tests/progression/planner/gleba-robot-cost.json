@@ -63,7 +63,7 @@
   "fuel": "Every nutrient machine and miner burns goop that the plan makes; each burned goop returns digestate, which must leave through a recipe.",
   "extraction": "Each resource can use any drill whose recipe is available before Physics; the plan chooses among them.",
   "overlay": "The gas bladder, Gleba frame and Gleba robots are proposed recipes, not shipped prototypes.",
-  "research": "Physics, Robotics 1, Logistic Robot 1 and Construction Robot 1; the overlay recipes are enabled."
+  "research": "Physics, Robotics 1, Logistic Robot 1, Construction Robot 1 and Gleba Robotics."
  },
  "stages": [
   {
@@ -73,7 +73,8 @@
     "nullius-physics",
     "nullius-robotics-1",
     "nullius-logistic-robot-1",
-    "nullius-construction-robot-1"
+    "nullius-construction-robot-1",
+    "nullius-gleba-robotics"
    ],
    "extra_machines": [
     "nullius-air-filter-2-nutrient",
@@ -102,7 +103,8 @@
     "nullius-physics",
     "nullius-robotics-1",
     "nullius-logistic-robot-1",
-    "nullius-construction-robot-1"
+    "nullius-construction-robot-1",
+    "nullius-gleba-robotics"
    ],
    "extra_machines": [
     "nullius-air-filter-2-nutrient",
@@ -131,7 +133,8 @@
     "nullius-physics",
     "nullius-robotics-1",
     "nullius-logistic-robot-1",
-    "nullius-construction-robot-1"
+    "nullius-construction-robot-1",
+    "nullius-gleba-robotics"
    ],
    "extra_machines": [
     "nullius-air-filter-2-nutrient",
@@ -160,7 +163,8 @@
     "nullius-physics",
     "nullius-robotics-1",
     "nullius-logistic-robot-1",
-    "nullius-construction-robot-1"
+    "nullius-construction-robot-1",
+    "nullius-gleba-robotics"
    ],
    "extra_machines": [
     "nullius-air-filter-2-nutrient",
@@ -189,7 +193,8 @@
     "nullius-physics",
     "nullius-robotics-1",
     "nullius-logistic-robot-1",
-    "nullius-construction-robot-1"
+    "nullius-construction-robot-1",
+    "nullius-gleba-robotics"
    ],
    "extra_machines": [
     "nullius-air-filter-2-nutrient",
@@ -218,7 +223,8 @@
     "nullius-physics",
     "nullius-robotics-1",
     "nullius-logistic-robot-1",
-    "nullius-construction-robot-1"
+    "nullius-construction-robot-1",
+    "nullius-gleba-robotics"
    ],
    "extra_machines": [
     "nullius-air-filter-2-nutrient",
@@ -247,7 +253,8 @@
     "nullius-physics",
     "nullius-robotics-1",
     "nullius-logistic-robot-1",
-    "nullius-construction-robot-1"
+    "nullius-construction-robot-1",
+    "nullius-gleba-robotics"
    ],
    "extra_machines": [
     "nullius-air-filter-2-nutrient",
@@ -269,6 +276,5 @@
     "nullius-gleba-construction-robot": 1
    }
   }
- ],
- "prototype_overlay": "tests/progression/planner/gleba-robot-cost-overlay.json"
+ ]
 }

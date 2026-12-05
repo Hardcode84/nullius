@@ -180,23 +180,20 @@ local function toggle_surge(entity, entityname, force)
 end
 
 
+-- Hangar and relay names: nullius-<kind>[-construction]-<tier>[-gleba].
 local function scan_hangar_name(name)
-  local offs = -3
-  local iscon = false
-  if (string.sub(name, -15, -3) == "-construction") then
-    iscon = true
-	offs = -16
-  end
-  return { prefix = string.sub(name, 1, offs), iscon = iscon }
+  local base, mode = string.match(name, "^(.-)(%-gleba)$")
+  base = base or name
+  local prefix, tier = string.match(base, "^(.-)%-construction%-(%d)$")
+  if prefix then return {prefix = prefix, tier = tier, mode = mode or "", iscon = true} end
+  prefix, tier = string.match(base, "^(.-)%-(%d)$")
+  return {prefix = prefix, tier = tier, mode = mode or "", iscon = false}
 end
 
 local function toggle_hangar(entity, entityname, force)
   local hangar = scan_hangar_name(entityname)
-  local midfix = ""
-  if (not hangar.iscon) then midfix = "-construction" end
-  local newname = (hangar.prefix .. midfix ..
-      string.sub(entityname, -2, -1))
-  replace_fluid_entity(entity, newname, force, nil)
+  local midfix = hangar.iscon and "-" or "-construction-"
+  replace_fluid_entity(entity, hangar.prefix .. midfix .. hangar.tier .. hangar.mode, force, nil)
 end
 
 
@@ -381,14 +378,9 @@ end
 
 -- Planet-specific transitions are registered after this script is loaded.
 
-local function priority_event(event)
-  local player = game.players[event.player_index]
-  if ((player == nil) or (not player.valid)) then return end
-  local target = player.selected
+local function prioritize(target, force)
   local name = valid_entity_name(target, true)
   if (name == nil) then return end
-
-  local force = (target.force or player.force)
   if (string.sub(name, 9, 16) == "turbine-") then
     toggle_turbine(target, name, force)
   elseif transitions.has(name) and transitions.execute(target, name, force) then
@@ -408,8 +400,17 @@ local function priority_event(event)
 end
 
 script.on_event("nullius-prioritize", function(event)
-  priority_event(event)
+  local player = game.players[event.player_index]
+  if ((player == nil) or (not player.valid)) then return end
+  local target = player.selected
+  prioritize(target, target and target.force or player.force)
 end)
+
+if script.active_mods["factorio-test-support"] then
+  remote.add_interface("nullius-test-prioritize", {
+    execute = function(entity) prioritize(entity, entity.force) end,
+  })
+end
 
 
 script.on_event("configurable-valves-switch", function(event)

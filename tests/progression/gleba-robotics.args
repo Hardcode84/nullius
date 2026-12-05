@@ -1,0 +1,7 @@
+@tests/progression/gleba-industry-routes.args
+--technology
+nullius-gleba-robotics
+--require-no-additional-technologies
+nullius-gleba-logistic-robot=1
+nullius-gleba-construction-robot=1
+nullius-hangar-1=1

@@ -225,7 +225,8 @@
     "vulcanus-polymer-free-parts-3-closure.args",
     "vulcanus-refractory-closure.args",
     "vulcanus-resin-closure.args",
-    "vulcanus-decompression-closure.args"
+    "vulcanus-decompression-closure.args",
+    "gleba-robotics.args"
   ],
   "bootstrap": [
     {

@@ -6,7 +6,7 @@
 -- run: one scheduled read.
 -- expect: observations give the rocket lift and the items per launch, because
 --   resolved weights exist only at runtime; Nullius items follow the declared
---   weight rule, boxes weigh exactly half their contents, no item weighs
+--   weight rule, Gleba robot items outweigh the lift, boxes weigh exactly half their contents, no item weighs
 --   more than a thousand launches, and non-productivity categories resolve
 --   with productivity capped at zero.
 local astronomy = require("__nullius-star__/shared/astronomy")
@@ -82,6 +82,12 @@ script.on_nth_tick(30, function(event)
     check(prototypes.item[name].weight==1000 and prototypes.item[name].stack_size==50,"recording cargo "..planet)
   end
   check(prototypes.item["nullius-blank-recording-module"].weight==1000,"blank cargo")
+  -- Gleba robots and their parts outweigh a rocket's lift, so they stay on Gleba.
+  for _,name in ipairs({"nullius-gas-bladder","nullius-gleba-robot-frame",
+      "nullius-gleba-logistic-robot","nullius-gleba-construction-robot"}) do
+    DECLARED[name]=true
+    check(prototypes.item[name].weight>ROCKET_LIFT,name.." fits a rocket")
+  end
   local blank_box=prototypes.item["nullius-box-blank-recording-module"]
   check(blank_box.weight==5000,"boxed media preserves full contents weight")
   local slots=prototypes.entity["nullius-silo"].get_inventory_size(defines.inventory.rocket_silo_rocket)
