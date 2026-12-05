@@ -247,8 +247,8 @@ attrition. Robots are an upkeep, so they cost less than Nauvis robots.
 |---|---|
 | Research | Gleba Robotics, after Robotics 1 and Biogeochemistry: the pack tier of the first Nauvis robots |
 | Gas bladder | Grown in a bioreactor from culture plastic, culture rubber, wild culture and hydrogen |
-| Gleba robot frame | A gas bladder, a capacitor and a sensor: no open turbine, turbo inserters, speakers or aluminum plate |
-| Gleba logistic and construction robots | The Gleba frame and a decider combinator; the construction robot adds a fabrication tool 1. No energy draw; payload of tier 1 Nauvis robots, slower. About a third of the cost of tier 1 Nauvis robots: [cost and rate](validation/gleba.md#cost-and-attrition-rate) |
+| Gleba robot frame | A gas bladder, a capacitor and a constant combinator: no open turbine, turbo inserters, speakers, sensors or aluminum plate |
+| Gleba logistic and construction robots | The Gleba frame and a decider combinator; the construction robot adds a fabrication tool 1. No energy draw; payload of tier 1 Nauvis robots, slower. About a fifth of the cost of tier 1 Nauvis robots: [cost and rate](validation/gleba.md#cost-and-attrition-rate) |
 | Surface lock | The bladder, frame and robot recipes need Gleba air. Each item weighs more than a rocket lifts, as the vanilla rocket silo item. Players cannot carry them to space: rocket travel needs empty main, trash and ammo slots |
 | Gleba hangar | A hangar placed on Gleba becomes the Gleba hangar, a mode variant that uses no energy and has no charging power. The ordinary item places it and returns from mining. Chargers and relays cannot stand on Gleba |
 | Other robots | Nauvis robots in a Gleba network are never charged. Personal roboports keep their own power and are exempt from attrition |

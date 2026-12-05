@@ -125,7 +125,7 @@ One-off probes with temporary prototypes, not checked in:
 `tests/progression/planner/gleba-robot-cost.json` prices one item on the Gleba boundary at
 Physics with Robotics 1, Logistic Robot 1 and Construction Robot 1. The Gleba recipes come
 from `gleba-robot-cost-overlay.json`: a bioreactor grows the gas bladder from 1 rubber, 2
-plastic, 1 wild culture and 20 hydrogen; the frame takes 1 bladder, 1 capacitor and 1 sensor 1;
+plastic, 1 wild culture and 20 hydrogen; the frame takes 1 bladder, 1 capacitor and 1 constant combinator;
 the logistic robot takes 1 frame and 1 decider combinator; the construction robot also takes 1
 fabrication tool 1.
 
@@ -135,13 +135,14 @@ fabrication tool 1.
 | Construction robot 1 | 80.8 | 70.1 | 99.1 | 2,085 |
 | Robot frame 1 | 54.2 | 45.6 | 71.0 | 1,327 |
 | Gas bladder | 4.3 | 5.1 | 2.2 | 119 |
-| Gleba robot frame | 15.0 | 14.6 | 17.7 | 373 |
-| Gleba logistic robot | 18.1 | 16.8 | 23.1 | 439 |
-| Gleba construction robot | 16.6 | 16.3 | 21.7 | 412 |
+| Gleba robot frame | 10.6 | 10.8 | 10.7 | 285 |
+| Gleba logistic robot | 13.7 | 13.2 | 16.0 | 351 |
+| Gleba construction robot | 13.0 | 13.5 | 15.8 | 338 |
 
-The Gleba logistic robot costs 29% of logistic robot 1 in rock and 28% in goop; the Gleba
-construction robot costs 20% of construction robot 1. The ordinary frame's open turbine alone
-costs 31.2 rock; in the Gleba frame the sensor is the largest part at 9.4 rock.
+The Gleba logistic robot costs 22% of logistic robot 1 in rock and 19% in goop; the Gleba
+construction robot costs 16% of construction robot 1 in rock and goop. The ordinary frame's open
+turbine alone costs 31.2 rock. A sensor 1 in place of the constant combinator would raise the
+Gleba frame from 10.6 to 15.0 rock.
 
 Space Exploration's robot attrition gives a loaded robot with one item a failure chance per
 tile of 1.5e-6 times the zone rate: 1 on Nauvis, about 10.5 on planets without enemies. Its
@@ -154,14 +155,14 @@ minute for 60 of each of the seven local packs per minute.
 
 | Hazard per tile | Tiles between failures | Busy minutes, logistic / construction | 20 busy logistic: lost per hour | 50 busy logistic: lost per minute | Rock per delivered item | 1,000 items/min: rock per minute | Share of factory rock |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 1.5e-5 | 66,667 | 444 / 213 | 2.7 | 0.11 | 0.014 | 14 | 0.7% |
-| 5e-5 | 20,000 | 133 / 64 | 9.0 | 0.38 | 0.045 | 45 | 2.2% |
-| **1e-4** | **10,000** | **67 / 32** | **18.0** | **0.75** | **0.091** | **90** | **4.4%** |
-| 3e-4 | 3,333 | 22 / 11 | 54.0 | 2.25 | 0.272 | 272 | 13.1% |
+| 1.5e-5 | 66,667 | 444 / 213 | 2.7 | 0.11 | 0.010 | 10 | 0.5% |
+| 5e-5 | 20,000 | 133 / 64 | 9.0 | 0.38 | 0.034 | 34 | 1.6% |
+| **1e-4** | **10,000** | **67 / 32** | **18.0** | **0.75** | **0.068** | **68** | **3.3%** |
+| 3e-4 | 3,333 | 22 / 11 | 54.0 | 2.25 | 0.205 | 206 | 9.9% |
 
 The design rate is 1e-4 per tile. An early network loses a robot every few minutes, so the
-upkeep is visible from the first hangar, while a robot-heavy factory spends under 5% of its rock
-on replacements. Delivering a capacitor costs 0.091 rock of robots against its own 3.3.
+upkeep is visible from the first hangar, while a robot-heavy factory spends a thirtieth of its
+rock on replacements. Delivering a capacitor costs 0.068 rock of robots against its own 3.3.
 
 ## Gleba chemistry
 
