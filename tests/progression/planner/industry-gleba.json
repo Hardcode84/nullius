@@ -10,6 +10,7 @@
     240
   ],
   "uncertain_outputs": "guaranteed",
+  "module_fill": "nullius-efficiency-module-2",
   "raw": [],
   "prime_stock": {
     "nullius-nutrient-goop": 20,
@@ -21,7 +22,7 @@
     "objective": "Minimize active process-machine seconds with all eligible alternative recipes and co-products.",
     "rates": "Configured industrial comparison points, not an assertion of optimal player targets.",
     "raw": "Gleba rock and mat samples mined by nutrient small miners at full yield.",
-    "productivity": "Native machine effects included. No modules, beacons, or technology productivity bonus.",
+    "productivity": "Native machine effects included. Every machine and recipe that accepts Efficiency Module 2 fills its slots with it; consumption stops at the engine floor of 20%. No other modules, beacons, or technology productivity bonus.",
     "uncertainty": "Guaranteed outputs only, never expected probabilistic returns.",
     "construction": "Compute placement-item demand beyond wreck stock and its production flow. Supplied machine catalog is not a timed startup sequence.",
     "time": "Base research supply bound at the configured simultaneous pack rates, not human construction time. Checkpoints are separate.",

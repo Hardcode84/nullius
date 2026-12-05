@@ -9,13 +9,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from analyze_factorio_prereqs import fluid_ports_fit
 from plan_factorio_factory import (TestFailure, amount, overview, solve_flow, size_factory, available_technologies,
                                   startup_reachability, read_heat_contract,
-                                  research_cost, research_schedule, validate_config, recipe_catalog, material_consumption, research_supply_hours, analyze_science_scale, write_executor_fixture, update_markdown_section)
+                                  research_cost, research_schedule, lab_effects, validate_config, recipe_catalog, material_consumption, research_supply_hours, analyze_science_scale, write_executor_fixture, update_markdown_section)
 
 
 def recipe(name, flows, seconds=1, inputs=None, **kwargs):
     return dict(recipe=name, machine=name, item=name, seconds=seconds, flows=flows,
                 inputs=inputs or {n: -v for n, v in flows.items() if v < 0},
-                joules=0, energy_type="void", fuel=0, burner_fuel={}, uncertain_outputs=[], **kwargs)
+                joules=0, energy_type="void", fuel=0, burner_fuel={}, uncertain_outputs=[], module=None, modules=0, **kwargs)
 
 
 class FactoryPlannerTest(unittest.TestCase):
@@ -117,6 +117,48 @@ class FactoryPlannerTest(unittest.TestCase):
         plan = overview(report)[0]["plans"][0]
         self.assertEqual((plan["burner_fuel_per_minute"], plan["spoiled_per_minute"], plan["discard_per_minute"]),
                          ({"goop": 60}, {"ore": 5}, {"ash": 60}))
+
+    def test_module_fill_follows_slots_recipe_flags_and_the_consumption_floor(self):
+        # Two -50% modules sum to -100%, which the engine stops at -80%.
+        machine = {"name": "m", "type": "assembling-machine", "crafting_speed": 1,
+                   "crafting_categories": ["crafting"], "energy_usage": "1MW", "module_slots": 2,
+                   "allowed_effects": ["consumption", "speed"],
+                   "energy_source": {"type": "burner", "fuel_categories": ["bio"], "effectivity": 1},
+                   "minable": {"result": "m"}}
+        data = {"technology": {}, "item": {"goop": {"fuel_value": "1MJ", "fuel_categories": ["bio"]}},
+                "module": {"eff": {"category": "efficiency", "effect": {"consumption": -0.5}},
+                           "prod": {"category": "productivity", "effect": {"productivity": 0.1, "consumption": 0.4}}},
+                "assembling-machine": {"m": machine},
+                "lab": {"lab": {"name": "lab", "researching_speed": 1, "module_slots": 1,
+                                "allowed_effects": ["productivity", "consumption"]}},
+                "recipe": {"plate": {"name": "plate", "energy_required": 1,
+                                     "ingredients": [{"name": "ore", "amount": 1}],
+                                     "results": [{"name": "plate", "amount": 1}]},
+                           "fixed": {"name": "fixed", "energy_required": 1, "allow_consumption": False,
+                                     "ingredients": [{"name": "ore", "amount": 1}],
+                                     "results": [{"name": "rod", "amount": 1}]}}}
+        boundary = {"technologies": [], "surface": {}, "machines": ["m"], "forbid_categories": [],
+                    "uncertain_outputs": "exact", "heat_contract": None, "extractors": {},
+                    "burner_fuel": "goop", "module": "eff"}
+        rows = {row["recipe"]: row for row in recipe_catalog(data, boundary)[0]}
+        self.assertEqual((rows["plate"]["modules"], rows["plate"]["module"]), (2, "eff"))
+        self.assertAlmostEqual(rows["plate"]["burner_fuel"]["goop"], 0.2)
+        # A recipe that admits no consumption effect gets no efficiency module.
+        self.assertEqual((rows["fixed"]["modules"], rows["fixed"]["burner_fuel"]), (0, {"goop": 1.0}))
+        sized = size_factory(solve_flow([rows["plate"]], {"plate": 90}, ["ore", "goop"], []))
+        self.assertEqual(sized["placement_items"], {"m": 2, "eff": 4})
+        # The machine admits no productivity, so the productivity module stays out.
+        boundary["module"] = "prod"
+        rows = {row["recipe"]: row for row in recipe_catalog(data, boundary)[0]}
+        self.assertEqual(rows["plate"]["modules"], 0)
+        machine["module_slots"] = 0
+        boundary["module"] = "eff"
+        self.assertEqual(recipe_catalog(data, boundary)[0][0]["modules"], 0)
+        with self.assertRaisesRegex(TestFailure, "research productivity is not modeled"):
+            lab_effects(data, "lab", "prod")
+        boundary["module"] = "typo"
+        with self.assertRaisesRegex(TestFailure, "unknown module: typo"):
+            recipe_catalog(data, boundary)
 
     def test_electric_grid_is_explicit_and_counts_installed_drain(self):
         data = {"technology": {}, "fluid": {"gas": {"fuel_value": "1kJ"}},
@@ -254,24 +296,24 @@ class FactoryPlannerTest(unittest.TestCase):
         cost = {"packs": {"pack": 120}, "technologies": [
             {"name": name, "packs": {"pack": 60}, "lab_seconds_at_speed_one": 3600}
             for name in ("b", "a")]}
-        result = research_schedule(data, cost, {"pack": 60}, "lab")
+        result = research_schedule(data, cost, {"pack": 60}, "lab", None)
         self.assertEqual(result["lab_count"], 60)
         self.assertEqual(result["hours"], 120 / 3600)
         self.assertEqual([r["technology"] for r in result["schedule"]], ["a", "b"])
-        self.assertEqual(research_schedule(data, cost, {}, "lab")["status"], "missing_science_supply")
+        self.assertEqual(research_schedule(data, cost, {}, "lab", None)["status"], "missing_science_supply")
         data["lab"]["lab"]["inputs"] = ["other-pack"]
         with self.assertRaisesRegex(TestFailure, "lab cannot accept research packs: pack"):
-            research_schedule(data, cost, {"pack": 60}, "lab")
+            research_schedule(data, cost, {"pack": 60}, "lab", None)
 
     def test_ready_queue_preserves_order_and_detects_cycles(self):
         techs = {"z": {}, "b": {}, "a": {"prerequisites": ["b"]}}
         data = {"lab": {"lab": {"researching_speed": 1}}, "technology": techs}
         cost = {"technologies": [{"name": name, "packs": {}} for name in techs]}
-        result = research_schedule(data, cost, {}, "lab")
+        result = research_schedule(data, cost, {}, "lab", None)
         self.assertEqual([r["technology"] for r in result["schedule"]], ["b", "a", "z"])
         techs["b"]["prerequisites"] = ["a"]
         with self.assertRaisesRegex(TestFailure, "cyclic research prerequisites"):
-            research_schedule(data, cost, {}, "lab")
+            research_schedule(data, cost, {}, "lab", None)
 
     def test_completed_checkpoint_needs_no_pack_supply_or_compatible_lab(self):
         checkpoint = "nullius-checkpoint-iron-ingot"
@@ -280,7 +322,7 @@ class FactoryPlannerTest(unittest.TestCase):
             checkpoint: {"prerequisites": ["smelting"], "unit": {
                 "count": 1, "time": 1, "ingredients": [["geology", 1], ["nullius-checkpoint", 1]]}}}}
         cost = research_cost(data, [checkpoint], ["smelting"])
-        schedule = research_schedule(data, cost, {}, "lab")
+        schedule = research_schedule(data, cost, {}, "lab", None)
         self.assertEqual(schedule["schedule"], [{"technology": checkpoint, "finish_seconds": 0}])
         self.assertEqual(schedule["lab_count"], 0)
 

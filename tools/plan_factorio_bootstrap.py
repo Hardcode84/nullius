@@ -188,6 +188,9 @@ def analyze(data, config):
     pools = mode_pools(data, placements, config.get('shared_modes', {}))
     stage = dict(config['boundary'], machines=list(base_fleet) + list(pools))
     boundary = planner.boundary_from_config(data, config, stage)
+    # The fleet is a fixed machine inventory; its slots hold no modules.
+    if boundary['module']:
+        raise planner.TestFailure('bootstrap fleets do not install modules')
     catalog, excluded, technologies = planner.recipe_catalog(data, boundary)
     android, hand_rows = character_catalog(data, boundary, config['character'])
     base_fleet[android] = 1

@@ -10,6 +10,7 @@
     240
   ],
   "uncertain_outputs": "guaranteed",
+  "module_fill": "nullius-efficiency-module-2",
   "raw": [],
   "prime_stock": {
     "nullius-rutile": 1,
@@ -21,11 +22,12 @@
     "electricity": "External continuous electric grid. Report active demand and drain for rounded installed stations. Generation, storage and power distribution are not counted.",
     "resources": "Iron ore, bauxite, sandstone, limestone patches and a fumarole at 100 percent yield. Mining machines are counted. No ore imports. No mining productivity bonus.",
     "construction": "All process placement items are produced. Continuous fractional construction flow is not a startup schedule. Rutile and graphite seed stock is declared separately.",
-    "comparison": "Same post-pneumatic research entrance as the Vulcanus comparison. Comparable first/second-tier processing machines. All pre-physics recipes are eligible. No modules or beacons. Guaranteed outputs only.",
+    "comparison": "Same post-pneumatic research entrance as the Vulcanus comparison. Comparable first/second-tier processing machines. All pre-physics recipes are eligible. Efficiency Module 2 in every accepting slot; no beacons. Guaranteed outputs only.",
     "time": "All science lines and labs are available at time zero. Research triggers are assumed satisfied. Times exclude construction, checkpoints and exploration.",
     "research_access": "Exclude research requiring science that cannot be produced locally, and all dependent research. No imported planetary science.",
     "waste": "No solid discard; all surplus requires a real local processing or fluid disposal recipe.",
-    "comparison_outputs": "Six common science packs at the stated rate, plus local metallurgic or electromagnetic science at that rate where available."
+    "comparison_outputs": "Six common science packs at the stated rate, plus local metallurgic or electromagnetic science at that rate where available.",
+    "productivity": "Native machine effects included. Every machine and recipe that accepts Efficiency Module 2 fills its slots with it; consumption stops at the engine floor of 20%. No other modules, beacons, or technology productivity bonus."
   },
   "stages": [
     {

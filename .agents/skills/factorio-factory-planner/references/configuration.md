@@ -8,6 +8,7 @@ example. The schema version is `1`.
 | `science_rates_per_minute` | Positive production rates to compare. |
 | `fuel`, `lab` | Exact fluid fuel and lab prototype names. |
 | `burner_fuel` | Exact item fuel for burner executors. The plan makes it, reports it in `burner_fuel_per_minute`, and returns its burnt result as a product. |
+| `module_fill` | Module placed in every slot of each recipe machine, extractor, and lab that accepts it. A machine accepts it when its allowed effects cover every module effect and the recipe admits at least one; effects the recipe does not admit are dropped. Placement items include the modules, so construction builds them. Lab research productivity fails. Bootstrap fleets reject it. |
 | `entrance_technologies` | Research already completed at the start. |
 | `unavailable_science` | Exclude research that consumes these packs and all its dependent research. A stage can override this list. |
 | `raw` | Explicit external material supplies. |
@@ -41,7 +42,9 @@ science. This is a capacity comparison boundary, not a chronological unlock
 schedule. The report includes the research required by selected recipes.
 
 The planner includes native machine productivity, speed, fluid fuel, extraction,
-spoilage, and co-products. It does not apply modules, beacons, or technology
+spoilage, co-products, and the configured `module_fill`. Summed effects stop at
+the engine floors: -80% consumption, speed, and pollution, zero productivity, and
+the recipe's maximum productivity. It does not apply beacons or technology
 productivity bonuses. Temperature-constrained fluid ingredients are excluded
 and listed in `excluded.unsupported_fluid_temperature`. Supported process energy
 sources are fluid, burner, heat, void, and electric with a declared external grid. Extend the model and its tests before making

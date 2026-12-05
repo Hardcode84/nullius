@@ -10,6 +10,7 @@
     240
   ],
   "uncertain_outputs": "guaranteed",
+  "module_fill": "nullius-efficiency-module-2",
   "raw": [],
   "prime_stock": {},
   "solid_discard": [],
@@ -32,13 +33,14 @@
   },
   "assumptions": {
     "resources": "Local hydrocarbon vents at 100 percent yield; no ore patches or seed stock. Diagnostic stages explicitly supply boric acid without modeling its local production cost.",
-    "capacity": "All pre-physics research available for route selection. Continuous external grid; generation, storage, distribution and logistics excluded. No modules, beacons or research productivity.",
+    "capacity": "All pre-physics research available for route selection. Continuous external grid; generation, storage, distribution and logistics excluded. No beacons or research productivity.",
     "time": "Research costs subtract Primitive Filtration closure. All lines online at time zero; triggers assumed met. Not elapsed player progression.",
     "construction": "Starter process fleet supplied; other process machines must be constructed. Continuous flow is not a finite startup schedule.",
     "minerals": "Only crude filtration uses mean independent mineral yields. Not deterministic startup or an expected completion time.",
     "research_access": "Exclude research requiring science that cannot be produced locally, and all dependent research. No imported planetary science.",
     "waste": "No solid discard; all surplus requires a real local processing or fluid disposal recipe.",
-    "comparison_outputs": "Six common science packs at the stated rate, plus local metallurgic or electromagnetic science at that rate where available."
+    "comparison_outputs": "Six common science packs at the stated rate, plus local metallurgic or electromagnetic science at that rate where available.",
+    "productivity": "Native machine effects included. Every machine and recipe that accepts Efficiency Module 2 fills its slots with it; consumption stops at the engine floor of 20%. No other modules, beacons, or technology productivity bonus."
   },
   "stages": [
     {

@@ -88,6 +88,42 @@ def expected_catalog(catalog, names, output_amount=None):
     return result
 
 
+# Engine floors on a machine's summed effects, and the recipe flags that admit each effect
+# with their prototype defaults.
+EFFECT_FLOORS = {"consumption": -0.8, "speed": -0.8, "pollution": -0.8, "productivity": 0}
+RECIPE_EFFECT_FLAGS = {"consumption": ("allow_consumption", True), "speed": ("allow_speed", True),
+                       "pollution": ("allow_pollution", True), "productivity": ("allow_productivity", False)}
+
+
+def machine_effects(data, machine, module, recipe=None):
+    """Return a machine's summed effects and module count while it runs a recipe.
+
+    The configured module fills every slot when the machine and recipe accept it. Effects
+    the recipe does not admit are dropped, and each sum stops at the engine floor.
+    """
+    receiver = machine.get("effect_receiver", {})
+    totals = defaultdict(float, receiver.get("base_effect", {}))
+    admitted = {kind for kind, (flag, default) in RECIPE_EFFECT_FLAGS.items()
+                if recipe is None or recipe.get(flag, default)}
+    count = 0
+    if module:
+        spec = data["module"][module]
+        effect = {kind: value for kind, value in spec["effect"].items() if value}
+        category = spec["category"]
+        if (machine.get("module_slots", 0) and receiver.get("uses_module_effects", True)
+                and set(effect) <= set(machine.get("allowed_effects", []))
+                and category in machine.get("allowed_module_categories", [category])
+                and category in (recipe or {}).get("allowed_module_categories", [category])
+                and set(effect) & admitted):
+            count = machine["module_slots"]
+            for kind, value in effect.items():
+                totals[kind] += count * value
+    unmodeled = set(totals) - set(EFFECT_FLOORS)
+    if unmodeled:
+        raise TestFailure(f"unmodeled effects on {machine['name']}: " + ", ".join(sorted(unmodeled)))
+    return {kind: max(EFFECT_FLOORS[kind], value) for kind, value in totals.items() if kind in admitted}, count
+
+
 def entity(data, name):
     for kind in ("assembling-machine", "furnace", "lab", "mining-drill", "heat-interface", "resource"):
         if name in data.get(kind, {}):
@@ -230,6 +266,9 @@ def recipe_catalog(data, boundary):
             raise TestFailure(f"executor surface restriction: {name}")
         machines.append((kind, machine))
     heat_contract = boundary["heat_contract"]
+    module = boundary.get("module")
+    if module and module not in data.get("module", {}):
+        raise TestFailure(f"unknown module: {module}")
     for name, recipe in sorted(data["recipe"].items()):
         if name in excluded_names:
             excluded["configured"].append(name)
@@ -258,13 +297,12 @@ def recipe_catalog(data, boundary):
             source_type = source.get("type")
             if source_type == "heat" and heat_contract is None:
                 raise TestFailure(f"heat executor {machine['name']} requires a heat_controller")
-            effects = machine.get("effect_receiver", {}).get("base_effect", {})
+            effects, modules = machine_effects(data, machine, module, recipe)
             speed = machine["crafting_speed"] * (1 + effects.get("speed", 0))
             seconds = recipe.get("energy_required", 0.5) / speed
             watts = prereqs.parse_energy(machine.get("energy_usage", "0W"), "W")
             joules = seconds * watts * (1 + effects.get("consumption", 0))
-            productivity = effects.get("productivity", 0) if recipe.get("allow_productivity") else 0
-            productivity = min(productivity, recipe.get("maximum_productivity", productivity))
+            productivity = min(effects.get("productivity", 0), recipe.get("maximum_productivity", 3))
             flows = defaultdict(float)
             inputs = {}
             for ingredient in recipe.get("ingredients", []):
@@ -295,7 +333,7 @@ def recipe_catalog(data, boundary):
             if source_type == "heat":
                 flows["@heat:" + str(source["min_working_temperature"])] -= joules / 1e6
             catalog.append({"recipe": name, "machine": machine["name"], "item": place_item(data, machine),
-                            "category": category, "seconds": seconds, "flows": dict(flows), "inputs": inputs,
+                            "module": module if modules else None, "modules": modules, "category": category, "seconds": seconds, "flows": dict(flows), "inputs": inputs,
                             "validation_ingredients": recipe.get("ingredients", []),
                             "validation_outputs": prereqs.recipe_results(recipe),
                             "joules": joules, "energy_type": source_type, "electric_priority": source.get("usage_priority"), "fuel": fuel,
@@ -313,8 +351,10 @@ def recipe_catalog(data, boundary):
         yield_factor = spec["yield_fraction"]
         if resource.get("infinite") and yield_factor < resource["minimum"] / resource["normal"]:
             raise TestFailure("declared extraction yield is below the prototype minimum")
-        seconds = resource["minable"]["mining_time"] / machine["mining_speed"]
-        joules = seconds * prereqs.parse_energy(machine["energy_usage"], "W")
+        effects, modules = machine_effects(data, machine, module)
+        seconds = resource["minable"]["mining_time"] / (machine["mining_speed"] * (1 + effects.get("speed", 0)))
+        joules = seconds * prereqs.parse_energy(machine["energy_usage"], "W") * (1 + effects.get("consumption", 0))
+        yield_factor *= 1 + effects.get("productivity", 0)
         source = machine["energy_source"]
         if source["type"] == "heat":
             raise TestFailure("unsupported extractor energy source")
@@ -334,7 +374,8 @@ def recipe_catalog(data, boundary):
         if generated_heat:
             flows["@heat:" + str(heat_contract["MAX_HEAT"])] = generated_heat
         catalog.append({"recipe": "<mine:" + spec["resource"] + ">", "machine": machine["name"],
-                        "item": place_item(data, machine), "seconds": seconds, "flows": flows,
+                        "item": place_item(data, machine), "module": module if modules else None, "modules": modules,
+                        "seconds": seconds, "flows": flows,
                         "inputs": inputs, "joules": joules, "energy_type": source["type"], "electric_priority": source.get("usage_priority"), "fuel": fuel,
                         "burner_fuel": burner_fuel,
                         "drain_watts": prereqs.parse_energy(source.get("drain", "0W"), "W"),
@@ -434,6 +475,8 @@ def size_factory(solution):
         machine["recipes"].append({"name": row["recipe"], "count": count,
                                    "cycles_per_minute": row["cycles_per_minute"]})
         items[row["item"]] += count
+        if row["modules"]:
+            items[row["module"]] += count * row["modules"]
         gas += row["fuel"] * row["cycles_per_minute"]
         for name, quantity in row["burner_fuel"].items():
             burner_fuel[name] += quantity * row["cycles_per_minute"]
@@ -503,7 +546,7 @@ def boundary_from_config(data, config, stage):
             "allow_all_pre_physics": stage.get("allow_all_pre_physics", False),
             "unavailable_science": stage.get("unavailable_science", config.get("unavailable_science", [])),
             "surface": prereqs.resolve_surface(data, stage.get("surface", dict(args.surface_property))),
-            "fuel": config.get("fuel"), "burner_fuel": config.get("burner_fuel"),
+            "fuel": config.get("fuel"), "burner_fuel": config.get("burner_fuel"), "module": config.get("module_fill"),
             "machines": sorted(stage.get("machines", machines)),
             "electric_grid": config.get("electric_grid", False),
             "forbid_categories": args.forbid_category,
@@ -527,9 +570,17 @@ def require_lab_inputs(lab_name, lab, packs):
         raise TestFailure(f"{lab_name} cannot accept research packs: " + ", ".join(missing))
 
 
-def research_schedule(data, cost, supplies, lab_name):
+def lab_effects(data, lab_name, module):
+    """Return a lab's effects and module count; research productivity is not modeled."""
+    effects, modules = machine_effects(data, data["lab"][lab_name], module)
+    if effects.get("productivity"):
+        raise TestFailure(f"research productivity is not modeled: {lab_name}")
+    return effects, modules
+
+
+def research_schedule(data, cost, supplies, lab_name, module):
     lab = data["lab"][lab_name]
-    speed = lab["researching_speed"]
+    speed = lab["researching_speed"] * (1 + lab_effects(data, lab_name, module)[0].get("speed", 0))
     pending = {r["name"]: r for r in cost["technologies"]}
     remaining = {}
     children = defaultdict(list)
@@ -611,19 +662,21 @@ def analyze_stage(data, config, stage):
         research_roots = set(stage.get("research_roots", boundary["technologies"]))
         while True:
             research = research_cost(data, list(research_roots), config["entrance_technologies"])
-            schedule = research_schedule(data, research, demands, config["lab"])
+            schedule = research_schedule(data, research, demands, config["lab"], boundary["module"])
             solve_catalog = list(catalog)
             solve_demands = dict(demands)
             if schedule["status"] == "scheduled" and schedule["lab_count"]:
                 lab = data["lab"][config["lab"]]
                 count = schedule["lab_count"]
-                joules = prereqs.parse_energy(lab["energy_usage"], "W") * 60 * count
+                effects, modules = lab_effects(data, config["lab"], boundary["module"])
+                joules = prereqs.parse_energy(lab["energy_usage"], "W") * 60 * count * (1 + effects.get("consumption", 0))
                 source = lab["energy_source"]
                 if source["type"] == "heat":
                     raise TestFailure("lab requires a declared electric grid or fuel")
                 fuel_flows, fuel, burner_fuel = energy_fuel(data, boundary, lab, joules)
                 solve_catalog.append({"recipe": "<research-power>", "machine": config["lab"],
-                    "item": place_item(data, lab), "seconds": 60 * count, "flows": {"@research-power": 1, **fuel_flows},
+                    "item": place_item(data, lab), "module": boundary["module"] if modules else None, "modules": modules,
+                    "seconds": 60 * count, "flows": {"@research-power": 1, **fuel_flows},
                     "inputs": {}, "joules": joules, "energy_type": source["type"], "electric_priority": source.get("usage_priority"), "fuel": fuel,
                     "burner_fuel": burner_fuel,
                     "drain_watts": prereqs.parse_energy(source.get("drain", "0W"), "W"),
@@ -707,6 +760,8 @@ def write_executor_fixture(report, stage_name, path):
         # The native fixture fills fluid fuel boxes only.
         if row["burner_fuel"]:
             raise TestFailure(f"executor fixtures cannot fuel the burner {row['machine']}")
+        if row["modules"]:
+            raise TestFailure(f"executor fixtures cannot install modules in {row['machine']}")
         default_cycles = max(1, math.ceil(1 / row["native_productivity"] - 1e-9)) if row["native_productivity"] else 3
         rows.append({"recipe": row["recipe"], "machine": row["machine"], "cycles": stage.get("executor_cycles", {}).get(row["recipe"], default_cycles),
                      "seconds_per_cycle": row["seconds"], "ingredients": row["validation_ingredients"],

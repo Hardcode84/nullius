@@ -10,6 +10,7 @@
     240
   ],
   "uncertain_outputs": "guaranteed",
+  "module_fill": "nullius-efficiency-module-2",
   "raw": [],
   "prime_stock": {
     "nullius-compressed-volcanic-gas": 24,
@@ -42,7 +43,7 @@
     "objective": "Minimize active process-machine seconds with all eligible alternative recipes and co-products.",
     "rates": "Configured industrial comparison points, not an assertion of optimal player targets.",
     "raw": "Local HCl extraction at declared 100 percent geyser yield. Extractor count and fuel are included; site availability and depletion are not a supplied map witness.",
-    "productivity": "Native machine effects included. No modules, beacons, or technology productivity bonus.",
+    "productivity": "Native machine effects included. Every machine and recipe that accepts Efficiency Module 2 fills its slots with it; consumption stops at the engine floor of 20%. No other modules, beacons, or technology productivity bonus.",
     "uncertainty": "Guaranteed outputs only, never expected probabilistic returns.",
     "heat": "Conserve heat using resolved heat interfaces and runtime controller constants, at continuous duty with ideal delivery. Report temperature-class demands; geometry, sampled-duty aliasing and warmup require a runtime layout witness.",
     "construction": "Compute placement-item demand beyond wreck stock and its production flow. Supplied machine catalog is not a timed startup sequence.",
