@@ -399,7 +399,8 @@ Processing 1. It costs 220 of each early science pack, at 30 seconds per unit.
 The ordinary mineral recovery recipes, borate leaching, and barrel recycling
 unlock together. Bulk Waste Reclamation unlocks boxed variants of all these
 recipes. It requires Waste Reclamation, Overcharged Assembly 2, and Packaging 4,
-and uses electromagnetic science. The recipes work on all planets. Gypsum recovery
+and uses electromagnetic science. The recipes work on all planets. Barrel
+recycling returns only iron, since barrels made from glass tanks hold no plastic. Gypsum recovery
 excludes productivity; its boxed recipe uses compressed oxygen. Limestone and stone recovery use water instead
 of freshwater.
 Local science consumes local reagents and recycles surplus streams.

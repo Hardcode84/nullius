@@ -422,16 +422,16 @@ python tools/plan_factorio_factory.py --config tests/progression/planner/gleba-i
 
 | Per minute | Result |
 |---|---:|
-| Active machines | 24.9 |
-| Placed machines | 78 |
-| Goop burned | 33.1 |
+| Active machines | 25.3 |
+| Placed machines | 90 |
+| Goop burned | 33.7 |
 | Goop bought | 0 |
-| Gleba rock | 24.8 |
-| Mat samples | 20.6 |
-| Algae left to spoil into culture sludge | 12.7 |
+| Gleba rock | 25.1 |
+| Mat samples | 21.4 |
+| Algae left to spoil into culture sludge | 13.5 |
 | Solids discarded | 0 |
 
-Every machine burns goop that the line makes from its own rock and mat samples, and the digestate returns through recycling. Algae, worm and fish propagation and sulfate reducer enrichment count at their expected returns; with every chance output at zero, each fish needs its own progenitor, genome and bacteria genome, which take chemical packs. The steady line propagates its own stock; the strain enrichment only opens the limestone for the first progenitor. Surplus nitrogen leaves through Venting 1 chimneys and overgrowth through sterilization. The flow balance has no full outputs, so time lost to them needs a placed line.
+Every machine burns goop that the line makes from its own rock and mat samples, and the digestate returns through recycling. Algae, worm and fish propagation and sulfate reducer enrichment count at their expected returns; with every chance output at zero, each fish needs its own progenitor, genome and bacteria genome, which take chemical packs. The steady line propagates its own stock; the strain enrichment only opens the limestone for the first progenitor. Surplus nitrogen leaves through Venting 1 chimneys and overgrowth through sterilization. Barrel recycling returned one plastic for six barrels, while six barrels from split medium tanks held two thirds of one, so the plan made plastic from iron; it now returns only iron. The flow balance has no full outputs, so time lost to them needs a placed line.
 
 ## Zoology 3
 

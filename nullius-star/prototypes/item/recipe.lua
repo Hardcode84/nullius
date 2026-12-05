@@ -1389,7 +1389,6 @@ extend_general_prototypes({
   {
     type = "recipe",
     name = "nullius-barrel-recycling",
-    surface_conditions = {{property="nullius-ambient-temperature", max=50}},
     localised_name = {"recipe-name.nullius-barrel-recycling"},
     icon = "__base__/graphics/icons/fluid/barreling/barrel-empty.png",
     icon_size = 64,
@@ -1406,9 +1405,9 @@ extend_general_prototypes({
     ingredients = {
       {type="item", name="barrel", amount=6}
     },
+    -- Barrels made from glass tanks hold no plastic, so recycling returns only iron.
     results = {
-      {type="item", name="nullius-iron-ingot", amount=1},
-      {type="item", name="nullius-plastic", amount=1}
+      {type="item", name="nullius-iron-ingot", amount=1}
     }
   },
 
@@ -1541,7 +1540,6 @@ extend_general_prototypes({
   {
     type = "recipe",
     name = "nullius-legacy-barrel-recycling",
-    surface_conditions = {{property="nullius-ambient-temperature", max=50}},
     localised_name = {"recipe-name.nullius-barrel-recycling"},
     icon = "__base__/graphics/icons/fluid/barreling/barrel-empty.png",
     icon_size = 64,
@@ -1559,9 +1557,9 @@ extend_general_prototypes({
     ingredients = {
       {type="item", name="barrel", amount=5}
     },
+    -- Barrels made from glass tanks hold no plastic, so recycling returns only iron.
     results = {
-      {type="item", name="nullius-iron-ingot", amount=1},
-      {type="item", name="nullius-plastic", amount=1}
+      {type="item", name="nullius-iron-ingot", amount=1}
     }
   }
 })
