@@ -6,7 +6,7 @@
 --   its cargo in a dropped-cargo container marked for deconstruction. Failures stop at
 --   ATTRITION_END so construction robots can collect the last drops.
 -- run: until FINISH.
--- expect: failures match the expected count within three standard deviations; one robot
+-- expect: the result records each Nullius robot's speed, payload and battery; failures match the expected count within three standard deviations; one robot
 --   list read per failure; every loaded failure leaves a container and construction robots
 --   collect them all; no plate is lost; the network loses exactly the failed robots; flying
 --   robots keep a full battery.
@@ -79,6 +79,18 @@ local function plates()
   return total
 end
 
+-- Speed, payload and battery of the robots that set the attrition scale.
+local function robot_stats()
+  local stats = {}
+  for name, robot in pairs(prototypes.get_entity_filtered{{filter = "type", type = {"logistic-robot", "construction-robot"}}}) do
+    if name:find("^nullius%-") or name:find("^factorio%-test%-gleba") then
+      stats[name] = {speed = robot.speed, max_speed = robot.max_speed, payload = robot.max_payload_size,
+        max_energy = robot.get_max_energy(), energy_per_move = robot.energy_per_move, energy_per_tick = robot.energy_per_tick}
+    end
+  end
+  return stats
+end
+
 script.on_init(function()
   storage.assertions, storage.drops, storage.reads, storage.busy_ticks = 0, 0, 0, 0
   storage.due, storage.failed = {}, {}
@@ -141,5 +153,5 @@ script.on_nth_tick(PERIOD, function(event)
     schema = 1, case = CASE, status = "pass", assertions = storage.assertions, failure_count = 0, tick = event.tick,
     factorio_version = script.active_mods.base,
     observations = {failures = failures, expected = expected, failed = storage.failed, drops = storage.drops,
-      list_reads = storage.reads, delivered = storage.demand.get_item_count("iron-plate")}}, false)
+      list_reads = storage.reads, delivered = storage.demand.get_item_count("iron-plate"), robots = robot_stats()}}, false)
 end)

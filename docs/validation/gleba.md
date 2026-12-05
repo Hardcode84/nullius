@@ -96,6 +96,10 @@ power, move 1,500 iron plates. Every ten ticks each busy robot fails with chance
 | Batteries | Every flying robot keeps its full charge |
 | Mutation | Without the cargo container no loaded failure is recorded, and the experiment fails |
 
+The experiment's hazard is per busy robot-tick and about ten times the design rate below,
+so that a short run sees failures. Its result also records each Nullius robot's speed,
+payload and battery from the runtime prototypes.
+
 `experiment-heavy-cargo` (10 assertions, tick 6,900) on the `silo-platform-request` path: a
 platform requests 10 iron plates and 1 item weighing the rocket lift plus 1 g. The rocket
 launches the plates; the heavy item stays in the network and its request stays open. A
@@ -115,6 +119,49 @@ One-off probes with temporary prototypes, not checked in:
 | Robot placed in flight with open jobs | Picks up for the job without visiting a roboport first |
 | Inserter at a roboport and a new request in the same tick | A waiting inserter takes the robot; a newly placed one loses to the dispatch |
 | Player travel to space | Engine locale `cant-travel-with-items`: main, trash and ammo slots must be empty |
+
+### Cost and attrition rate
+
+`tests/progression/planner/gleba-robot-cost.json` prices one item on the Gleba boundary at
+Physics with Robotics 1, Logistic Robot 1 and Construction Robot 1. The Gleba recipes come
+from `gleba-robot-cost-overlay.json`: a bioreactor grows the gas bladder from 1 rubber, 2
+plastic, 1 wild culture and 20 hydrogen; the frame takes 1 bladder, 1 capacitor and 1 sensor 1;
+the logistic robot takes 1 frame and 1 decider combinator; the construction robot also takes 1
+fabrication tool 1.
+
+| Item | Gleba rock | Mat samples | Goop burned | Machine seconds |
+|---|---:|---:|---:|---:|
+| Logistic robot 1 | 62.7 | 52.3 | 83.4 | 1,499 |
+| Construction robot 1 | 80.8 | 70.1 | 99.1 | 2,085 |
+| Robot frame 1 | 54.2 | 45.6 | 71.0 | 1,327 |
+| Gas bladder | 4.3 | 5.1 | 2.2 | 119 |
+| Gleba robot frame | 15.0 | 14.6 | 17.7 | 373 |
+| Gleba logistic robot | 18.1 | 16.8 | 23.1 | 439 |
+| Gleba construction robot | 16.6 | 16.3 | 21.7 | 412 |
+
+The Gleba logistic robot costs 29% of logistic robot 1 in rock and 28% in goop; the Gleba
+construction robot costs 20% of construction robot 1. The ordinary frame's open turbine alone
+costs 31.2 rock; in the Gleba frame the sensor is the largest part at 9.4 rock.
+
+Space Exploration's robot attrition gives a loaded robot with one item a failure chance per
+tile of 1.5e-6 times the zone rate: 1 on Nauvis, about 10.5 on planets without enemies. Its
+harshest planets lose one robot per about 64,000 tiles.
+
+Assumptions: Gleba robots fly at three quarters of tier 1 speed, 150 tiles per busy minute
+for logistic and 312 for construction robots; a delivery flies 50 tiles; a robot-heavy factory
+moves 1,000 items per minute. `industry-gleba.json` gives the reference intake: 2,078 rock per
+minute for 60 of each of the seven local packs per minute.
+
+| Hazard per tile | Tiles between failures | Busy minutes, logistic / construction | 20 busy logistic: lost per hour | 50 busy logistic: lost per minute | Rock per delivered item | 1,000 items/min: rock per minute | Share of factory rock |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1.5e-5 | 66,667 | 444 / 213 | 2.7 | 0.11 | 0.014 | 14 | 0.7% |
+| 5e-5 | 20,000 | 133 / 64 | 9.0 | 0.38 | 0.045 | 45 | 2.2% |
+| **1e-4** | **10,000** | **67 / 32** | **18.0** | **0.75** | **0.091** | **90** | **4.4%** |
+| 3e-4 | 3,333 | 22 / 11 | 54.0 | 2.25 | 0.272 | 272 | 13.1% |
+
+The design rate is 1e-4 per tile. An early network loses a robot every few minutes, so the
+upkeep is visible from the first hangar, while a robot-heavy factory spends under 5% of its rock
+on replacements. Delivering a capacitor costs 0.091 rock of robots against its own 3.3.
 
 ## Gleba chemistry
 

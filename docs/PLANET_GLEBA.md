@@ -247,12 +247,12 @@ attrition. Robots are an upkeep, so they cost less than Nauvis robots.
 |---|---|
 | Research | Gleba Robotics, after Robotics 1 and Biogeochemistry: the pack tier of the first Nauvis robots |
 | Gas bladder | Grown in a bioreactor from culture plastic, culture rubber, wild culture and hydrogen |
-| Gleba robot frame | The ordinary frame with the gas bladder in place of the open turbine and turbo inserters, and fewer electronic parts. Cheaper than the ordinary frame |
-| Gleba logistic and construction robots | The Gleba frame and the ordinary logistic or construction part. No energy draw; slower and smaller payload than tier 1 Nauvis robots |
+| Gleba robot frame | A gas bladder, a capacitor and a sensor: no open turbine, turbo inserters, speakers or aluminum plate |
+| Gleba logistic and construction robots | The Gleba frame and a decider combinator; the construction robot adds a fabrication tool 1. No energy draw; payload of tier 1 Nauvis robots, slower. About a third of the cost of tier 1 Nauvis robots: [cost and rate](validation/gleba.md#cost-and-attrition-rate) |
 | Surface lock | The bladder, frame and robot recipes need Gleba air. Each item weighs more than a rocket lifts, as the vanilla rocket silo item. Players cannot carry them to space: rocket travel needs empty main, trash and ammo slots |
 | Gleba hangar | A hangar placed on Gleba becomes the Gleba hangar, a mode variant that uses no energy and has no charging power. The ordinary item places it and returns from mining. Chargers and relays cannot stand on Gleba |
 | Other robots | Nauvis robots in a Gleba network are never charged. Personal roboports keep their own power and are exempt from attrition |
-| Attrition | Each busy robot in a Gleba hangar network fails with a fixed chance per tile flown. Docked and idle robots are safe. A failed robot leaves its cargo in a dropped-cargo container marked for deconstruction, so construction robots return it |
+| Attrition | Each busy robot in a Gleba hangar network fails with a fixed chance per tile flown, set so robot upkeep stays a small share of a robot-heavy factory's intake: [cost and rate](validation/gleba.md#cost-and-attrition-rate). Speed research raises throughput without raising losses per delivery. Docked and idle robots are safe. A failed robot leaves its cargo in a dropped-cargo container marked for deconstruction, so construction robots return it |
 | Script cost | A short fixed period reads each Gleba network's robot counts. The robot list is read only when a robot fails |
 
 | Engine constraint | Consequence |

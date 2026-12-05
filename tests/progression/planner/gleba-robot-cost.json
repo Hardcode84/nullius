@@ -1,0 +1,274 @@
+{
+ "schema": 1,
+ "burner_fuel": "nullius-nutrient-goop",
+ "entrance_technologies": [
+  "nullius-biogeochemistry"
+ ],
+ "uncertain_outputs": "guaranteed",
+ "module_fill": "nullius-efficiency-module-2",
+ "raw": [],
+ "prime_stock": {
+  "nullius-nutrient-goop": 20,
+  "nullius-wild-culture": 1
+ },
+ "solid_discard": [],
+ "wreck_machines": {},
+ "extractors": {
+  "nullius-gleba-rock": {
+   "machines": [
+    "nullius-small-miner-1-nutrient",
+    "nullius-small-miner-2-nutrient",
+    "nullius-medium-miner-1-nutrient",
+    "nullius-medium-miner-2-nutrient",
+    "nullius-large-miner-1-nutrient"
+   ],
+   "resource": "nullius-gleba-rock",
+   "yield_fraction": 1
+  },
+  "nullius-mat-sample": {
+   "machines": [
+    "nullius-small-miner-1-nutrient",
+    "nullius-small-miner-2-nutrient",
+    "nullius-medium-miner-1-nutrient",
+    "nullius-medium-miner-2-nutrient",
+    "nullius-large-miner-1-nutrient"
+   ],
+   "resource": "nullius-microbial-mat",
+   "yield_fraction": 1
+  }
+ },
+ "lab": "nullius-lab-1-nutrient",
+ "unavailable_science": [
+  "nullius-metallurgic-pack",
+  "nullius-electromagnetic-pack",
+  "nullius-microbiology-pack",
+  "nullius-botany-pack",
+  "nullius-nematology-pack",
+  "nullius-dendrology-pack",
+  "nullius-ichthyology-pack",
+  "nullius-zoology-pack"
+ ],
+ "science_rates_per_minute": [
+  1
+ ],
+ "assumptions": {
+  "objective": "Price one of each robot and frame on the Gleba boundary: ordinary recipes against the proposed Gleba robot recipes.",
+  "rates": "One product per minute, so each flow is the cost of one item.",
+  "raw": "Gleba rock and mat samples mined by nutrient drills at full yield.",
+  "productivity": "Native machine effects included. Every machine and recipe that accepts Efficiency Module 2 fills its slots with it; consumption stops at the engine floor of 20%. No other modules, beacons, or technology productivity bonus.",
+  "uncertainty": "Guaranteed outputs only, never expected probabilistic returns.",
+  "construction": "Compute placement-item demand beyond wreck stock and its production flow. Supplied machine catalog is not a timed startup sequence.",
+  "research_access": "Exclude research requiring science that cannot be produced locally, and all dependent research. No imported planetary science. Biology-lab packs are unavailable: the nutrient lab cannot hold them, so Strain Selection and its selected chemosynthesis are excluded.",
+  "waste": "Surplus gases leave through Venting 1 chimneys and surplus liquids through outfalls. No solid is discarded.",
+  "fuel": "Every nutrient machine and miner burns goop that the plan makes; each burned goop returns digestate, which must leave through a recipe.",
+  "extraction": "Each resource can use any drill whose recipe is available before Physics; the plan chooses among them.",
+  "overlay": "The gas bladder, Gleba frame and Gleba robots are proposed recipes, not shipped prototypes.",
+  "research": "Physics, Robotics 1, Logistic Robot 1 and Construction Robot 1; the overlay recipes are enabled."
+ },
+ "stages": [
+  {
+   "contract": "tests/progression/gleba-physics-production.args",
+   "allow_all_pre_physics": true,
+   "technologies": [
+    "nullius-physics",
+    "nullius-robotics-1",
+    "nullius-logistic-robot-1",
+    "nullius-construction-robot-1"
+   ],
+   "extra_machines": [
+    "nullius-air-filter-2-nutrient",
+    "nullius-chemical-plant-2-bioreactor",
+    "nullius-chimney-1",
+    "nullius-crusher-2-nutrient",
+    "nullius-distillery-2-nutrient",
+    "nullius-flotation-cell-2-bioreactor",
+    "nullius-foundry-2-nutrient",
+    "nullius-hydro-plant-2-bioreactor",
+    "nullius-large-assembler-1-nutrient",
+    "nullius-medium-assembler-2-nutrient",
+    "nullius-medium-furnace-2-nutrient",
+    "nullius-outfall-1",
+    "nullius-small-miner-1-nutrient"
+   ],
+   "name": "nullius-logistic-bot-1",
+   "products": {
+    "nullius-logistic-bot-1": 1
+   }
+  },
+  {
+   "contract": "tests/progression/gleba-physics-production.args",
+   "allow_all_pre_physics": true,
+   "technologies": [
+    "nullius-physics",
+    "nullius-robotics-1",
+    "nullius-logistic-robot-1",
+    "nullius-construction-robot-1"
+   ],
+   "extra_machines": [
+    "nullius-air-filter-2-nutrient",
+    "nullius-chemical-plant-2-bioreactor",
+    "nullius-chimney-1",
+    "nullius-crusher-2-nutrient",
+    "nullius-distillery-2-nutrient",
+    "nullius-flotation-cell-2-bioreactor",
+    "nullius-foundry-2-nutrient",
+    "nullius-hydro-plant-2-bioreactor",
+    "nullius-large-assembler-1-nutrient",
+    "nullius-medium-assembler-2-nutrient",
+    "nullius-medium-furnace-2-nutrient",
+    "nullius-outfall-1",
+    "nullius-small-miner-1-nutrient"
+   ],
+   "name": "nullius-construction-bot-1",
+   "products": {
+    "nullius-construction-bot-1": 1
+   }
+  },
+  {
+   "contract": "tests/progression/gleba-physics-production.args",
+   "allow_all_pre_physics": true,
+   "technologies": [
+    "nullius-physics",
+    "nullius-robotics-1",
+    "nullius-logistic-robot-1",
+    "nullius-construction-robot-1"
+   ],
+   "extra_machines": [
+    "nullius-air-filter-2-nutrient",
+    "nullius-chemical-plant-2-bioreactor",
+    "nullius-chimney-1",
+    "nullius-crusher-2-nutrient",
+    "nullius-distillery-2-nutrient",
+    "nullius-flotation-cell-2-bioreactor",
+    "nullius-foundry-2-nutrient",
+    "nullius-hydro-plant-2-bioreactor",
+    "nullius-large-assembler-1-nutrient",
+    "nullius-medium-assembler-2-nutrient",
+    "nullius-medium-furnace-2-nutrient",
+    "nullius-outfall-1",
+    "nullius-small-miner-1-nutrient"
+   ],
+   "name": "nullius-robot-frame-1",
+   "products": {
+    "nullius-robot-frame-1": 1
+   }
+  },
+  {
+   "contract": "tests/progression/gleba-physics-production.args",
+   "allow_all_pre_physics": true,
+   "technologies": [
+    "nullius-physics",
+    "nullius-robotics-1",
+    "nullius-logistic-robot-1",
+    "nullius-construction-robot-1"
+   ],
+   "extra_machines": [
+    "nullius-air-filter-2-nutrient",
+    "nullius-chemical-plant-2-bioreactor",
+    "nullius-chimney-1",
+    "nullius-crusher-2-nutrient",
+    "nullius-distillery-2-nutrient",
+    "nullius-flotation-cell-2-bioreactor",
+    "nullius-foundry-2-nutrient",
+    "nullius-hydro-plant-2-bioreactor",
+    "nullius-large-assembler-1-nutrient",
+    "nullius-medium-assembler-2-nutrient",
+    "nullius-medium-furnace-2-nutrient",
+    "nullius-outfall-1",
+    "nullius-small-miner-1-nutrient"
+   ],
+   "name": "nullius-gas-bladder",
+   "products": {
+    "nullius-gas-bladder": 1
+   }
+  },
+  {
+   "contract": "tests/progression/gleba-physics-production.args",
+   "allow_all_pre_physics": true,
+   "technologies": [
+    "nullius-physics",
+    "nullius-robotics-1",
+    "nullius-logistic-robot-1",
+    "nullius-construction-robot-1"
+   ],
+   "extra_machines": [
+    "nullius-air-filter-2-nutrient",
+    "nullius-chemical-plant-2-bioreactor",
+    "nullius-chimney-1",
+    "nullius-crusher-2-nutrient",
+    "nullius-distillery-2-nutrient",
+    "nullius-flotation-cell-2-bioreactor",
+    "nullius-foundry-2-nutrient",
+    "nullius-hydro-plant-2-bioreactor",
+    "nullius-large-assembler-1-nutrient",
+    "nullius-medium-assembler-2-nutrient",
+    "nullius-medium-furnace-2-nutrient",
+    "nullius-outfall-1",
+    "nullius-small-miner-1-nutrient"
+   ],
+   "name": "nullius-gleba-robot-frame",
+   "products": {
+    "nullius-gleba-robot-frame": 1
+   }
+  },
+  {
+   "contract": "tests/progression/gleba-physics-production.args",
+   "allow_all_pre_physics": true,
+   "technologies": [
+    "nullius-physics",
+    "nullius-robotics-1",
+    "nullius-logistic-robot-1",
+    "nullius-construction-robot-1"
+   ],
+   "extra_machines": [
+    "nullius-air-filter-2-nutrient",
+    "nullius-chemical-plant-2-bioreactor",
+    "nullius-chimney-1",
+    "nullius-crusher-2-nutrient",
+    "nullius-distillery-2-nutrient",
+    "nullius-flotation-cell-2-bioreactor",
+    "nullius-foundry-2-nutrient",
+    "nullius-hydro-plant-2-bioreactor",
+    "nullius-large-assembler-1-nutrient",
+    "nullius-medium-assembler-2-nutrient",
+    "nullius-medium-furnace-2-nutrient",
+    "nullius-outfall-1",
+    "nullius-small-miner-1-nutrient"
+   ],
+   "name": "nullius-gleba-logistic-robot",
+   "products": {
+    "nullius-gleba-logistic-robot": 1
+   }
+  },
+  {
+   "contract": "tests/progression/gleba-physics-production.args",
+   "allow_all_pre_physics": true,
+   "technologies": [
+    "nullius-physics",
+    "nullius-robotics-1",
+    "nullius-logistic-robot-1",
+    "nullius-construction-robot-1"
+   ],
+   "extra_machines": [
+    "nullius-air-filter-2-nutrient",
+    "nullius-chemical-plant-2-bioreactor",
+    "nullius-chimney-1",
+    "nullius-crusher-2-nutrient",
+    "nullius-distillery-2-nutrient",
+    "nullius-flotation-cell-2-bioreactor",
+    "nullius-foundry-2-nutrient",
+    "nullius-hydro-plant-2-bioreactor",
+    "nullius-large-assembler-1-nutrient",
+    "nullius-medium-assembler-2-nutrient",
+    "nullius-medium-furnace-2-nutrient",
+    "nullius-outfall-1",
+    "nullius-small-miner-1-nutrient"
+   ],
+   "name": "nullius-gleba-construction-robot",
+   "products": {
+    "nullius-gleba-construction-robot": 1
+   }
+  }
+ ],
+ "prototype_overlay": "tests/progression/planner/gleba-robot-cost-overlay.json"
+}
