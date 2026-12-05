@@ -431,7 +431,26 @@ python tools/plan_factorio_factory.py --config tests/progression/planner/gleba-i
 | Algae left to spoil into culture sludge | 13.5 |
 | Solids discarded | 0 |
 
-Every machine burns goop that the line makes from its own rock and mat samples, and the digestate returns through recycling. Algae, worm and fish propagation and sulfate reducer enrichment count at their expected returns; with every chance output at zero, each fish needs its own progenitor, genome and bacteria genome, which take chemical packs. The steady line propagates its own stock; the strain enrichment only opens the limestone for the first progenitor. Surplus nitrogen leaves through Venting 1 chimneys and overgrowth through sterilization. Barrel recycling returned one plastic for six barrels, while six barrels from split medium tanks held two thirds of one, so the plan made plastic from iron; it now returns only iron. The flow balance has no full outputs, so time lost to them needs a placed line.
+Every machine burns goop that the line makes from its own rock and mat samples, and the digestate returns through recycling. Algae, worm and fish propagation and sulfate reducer enrichment count at their expected returns; with every chance output at zero, each fish needs its own progenitor, genome and bacteria genome, which take chemical packs. The plan has no origin for algae, worms or fish: propagation alone keeps each line, and the strain enrichment only opens the limestone for the first progenitor. Surplus nitrogen leaves through Venting 1 chimneys and overgrowth through sterilization. Barrel recycling returned one plastic for six barrels, while six barrels from split medium tanks held two thirds of one, so the plan made plastic from iron; it now returns only iron. The flow balance has no full outputs, so time lost to them needs a placed line.
+
+Placed line: `gleba-fish-line`, Factorio 2.1.25 (225 assertions, tick 31,800), places the plan's living-stock core in bioreactor mode without electricity. It has three algae, two worm and three fish propagation machines, one fish oil harvest and three pack cells. Nutrient inserters move stock between them. A feed belt carries algae and worms, and a fish belt carries fish; each belt ends in a sink chest. One pipe takes oil from the harvest to the pack cells. Goop, leach residue, sand, digestate and every gas and water come from declared infinity sources. Fresh seed stock goes in at tick 1.
+
+```
+python tools/run_factorio_tests.py gleba-fish-line
+```
+
+| Machine | Crafts per minute, ticks 10,800-28,800 | Starved samples |
+|---|---:|---:|
+| Algae propagation | 3.2, 7.4, 7.6 | 44%, 2%, 1% |
+| Worm propagation | 7.4, 7.4 | 3%, 2% |
+| Fish propagation | 7.2, 6.2, 5.0 | 13%, 22%, 43% |
+| Fish oil harvest | 4.8 | 44% |
+| Ichthyology pack | 2.4, 1.6, 0.2 | 14%, 43%, 94% |
+
+- No step refreshes the line's stock. At every window, algae, worms and fish have a mean age equal to the time since seeding over their spoil time. The age rises by 0.1 every 3,600 ticks, so the whole line spoils at tick 36,000. The plan cannot run as a steady state until it includes an origin for each line.
+- The line made 8.4 packs per minute, against the plan's 10, and no machine stopped on a full output. Fish limit the packs: the harvest ran 4.8 crafts per minute, against the plan's 2.08, while its oil filled the pipe and the pack inputs, and it took fish that the last pack cell needed.
+- The sinks took 7.2 algae and 2.6 worms per minute, against the plan's spoil route of 13.5 algae.
+- The first algae machine stopped at 37 crafts, near tick 18,000, and never restarted. It is first on the feed belt, so only its own output refills it, and a run of empty rolls ended its stock.
 
 ## Zoology 3
 
