@@ -20,6 +20,9 @@ URANIUM_ORE = 'nullius-checkpoint-uranium-ore'
 ISOTOPES = 'nullius-isotope-separation'
 ASTRONOMY = 'nullius-astronomy'
 WILDLIFE = 'nullius-wildlife-management-1'
+# Evolution 1 keeps the closure the worm checkpoint gave Wildlife Management 1 before the
+# checkpoint followed Ecology 3 alone; see check_biology_research.py.
+EVOLUTION = 'nullius-evolution-1'
 # Prerequisites before the split. The reactor research is the part split from
 # Nuclear Power 1, so it stays in that technology's former closure.
 FORMER_PREREQUISITES = {
@@ -27,7 +30,8 @@ FORMER_PREREQUISITES = {
     URANIUM: [URANIUM_ORE, 'nullius-nuclear-power-3'],
     FISSION: [URANIUM, 'nullius-checkpoint-breeder-cell', 'nullius-boiling-4'],
     ANTIMATTER: ['nullius-solar-power-3', 'nullius-checkpoint-enriched-uranium'],
-    WILDLIFE: ['nullius-checkpoint-copper-ingot', URANIUM, 'nullius-checkpoint-worm', 'nullius-personal-storage-3'],
+    WILDLIFE: ['nullius-checkpoint-copper-ingot', URANIUM, 'nullius-checkpoint-worm', 'nullius-personal-storage-3',
+               EVOLUTION],
 }
 PREREQUISITES = {
     REACTOR: ['nullius-checkpoint-thermal-tank', 'nullius-empiricism-5'],
@@ -38,7 +42,8 @@ PREREQUISITES = {
     ENRICHMENT: [URANIUM],
     FISSION: [ENRICHMENT, REACTOR],
     # Uranium comes only from enrichment tails, so its consumers follow enrichment.
-    WILDLIFE: ['nullius-checkpoint-copper-ingot', ENRICHMENT, 'nullius-checkpoint-worm', 'nullius-personal-storage-3'],
+    WILDLIFE: ['nullius-checkpoint-copper-ingot', ENRICHMENT, 'nullius-checkpoint-worm', 'nullius-personal-storage-3',
+               EVOLUTION],
     # Antiproton capture is Fulgora orbit research; Solar Power 3 makes the
     # empty trap's processors, batteries, and copper wire.
     ANTIMATTER: ['nullius-orbital-construction', 'nullius-supercapacitors', 'nullius-solar-power-3'],

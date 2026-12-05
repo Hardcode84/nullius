@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import shutil
 import analyze_factorio_prereqs as prereqs
+import check_biology_research as biology
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACTS = ROOT / 'tests/progression'
@@ -34,7 +35,9 @@ RECIPE_UNLOCKS = {
 }
 # Vulcanus research: metallurgic science and the Vulcanus probe in its closure.
 VULCANUS_TECHNOLOGIES = (TITANIUM_STRUCTURES, CO2_PROPELLANT)
-MOVED = {*FORMER_PREREQUISITES, CHECKPOINT}
+# The biology audit checks research moved onto Gleba lines; Ecology 1 now follows Orbital
+# Construction, so its chain reaches the moved launch research by a new edge.
+MOVED = {*FORMER_PREREQUISITES, CHECKPOINT, *biology.PREREQUISITES}
 NEW_TECHNOLOGIES = {CO2_PROPELLANT, 'nullius-rp1-fuel', TITANIUM_STRUCTURES, 'nullius-orbital-construction'}
 # Fulgora's boundary supplies these minerals without a priced local route.
 FULGORA_MINERALS = {'nullius-crushed-iron-ore', 'nullius-crushed-bauxite', 'nullius-sand',

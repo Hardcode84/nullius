@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from check_biology_research import (ARCHIVE_1, ARCHIVE_2, BIOCHEMISTRY_1, BIOCHEMISTRY_2, BIOCHEMISTRY_3, BIOCHEMISTRY_4, BIOCHEMISTRY_5,
+from check_biology_research import (ARCHIVE_1, ARCHIVE_2, ECOLOGY, BIOCHEMISTRY_1, BIOCHEMISTRY_2, BIOCHEMISTRY_3, BIOCHEMISTRY_4, BIOCHEMISTRY_5,
                                     BIOCHEMISTRY_6, BIOCHEMISTRY_8, ZOOLOGY_2, ZOOLOGY_3,
                                     BIOLOGY_1, BIOLOGY_2, BOTANY_1, BOTANY_2, FORMER_PREREQUISITES, NANOTECHNOLOGY_1,
                                     PACKS, PREREQUISITES, RECIPE_UNLOCKS, STRAIN_ISOLATION, STRAIN_SELECTION, ZOOLOGY_1,
@@ -127,6 +127,25 @@ class BiologyResearchTest(unittest.TestCase):
         technologies = tree()
         technologies[ARCHIVE_1]['effects'].append({'type': 'unlock-recipe', 'recipe': 'nullius-worm-genome-2'})
         self.assertIn(f'nullius-worm-genome-2: expected {ARCHIVE_2}, found {sorted([ARCHIVE_1, ARCHIVE_2])}',
+                      violations(technologies))
+
+    def test_ecology_1_at_former_prerequisites_is_rejected(self):
+        technologies = tree()
+        technologies[ECOLOGY[0]]['prerequisites'] = [ZOOLOGY_1, BOTANY_1]
+        self.assertIn(f"{ECOLOGY[0]} prerequisites: expected {sorted([BIOLOGY_2, 'nullius-orbital-construction'])}, "
+                      f"found {sorted([BOTANY_1, ZOOLOGY_1])}", violations(technologies))
+
+    def test_ecology_1_botany_pack_is_rejected(self):
+        technologies = tree()
+        technologies[ECOLOGY[0]]['unit']['ingredients'].append(['nullius-botany-pack', 1])
+        self.assertIn(f"{ECOLOGY[0]} packs: expected {sorted(['nullius-biochemistry-pack', 'nullius-microbiology-pack'])}, "
+                      f"found {sorted(['nullius-biochemistry-pack', 'nullius-botany-pack', 'nullius-microbiology-pack'])}",
+                      violations(technologies))
+
+    def test_drone_at_another_deployment_is_rejected(self):
+        technologies = tree()
+        technologies[ECOLOGY[0]]['effects'].append({'type': 'unlock-recipe', 'recipe': 'nullius-horticulture-drone'})
+        self.assertIn(f'nullius-horticulture-drone: expected {ECOLOGY[1]}, found {sorted([ECOLOGY[0], ECOLOGY[1]])}',
                       violations(technologies))
 
 if __name__ == '__main__':

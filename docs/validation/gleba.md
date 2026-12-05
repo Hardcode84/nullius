@@ -475,6 +475,28 @@ The recording recipes required only the planet's magnetic field and a non-zero p
 
 Cyanobacteria, protists and arthropods had no archive genome; each now has one.
 
+## Ecology
+
+Each Nauvis deployment follows its contained organism and the preceding deployment checkpoint. Ecology 3, 5 and 6 keep the 25%, 50% and 75% oxygen checkpoints, and Air Separation 5 keeps the 100% checkpoint.
+
+| Research | Former prerequisites | Prerequisites | Packs |
+|---|---|---|---|
+| Ecology 1 | Botany 1, Zoology 1, Robot Cargo 2, Experimental Chemistry 2, Nitrogen Chemistry 3, Mining Productivity 17, Volcanism 2 | Biology 2, Orbital Construction | Biochemistry, microbiology |
+| Ecology 2 | Algae checkpoint, Woodworking, Mining Productivity 19 | Botany 1, algae checkpoint, Nitrogen Chemistry 3 | Biochemistry, microbiology, botany |
+| Ecology 3 | 25% oxygen checkpoint, Biochemistry 7 | Zoology 1, 25% oxygen checkpoint | Biochemistry, microbiology, botany, nematology |
+| Ecology 4 | Worm checkpoint, Evolution 2, Solar Power 3 | Botany 2, worm checkpoint, Nitrogen Chemistry 3, Exploration 3 | Unchanged |
+| Ecology 5 | 50% oxygen checkpoint | Zoology 2, 50% oxygen checkpoint, Exploration 3 | Unchanged |
+| Ecology 6 | 75% oxygen checkpoint, Evolution 4, Cybernetics 6 | Zoology 3, 75% oxygen checkpoint, fish checkpoint, Exploration 3, Construction Robot 3 | Unchanged |
+
+Nitrogen Chemistry 3 supplies fertilizer, Exploration 3 the second scout drone and Construction Robot 3 its bot. The algae, worm and oxygen checkpoints now follow only their deployment research; the six checkpoints after the algae one mark the physics tier instead of astronomy, which their closures no longer reach. The horticulture drone took boxed grass seeds, which Biochemistry 3 boxes; it now takes the same number of loose seeds, which Botany 1 makes.
+
+| Check | Result |
+|---|---|
+| `nauvis-ecology-1.args` through `nauvis-ecology-6.args` | Each drone and the drone launcher close on the Nauvis boundary at their research from imported wild culture, progenitors and dormant forms; living drone inputs come from line recipes. At the preceding research each requires its Ecology research, and Ecology 2-6 also their contained organism |
+| `gleba-ecology-1.args` | Algae progenitors, algae spores, bacteria barrels, the nutrient silo and rockets close on Gleba at Ecology 1 without electricity |
+| `check_biology_research.py` | Ecology research and the deployment checkpoints have the prerequisites, packs and drone unlocks above. Every other technology keeps its former closure: Evolution 1 keeps Biochemistry 7 and Mining Productivity 19; Evolution 3 Reconnaissance 3 and Solar Power 3; Evolution 4 and Wildlife Management 1 the worm checkpoint's former closure; Evolution 5, Wildlife Management 2 and Air Separation 5 Evolution 4 and Cybernetics 6; Locomotion 5 Evolution 4; Air Separation 5 also Solar Power 3 |
+| `drone-recipes` | The horticulture drone crafts from loose grass seeds |
+
 ## Bioreactors
 
 `bioreactor-modes`, Factorio 2.1.24 (71 assertions, tick 900):

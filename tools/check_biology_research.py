@@ -33,6 +33,14 @@ ARCHIVE_1 = 'nullius-genetic-archive-1'
 ARCHIVE_2 = 'nullius-genetic-archive-2'
 BIOCHEMISTRY_PACK = 'nullius-biochemistry-pack'
 MICROBIOLOGY_PACK = 'nullius-microbiology-pack'
+ECOLOGY = [f'nullius-ecology-{tier}' for tier in range(1, 7)]
+# The checkpoint each Nauvis deployment advances, and the oxygen checkpoints that gate
+# Ecology 3, 5 and 6.
+ALGAE_CHECKPOINT, WORM_CHECKPOINT, FISH_CHECKPOINT = (
+    'nullius-checkpoint-algae', 'nullius-checkpoint-worm', 'nullius-checkpoint-fish')
+OXYGEN_CHECKPOINTS = ['nullius-checkpoint-oxygen-partial', 'nullius-checkpoint-oxygen-partial-2',
+                      'nullius-checkpoint-oxygen-partial-3']
+NITROGEN_CHEMISTRY_3, EXPLORATION_3 = 'nullius-nitrogen-chemistry-3', 'nullius-exploration-3'
 # Energy Storage 4 keeps Biology 2's former industrial closure in Biochemistry 2, which adds
 # the third crusher that bio-harvesting needs.
 PREREQUISITES = {BIOLOGY_1: [BIOCHEMISTRY_1, NANOTECHNOLOGY_1],
@@ -44,7 +52,25 @@ PREREQUISITES = {BIOLOGY_1: [BIOCHEMISTRY_1, NANOTECHNOLOGY_1],
                  ZOOLOGY_2: [ZOOLOGY_1, 'nullius-physics'],
                  ZOOLOGY_3: [BOTANY_2, ZOOLOGY_2],
                  ARCHIVE_1: ['nullius-gleba-radio-astronomy', ZOOLOGY_3],
-                 ARCHIVE_2: [ARCHIVE_1, 'nullius-evolution-2']}
+                 ARCHIVE_2: [ARCHIVE_1, 'nullius-evolution-2'],
+                 # Each deployment follows its contained organism and the preceding Nauvis
+                 # deployment, plus the industry of its drone: fertilizer, scout drone 2 and
+                 # construction bot 3.
+                 ECOLOGY[0]: [BIOLOGY_2, 'nullius-orbital-construction'],
+                 ALGAE_CHECKPOINT: [ECOLOGY[0]],
+                 ECOLOGY[1]: [BOTANY_1, ALGAE_CHECKPOINT, NITROGEN_CHEMISTRY_3],
+                 OXYGEN_CHECKPOINTS[0]: [ECOLOGY[1]],
+                 ECOLOGY[2]: [ZOOLOGY_1, OXYGEN_CHECKPOINTS[0]],
+                 WORM_CHECKPOINT: [ECOLOGY[2]],
+                 ECOLOGY[3]: [BOTANY_2, WORM_CHECKPOINT, NITROGEN_CHEMISTRY_3, EXPLORATION_3],
+                 OXYGEN_CHECKPOINTS[1]: [ECOLOGY[3]],
+                 ECOLOGY[4]: [ZOOLOGY_2, OXYGEN_CHECKPOINTS[1], EXPLORATION_3],
+                 FISH_CHECKPOINT: [ECOLOGY[4]],
+                 OXYGEN_CHECKPOINTS[2]: [ECOLOGY[4]],
+                 ECOLOGY[5]: [ZOOLOGY_3, OXYGEN_CHECKPOINTS[2], FISH_CHECKPOINT, EXPLORATION_3,
+                              'nullius-construction-robot-3'],
+                 'nullius-checkpoint-arthropod': [ECOLOGY[5]],
+                 'nullius-checkpoint-oxygen': [ECOLOGY[5]]}
 # Single-layer Materials supplied the physics packs of the former bacteria genome; Barreling 4
 # and Filtration 2 the Nauvis industry of the former algae line.
 FORMER_PREREQUISITES = {BIOLOGY_1: [BIOCHEMISTRY_1, 'nullius-single-layer-materials'],
@@ -57,10 +83,30 @@ FORMER_PREREQUISITES = {BIOLOGY_1: [BIOCHEMISTRY_1, 'nullius-single-layer-materi
                         ZOOLOGY_2: ['nullius-sensors-4', BIOCHEMISTRY_4],
                         ZOOLOGY_3: ['nullius-genetic-archive-1', 'nullius-checkpoint-cybernetics'],
                         ARCHIVE_1: ['nullius-astronomy', 'nullius-biochemistry-7'],
-                        ARCHIVE_2: ['nullius-evolution-2', 'nullius-optimization-6']}
+                        ARCHIVE_2: ['nullius-evolution-2', 'nullius-optimization-6'],
+                        ECOLOGY[0]: [ZOOLOGY_1, 'nullius-robot-cargo-2', BOTANY_1, 'nullius-experimental-chemistry-2',
+                                     NITROGEN_CHEMISTRY_3, 'nullius-mining-productivity-17', 'nullius-volcanism-2'],
+                        ALGAE_CHECKPOINT: [ECOLOGY[0], BOTANY_2, 'nullius-solar-thermal-power-3'],
+                        ECOLOGY[1]: ['nullius-woodworking', ALGAE_CHECKPOINT, 'nullius-mining-productivity-19'],
+                        OXYGEN_CHECKPOINTS[0]: [ECOLOGY[1], 'nullius-checkpoint-wood'],
+                        ECOLOGY[2]: ['nullius-biochemistry-7', OXYGEN_CHECKPOINTS[0]],
+                        WORM_CHECKPOINT: [ZOOLOGY_3, 'nullius-evolution-1', 'nullius-reconnaissance-3',
+                                          'nullius-checkpoint-cybernetics'],
+                        ECOLOGY[3]: ['nullius-evolution-2', 'nullius-solar-power-3', WORM_CHECKPOINT],
+                        OXYGEN_CHECKPOINTS[1]: [ECOLOGY[3], 'nullius-wildlife-management-1'],
+                        ECOLOGY[4]: [OXYGEN_CHECKPOINTS[1]],
+                        FISH_CHECKPOINT: [ECOLOGY[4]],
+                        OXYGEN_CHECKPOINTS[2]: [ECOLOGY[4], 'nullius-evolution-3'],
+                        ECOLOGY[5]: ['nullius-cybernetics-6', 'nullius-evolution-4', OXYGEN_CHECKPOINTS[2]],
+                        'nullius-checkpoint-arthropod': [ECOLOGY[5]],
+                        'nullius-checkpoint-oxygen': [ECOLOGY[5]]}
 PACKS = {**{name: [BIOCHEMISTRY_PACK, MICROBIOLOGY_PACK] for name in (BIOLOGY_1, BIOLOGY_2, BOTANY_1, ZOOLOGY_1)},
          BOTANY_2: [MICROBIOLOGY_PACK, BOTANY_PACK], ZOOLOGY_2: [MICROBIOLOGY_PACK, NEMATOLOGY_PACK],
-         ZOOLOGY_3: [BOTANY_PACK, 'nullius-dendrology-pack', NEMATOLOGY_PACK, 'nullius-ichthyology-pack']}
+         ZOOLOGY_3: [BOTANY_PACK, 'nullius-dendrology-pack', NEMATOLOGY_PACK, 'nullius-ichthyology-pack'],
+         # Each deployment costs the packs of the lines its research closes.
+         ECOLOGY[0]: [BIOCHEMISTRY_PACK, MICROBIOLOGY_PACK],
+         ECOLOGY[1]: [BIOCHEMISTRY_PACK, MICROBIOLOGY_PACK, BOTANY_PACK],
+         ECOLOGY[2]: [BIOCHEMISTRY_PACK, MICROBIOLOGY_PACK, BOTANY_PACK, NEMATOLOGY_PACK]}
 LINES = {'cyanobacteria': BIOLOGY_2, 'protist': BIOLOGY_2, 'algae': BIOLOGY_2, 'grass': BOTANY_1, 'worm': ZOOLOGY_1,
          'tree': BOTANY_2, 'fish': ZOOLOGY_2, 'arthropod': ZOOLOGY_3}
 LINE_ROLES = ['{}-breeding', '{}-propagation', '{}-screening', 'selected-{}-propagation', '{}-founding']
@@ -113,6 +159,8 @@ RECIPE_UNLOCKS = {
     # The archive spends astronomy packs for more genomes per sequence.
     **{f'nullius-{name}-genome-2': ARCHIVE_1 for name in ['bacteria', 'cyanobacteria', 'protist', 'algae', 'grass']},
     **{f'nullius-{name}-genome-2': ARCHIVE_2 for name in ['worm', 'tree', 'fish', 'arthropod']},
+    **{f'nullius-{name}-drone': ECOLOGY[tier] for tier, name in enumerate(
+        ['algaculture', 'horticulture', 'entomology', 'arboriculture', 'aquaculture', 'husbandry'])},
 }
 
 

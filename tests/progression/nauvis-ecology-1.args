@@ -1,0 +1,12 @@
+@tests/progression/nauvis-boundary.args
+--technology
+nullius-ecology-1
+--require-no-additional-technologies
+--available
+nullius-algae-progenitor
+--available
+nullius-algae-spore
+--available
+nullius-wild-culture
+nullius-algaculture-drone
+nullius-drone-launcher-1

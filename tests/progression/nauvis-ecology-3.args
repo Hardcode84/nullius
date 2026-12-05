@@ -1,0 +1,14 @@
+@tests/progression/nauvis-boundary.args
+--technology
+nullius-ecology-3
+--require-no-additional-technologies
+--available
+nullius-worm-progenitor
+--available
+nullius-worm-egg
+--available
+nullius-grass-seed
+--available
+nullius-wild-culture
+nullius-entomology-drone
+nullius-drone-launcher-1

@@ -13333,14 +13333,11 @@ data:extend({
     unit = {
       count = 30,
       ingredients = {
-        {"nullius-biochemistry-pack", 1}, {"nullius-microbiology-pack", 2},
-        {"nullius-botany-pack", 1}
+        {"nullius-biochemistry-pack", 1}, {"nullius-microbiology-pack", 2}
       },
       time = 600
     },
-    prerequisites = {"nullius-zoology-1", "nullius-robot-cargo-2", "nullius-botany-1",
-      "nullius-experimental-chemistry-2", "nullius-nitrogen-chemistry-3", "nullius-mining-productivity-17",
-      "nullius-volcanism-2"}
+    prerequisites = {"nullius-biology-2", "nullius-orbital-construction"}
   },
   {
     type = "technology",
@@ -13627,12 +13624,11 @@ data:extend({
       count = 60,
       ingredients = {
         {"nullius-biochemistry-pack", 1}, {"nullius-microbiology-pack", 1},
-        {"nullius-botany-pack", 2}, {"nullius-nematology-pack", 1}
+        {"nullius-botany-pack", 2}
       },
       time = 600
     },
-    prerequisites = { "nullius-woodworking", "nullius-checkpoint-algae",
-	    "nullius-mining-productivity-19" }
+    prerequisites = { "nullius-botany-1", "nullius-checkpoint-algae", "nullius-nitrogen-chemistry-3" }
   },
   {
     type = "technology",
@@ -13734,7 +13730,7 @@ data:extend({
       time = 60
     },
     prerequisites = {"nullius-checkpoint-copper-ingot", "nullius-uranium-enrichment",
-	    "nullius-checkpoint-worm", "nullius-personal-storage-3" }
+	    "nullius-checkpoint-worm", "nullius-personal-storage-3", "nullius-evolution-1" }
   },
   {
     type = "technology",
@@ -13895,7 +13891,8 @@ data:extend({
       },
       time = 600
     },
-    prerequisites = { "nullius-genetic-archive-1", "nullius-ecology-3" }
+    prerequisites = { "nullius-genetic-archive-1", "nullius-ecology-3", "nullius-biochemistry-7",
+      "nullius-mining-productivity-19" }
   },
   {
     type = "technology",
@@ -13964,12 +13961,11 @@ data:extend({
       count = 100,
       ingredients = {
         {"nullius-biochemistry-pack", 1}, {"nullius-microbiology-pack", 1},
-        {"nullius-botany-pack", 1}, {"nullius-nematology-pack", 2},
-		{"nullius-ichthyology-pack", 1}
+        {"nullius-botany-pack", 1}, {"nullius-nematology-pack", 2}
       },
       time = 600
     },
-    prerequisites = { "nullius-biochemistry-7", "nullius-checkpoint-oxygen-partial" }
+    prerequisites = { "nullius-zoology-1", "nullius-checkpoint-oxygen-partial" }
   },
   {
     type = "technology",
@@ -14287,8 +14283,8 @@ data:extend({
       },
       time = 600
     },
-    prerequisites = { "nullius-evolution-2", "nullius-solar-power-3",
-	    "nullius-checkpoint-worm" }
+    prerequisites = { "nullius-botany-2", "nullius-checkpoint-worm", "nullius-nitrogen-chemistry-3",
+      "nullius-exploration-3" }
   },
   {
     type = "technology",
@@ -14326,7 +14322,7 @@ data:extend({
       },
       time = 600
     },
-    prerequisites = { "nullius-checkpoint-oxygen-partial-2" }
+    prerequisites = { "nullius-zoology-2", "nullius-checkpoint-oxygen-partial-2", "nullius-exploration-3" }
   },
 
   {
@@ -14523,8 +14519,8 @@ data:extend({
       },
       time = 600
     },
-    prerequisites = { "nullius-cybernetics-6", "nullius-evolution-4",
-	    "nullius-checkpoint-oxygen-partial-3" }
+    prerequisites = { "nullius-zoology-3", "nullius-checkpoint-oxygen-partial-3", "nullius-checkpoint-fish",
+      "nullius-exploration-3", "nullius-construction-robot-3" }
   },
   {
     type = "technology",
@@ -14656,7 +14652,8 @@ data:extend({
       },
       time = 600
     },
-    prerequisites = { "nullius-ecology-4", "nullius-genetic-archive-2", "nullius-optimization-6" }
+    prerequisites = { "nullius-ecology-4", "nullius-genetic-archive-2", "nullius-optimization-6",
+      "nullius-reconnaissance-3", "nullius-solar-power-3" }
   },
   {
     type = "technology",
@@ -14753,7 +14750,7 @@ data:extend({
       },
       time = 600
     },
-    prerequisites = { "nullius-biochemistry-9", "nullius-checkpoint-fish" }
+    prerequisites = { "nullius-biochemistry-9", "nullius-checkpoint-fish", "nullius-wildlife-management-1" }
   },
   {
     type = "technology",
@@ -14826,7 +14823,8 @@ data:extend({
       },
       time = 60
     },
-    prerequisites = {"nullius-checkpoint-oxygen"}
+    prerequisites = {"nullius-checkpoint-oxygen", "nullius-cybernetics-6", "nullius-evolution-4",
+      "nullius-solar-power-3"}
   },
   {
     type = "technology",
@@ -14952,7 +14950,8 @@ data:extend({
       },
       time = 600
     },
-    prerequisites = {"nullius-cybernetics-6", "nullius-parallel-computing-4", "nullius-checkpoint-arthropod"}
+    prerequisites = {"nullius-cybernetics-6", "nullius-parallel-computing-4", "nullius-checkpoint-arthropod",
+      "nullius-evolution-4"}
   },
   {
     type = "technology",
@@ -14980,7 +14979,8 @@ data:extend({
       },
       time = 600
     },
-    prerequisites = {"nullius-ecology-6", "nullius-checkpoint-antimatter"}
+    prerequisites = {"nullius-ecology-6", "nullius-checkpoint-antimatter", "nullius-cybernetics-6",
+      "nullius-evolution-4"}
   },
 
   {
@@ -15007,7 +15007,7 @@ data:extend({
       },
       time = 600
     },
-    prerequisites = { "nullius-checkpoint-arthropod" }
+    prerequisites = { "nullius-checkpoint-arthropod", "nullius-cybernetics-6", "nullius-evolution-4" }
   },
   {
     type = "technology",

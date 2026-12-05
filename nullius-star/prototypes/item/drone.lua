@@ -237,7 +237,7 @@ create_farmer("algaculture", "b", "algae", "algae-spore", 60, "nullius-ecology-1
     ICONPATH .. "algae.png", 1, 1,
     {type = "item", name = "nullius-box-mineral-dust", amount = 10}, 
     {type = "item", name = "nullius-bacteria-barrel", amount = 1})
-create_farmer("horticulture", "c", "grass", "box-grass-seed", 20, "nullius-ecology-2",
+create_farmer("horticulture", "c", "grass", "grass-seed", 100, "nullius-ecology-2",
     ICONPATH .. "grass.png", 1, 1,
     {type = "item", name = "nullius-fertilizer", amount = 20}, 
     {type = "item", name = "nullius-water-barrel", amount = 10}, 

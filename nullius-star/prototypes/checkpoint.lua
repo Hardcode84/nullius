@@ -2506,7 +2506,7 @@ data:extend({
       ingredients = {{"nullius-checkpoint", 1}, {"nullius-physics-pack", 1}},
       time = 1
     },
-    prerequisites = {"nullius-ecology-1", "nullius-botany-2", "nullius-solar-thermal-power-3"},
+    prerequisites = {"nullius-ecology-1"},
     ignore_tech_cost_multiplier = true
   },
   {
@@ -2527,11 +2527,10 @@ data:extend({
     },
     unit = {
       count = 1,
-      ingredients = {{"nullius-checkpoint", 1}, {"nullius-astronomy-pack", 1}},
+      ingredients = {{"nullius-checkpoint", 1}, {"nullius-physics-pack", 1}},
       time = 1
     },
-    prerequisites = {"nullius-zoology-3", "nullius-evolution-1", "nullius-reconnaissance-3",
-      "nullius-checkpoint-cybernetics"},
+    prerequisites = {"nullius-ecology-3"},
     ignore_tech_cost_multiplier = true
   },
   {
@@ -2552,7 +2551,7 @@ data:extend({
     },
     unit = {
       count = 1,
-      ingredients = {{"nullius-checkpoint", 1}, {"nullius-astronomy-pack", 1}},
+      ingredients = {{"nullius-checkpoint", 1}, {"nullius-physics-pack", 1}},
       time = 1
     },
     prerequisites = { "nullius-ecology-5" },
@@ -2576,7 +2575,7 @@ data:extend({
     },
     unit = {
       count = 1,
-      ingredients = {{"nullius-checkpoint", 1}, {"nullius-astronomy-pack", 1}},
+      ingredients = {{"nullius-checkpoint", 1}, {"nullius-physics-pack", 1}},
       time = 1
     },
     prerequisites = { "nullius-ecology-6" },
@@ -2595,7 +2594,7 @@ data:extend({
       ingredients = {{"nullius-checkpoint", 1}, {"nullius-physics-pack", 1}},
       time = 1
     },
-    prerequisites = {"nullius-ecology-2", "nullius-checkpoint-wood"},
+    prerequisites = {"nullius-ecology-2"},
     ignore_tech_cost_multiplier = true
   },
   {
@@ -2608,10 +2607,10 @@ data:extend({
     order = "nullius-yg",
     unit = {
       count = 1,
-      ingredients = {{"nullius-checkpoint", 1}, {"nullius-astronomy-pack", 1}},
+      ingredients = {{"nullius-checkpoint", 1}, {"nullius-physics-pack", 1}},
       time = 1
     },
-    prerequisites = { "nullius-ecology-4", "nullius-wildlife-management-1" },
+    prerequisites = { "nullius-ecology-4" },
     ignore_tech_cost_multiplier = true
   },
   {
@@ -2624,10 +2623,10 @@ data:extend({
     order = "nullius-yg",
     unit = {
       count = 1,
-      ingredients = {{"nullius-checkpoint", 1}, {"nullius-astronomy-pack", 1}},
+      ingredients = {{"nullius-checkpoint", 1}, {"nullius-physics-pack", 1}},
       time = 1
     },
-    prerequisites = {"nullius-ecology-5", "nullius-evolution-3"},
+    prerequisites = {"nullius-ecology-5"},
     ignore_tech_cost_multiplier = true
   },
   {
@@ -2639,7 +2638,7 @@ data:extend({
     order = "nullius-yg",
     unit = {
       count = 1,
-      ingredients = {{"nullius-checkpoint", 1}, {"nullius-astronomy-pack", 1}},
+      ingredients = {{"nullius-checkpoint", 1}, {"nullius-physics-pack", 1}},
       time = 1
     },
     prerequisites = {"nullius-ecology-6"},
