@@ -573,10 +573,14 @@ local function line_roles(spec)
     results({{name, 4, FOUNDED}}))
 end
 -- The microbial lines descend from the bacteria genome; each progenitor takes engineered
--- bacteria as its living chassis.
+-- bacteria as its living chassis. Genetic Archive 1 in technology.lua unlocks the archive
+-- recipe, which spends an astronomy pack for a second genome.
 local function engineered(name)
   recipe(biology_2, name .. "-genome", "nanotechnology", 20,
     {{"bacteria-genome", 1}, {"nucleotides", 10}}, {{name .. "-genome", 1}, {"wastewater", 4}})
+  local archive = recipe(nil, name .. "-genome-2", "nanotechnology", 30,
+    {{"bacteria-genome", 1}, {"nucleotides", 16}, {"astronomy-pack", 1}}, {{name .. "-genome", 2}, {"wastewater", 6}})
+  archive.localised_name = {"", {"item-name.nullius-" .. name .. "-genome"}, " ", tostring(2)}
   recipe(biology_2, name .. "-progenitor", "nanotechnology", 60,
     {{name .. "-genome", 1}, {"bacteria", 1}, {"protocell", 4}, {"amino-acids", 2}, {"sugar", 1}},
     {{name .. "-progenitor", 1}})

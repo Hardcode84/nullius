@@ -29,6 +29,8 @@ BIOCHEMISTRY_6 = 'nullius-biochemistry-6'
 NEMATOLOGY_PACK = 'nullius-nematology-pack'
 ZOOLOGY_3 = 'nullius-zoology-3'
 BIOCHEMISTRY_8 = 'nullius-biochemistry-8'
+ARCHIVE_1 = 'nullius-genetic-archive-1'
+ARCHIVE_2 = 'nullius-genetic-archive-2'
 BIOCHEMISTRY_PACK = 'nullius-biochemistry-pack'
 MICROBIOLOGY_PACK = 'nullius-microbiology-pack'
 # Energy Storage 4 keeps Biology 2's former industrial closure in Biochemistry 2, which adds
@@ -40,7 +42,9 @@ PREREQUISITES = {BIOLOGY_1: [BIOCHEMISTRY_1, NANOTECHNOLOGY_1],
                  ZOOLOGY_1: [BIOLOGY_2],
                  BOTANY_2: [BOTANY_1, 'nullius-physics'],
                  ZOOLOGY_2: [ZOOLOGY_1, 'nullius-physics'],
-                 ZOOLOGY_3: [BOTANY_2, ZOOLOGY_2]}
+                 ZOOLOGY_3: [BOTANY_2, ZOOLOGY_2],
+                 ARCHIVE_1: ['nullius-gleba-radio-astronomy', ZOOLOGY_3],
+                 ARCHIVE_2: [ARCHIVE_1, 'nullius-evolution-2']}
 # Single-layer Materials supplied the physics packs of the former bacteria genome; Barreling 4
 # and Filtration 2 the Nauvis industry of the former algae line.
 FORMER_PREREQUISITES = {BIOLOGY_1: [BIOCHEMISTRY_1, 'nullius-single-layer-materials'],
@@ -51,7 +55,9 @@ FORMER_PREREQUISITES = {BIOLOGY_1: [BIOCHEMISTRY_1, 'nullius-single-layer-materi
                         BOTANY_2: [ZOOLOGY_1, 'nullius-solar-thermal-power-3', BOTANY_1, 'nullius-nitrogen-chemistry-3',
                                    'nullius-mining-productivity-17'],
                         ZOOLOGY_2: ['nullius-sensors-4', BIOCHEMISTRY_4],
-                        ZOOLOGY_3: ['nullius-genetic-archive-1', 'nullius-checkpoint-cybernetics']}
+                        ZOOLOGY_3: ['nullius-genetic-archive-1', 'nullius-checkpoint-cybernetics'],
+                        ARCHIVE_1: ['nullius-astronomy', 'nullius-biochemistry-7'],
+                        ARCHIVE_2: ['nullius-evolution-2', 'nullius-optimization-6']}
 PACKS = {**{name: [BIOCHEMISTRY_PACK, MICROBIOLOGY_PACK] for name in (BIOLOGY_1, BIOLOGY_2, BOTANY_1, ZOOLOGY_1)},
          BOTANY_2: [MICROBIOLOGY_PACK, BOTANY_PACK], ZOOLOGY_2: [MICROBIOLOGY_PACK, NEMATOLOGY_PACK],
          ZOOLOGY_3: [BOTANY_PACK, 'nullius-dendrology-pack', NEMATOLOGY_PACK, 'nullius-ichthyology-pack']}
@@ -104,6 +110,9 @@ RECIPE_UNLOCKS = {
     # Arthropod and egg disposal run in the third crusher.
     **{'nullius-' + name: BIOCHEMISTRY_8 for name in [
         'arthropod-disposal', 'boxed-arthropod-disposal', 'arthropod-egg-disposal']},
+    # The archive spends astronomy packs for more genomes per sequence.
+    **{f'nullius-{name}-genome-2': ARCHIVE_1 for name in ['bacteria', 'cyanobacteria', 'protist', 'algae', 'grass']},
+    **{f'nullius-{name}-genome-2': ARCHIVE_2 for name in ['worm', 'tree', 'fish', 'arthropod']},
 }
 
 

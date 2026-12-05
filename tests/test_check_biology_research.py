@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from check_biology_research import (BIOCHEMISTRY_1, BIOCHEMISTRY_2, BIOCHEMISTRY_3, BIOCHEMISTRY_4, BIOCHEMISTRY_5,
+from check_biology_research import (ARCHIVE_1, ARCHIVE_2, BIOCHEMISTRY_1, BIOCHEMISTRY_2, BIOCHEMISTRY_3, BIOCHEMISTRY_4, BIOCHEMISTRY_5,
                                     BIOCHEMISTRY_6, BIOCHEMISTRY_8, ZOOLOGY_2, ZOOLOGY_3,
                                     BIOLOGY_1, BIOLOGY_2, BOTANY_1, BOTANY_2, FORMER_PREREQUISITES, NANOTECHNOLOGY_1,
                                     PACKS, PREREQUISITES, RECIPE_UNLOCKS, STRAIN_ISOLATION, STRAIN_SELECTION, ZOOLOGY_1,
@@ -18,7 +18,8 @@ MINING = 'nullius-mining-productivity-17'
 VOLCANISM = 'nullius-volcanism-2'
 SOLAR = 'nullius-solar-thermal-power-3'
 SENSORS = 'nullius-sensors-4'
-ARCHIVE = 'nullius-genetic-archive-1'
+BIOCHEMISTRY_7 = 'nullius-biochemistry-7'
+ASTRONOMY = 'nullius-astronomy'
 CYBERNETICS = 'nullius-checkpoint-cybernetics'
 
 
@@ -26,7 +27,7 @@ def tree():
     # Energy Storage 4 carries the former industrial closure into Biochemistry 2; Nitrogen
     # Chemistry 3 keeps Barreling 4 directly; Biochemistry 3 keeps Botany 1's former
     # prerequisites directly, Biochemistry 4 Zoology 1's, Biochemistry 5 Botany 2's and
-    # Biochemistry 6 Zoology 2's and Biochemistry 8 Zoology 3's.
+    # Biochemistry 6 Zoology 2's and Biochemistry 8 Zoology 3's and Genetic Archive 1's.
     parents = {BIOCHEMISTRY_1: [], NANOTECHNOLOGY_1: [], SINGLE_LAYER: [NANOTECHNOLOGY_1],
                FILTRATION: [SINGLE_LAYER], BARRELING: [], STRAIN_ISOLATION: [BIOCHEMISTRY_1],
                STRAIN_SELECTION: [STRAIN_ISOLATION], 'nullius-energy-storage-4': [FILTRATION, BARRELING],
@@ -34,8 +35,9 @@ def tree():
                MINING: [], VOLCANISM: [], BIOCHEMISTRY_3: [BOTANY_1, BIOCHEMISTRY_2, NITROGEN, MINING],
                BIOCHEMISTRY_4: [BIOCHEMISTRY_3, ZOOLOGY_1, VOLCANISM], 'nullius-physics': [], SOLAR: [],
                BIOCHEMISTRY_5: [BIOCHEMISTRY_4, BOTANY_2, SOLAR], SENSORS: [],
-               BIOCHEMISTRY_6: [BIOCHEMISTRY_5, ZOOLOGY_2, SENSORS], ARCHIVE: [], CYBERNETICS: [],
-               BIOCHEMISTRY_8: [ZOOLOGY_3, ARCHIVE, CYBERNETICS]}
+               BIOCHEMISTRY_6: [BIOCHEMISTRY_5, ZOOLOGY_2, SENSORS], CYBERNETICS: [], ASTRONOMY: [],
+               'nullius-gleba-radio-astronomy': [ASTRONOMY], BIOCHEMISTRY_7: [], 'nullius-evolution-2': [],
+               'nullius-optimization-6': [], BIOCHEMISTRY_8: [ZOOLOGY_3, ARCHIVE_1, CYBERNETICS, BIOCHEMISTRY_7]}
     technologies = {name: {'name': name, 'prerequisites': list(prerequisites), 'effects': [],
                            'unit': {'count': 1, 'time': 1, 'ingredients': [[pack, 1] for pack in PACKS.get(name, [])]}}
                     for name, prerequisites in parents.items()}
@@ -114,6 +116,18 @@ class BiologyResearchTest(unittest.TestCase):
         self.assertIn(f'nullius-algae-spore: expected {BIOCHEMISTRY_2}, found {sorted([BIOCHEMISTRY_2, BIOLOGY_2])}',
                       violations(technologies))
 
+
+    def test_biochemistry_8_losing_archive_1_former_prerequisite_is_rejected(self):
+        technologies = tree()
+        technologies[BIOCHEMISTRY_8]['prerequisites'] = [ZOOLOGY_3, ARCHIVE_1, CYBERNETICS]
+        lost = f"{BIOCHEMISTRY_8} closure: lost {[BIOCHEMISTRY_7]}, gained "
+        self.assertTrue(any(found.startswith(lost) for found in violations(technologies)))
+
+    def test_archive_genome_at_former_research_is_rejected(self):
+        technologies = tree()
+        technologies[ARCHIVE_1]['effects'].append({'type': 'unlock-recipe', 'recipe': 'nullius-worm-genome-2'})
+        self.assertIn(f'nullius-worm-genome-2: expected {ARCHIVE_2}, found {sorted([ARCHIVE_1, ARCHIVE_2])}',
+                      violations(technologies))
 
 if __name__ == '__main__':
     unittest.main()

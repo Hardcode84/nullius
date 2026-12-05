@@ -461,6 +461,20 @@ Boxed parity: arthropod stock, selected arthropods and eggs have no boxed item, 
 
 The recording recipes required only the planet's magnetic field and a non-zero pressure. Gleba's magnetic field equals Vulcanus's, so either planet could have made the other's recording. Each recording now also requires its planet's exact pressure.
 
+## Genetic archives
+
+`gleba-genetic-archive-1` (61 assertions, tick 3,090) and `gleba-genetic-archive-2` (49 assertions, tick 4,290), Factorio 2.1.25: every archive recipe is locked before its research and open after it, and each makes its declared genomes and wastewater once in a nutrient nanofabricator on Gleba.
+
+| Check | Result |
+|---|---|
+| `gleba-genetic-archive-1.args` | Bacteria, cyanobacteria, protist, algae and grass archive genomes close on the Gleba boundary at Genetic Archive 1 without electricity. At Zoology 3 they require Genetic Archive 1 |
+| `gleba-genetic-archive-2.args` | Worm, tree, fish and arthropod archive genomes close on the Gleba boundary at Genetic Archive 2 without electricity. At Genetic Archive 1 they require Evolution 1, Evolution 2 and Genetic Archive 2 |
+| `nauvis-genetic-archive-1.args` | With one barrel of engineered bacteria imported and wild culture forbidden, every Genetic Archive 1 genome closes on Nauvis. Without the import the bacteria and algae archive genomes do not resolve. At Zoology 3 they require Genetic Archive 1 and Gleba Radio Astronomy |
+| `nauvis-genetic-archive-2.args` | With the same import, engineered bacteria propagation and every Genetic Archive 2 genome close on Nauvis without wild culture |
+| `check_biology_research.py` | Genetic Archive 1 requires Gleba Radio Astronomy and Zoology 3 instead of Astronomy and Biochemistry 7; Genetic Archive 2 requires Genetic Archive 1 and Evolution 2 instead of Evolution 2 and Optimization 6. Biochemistry 8 keeps Biochemistry 7, and Evolution 3 keeps Optimization 6. Every dependent keeps its former closure |
+
+Cyanobacteria, protists and arthropods had no archive genome; each now has one.
+
 ## Bioreactors
 
 `bioreactor-modes`, Factorio 2.1.24 (71 assertions, tick 900):

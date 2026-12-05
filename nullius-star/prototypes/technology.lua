@@ -12826,6 +12826,14 @@ data:extend({
     effects = {
       {
         type = "unlock-recipe",
+        recipe = "nullius-cyanobacteria-genome-2"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-protist-genome-2"
+      },
+      {
+        type = "unlock-recipe",
         recipe = "nullius-bacteria-genome-2"
       },
 	  {
@@ -12847,7 +12855,7 @@ data:extend({
       },
       time = 60
     },
-    prerequisites = { "nullius-astronomy", "nullius-biochemistry-7" },
+    prerequisites = { "nullius-gleba-radio-astronomy", "nullius-zoology-3" },
     essential = true
   },
   {
@@ -12868,6 +12876,10 @@ data:extend({
 	  }
 	},
     effects = {
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-arthropod-genome-2"
+      },
       {
         type = "unlock-recipe",
         recipe = "nullius-worm-genome-2"
@@ -12891,7 +12903,7 @@ data:extend({
       },
       time = 60
     },
-    prerequisites = { "nullius-evolution-2", "nullius-optimization-6" },
+    prerequisites = { "nullius-genetic-archive-1", "nullius-evolution-2" },
     essential = true
   },
   {
@@ -14644,7 +14656,7 @@ data:extend({
       },
       time = 600
     },
-    prerequisites = { "nullius-ecology-4", "nullius-genetic-archive-2" }
+    prerequisites = { "nullius-ecology-4", "nullius-genetic-archive-2", "nullius-optimization-6" }
   },
   {
     type = "technology",
@@ -14917,7 +14929,7 @@ data:extend({
       time = 600
     },
     prerequisites = { "nullius-zoology-3", "nullius-carbon-sequestration-3", "nullius-genetic-archive-1",
-      "nullius-checkpoint-cybernetics" }
+      "nullius-checkpoint-cybernetics", "nullius-biochemistry-7" }
   },
   {
     type = "technology",

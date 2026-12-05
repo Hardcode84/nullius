@@ -4292,6 +4292,49 @@ extend_biology_prototypes({
   },
   {
     type = "recipe",
+    name = "nullius-arthropod-genome-2",
+    localised_name = {"", {"item-name.nullius-arthropod-genome"}, " ", tostring(2)},
+	  icons = {
+      {
+		    icon = "__base__/graphics/icons/small-biter.png",
+        icon_size = 64,
+		    scale = 0.5
+      },
+      {
+        icon = ICONPATH .. "genome.png",
+        icon_size = 64,
+        scale = 0.4,
+        shift = {-3, 2}
+      },
+	    {
+        icon = "__base__/graphics/icons/military-science-pack.png",
+        icon_size = 64,
+		    scale = 0.3,
+        shift = {9, -8},
+        tint = {0.75, 0.72, 0.78}
+      }
+    },
+    enabled = false,
+	  show_amount_in_title = false,
+    always_show_products = true,
+    hide_from_signal_gui = false,
+    categories = {"nanotechnology"},
+	  order = "nullius-bc",
+	  energy_required = 50,
+    ingredients = {
+      {type="fluid", name="nullius-nucleotides", amount=10, fluidbox_index=1},
+      {type="item", name="nullius-worm-genome", amount=1},
+      {type="item", name="nullius-physics-pack", amount=2},
+      {type="item", name="nullius-astronomy-pack", amount=1}
+    },
+    results = {
+      {type="item", name="nullius-arthropod-genome", amount=1},
+      {type="fluid", name="nullius-wastewater", amount=5}
+    },
+    main_product = "nullius-arthropod-genome"
+  },
+  {
+    type = "recipe",
     name = "nullius-arthropod-progenitor",
 	  localised_name = {"", {"item-name.nullius-arthropod-progenitor"}, " ", tostring(1)},
     enabled = false,
