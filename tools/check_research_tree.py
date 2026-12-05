@@ -32,6 +32,9 @@ Violations:
     and no research in the closure unlocks that counterpart. Packaging recipes,
     which box finished items, are not counterparts. Loose planet variants may
     precede their ordinary counterparts; bulk production never does.
+  productive_reversals: a recipe takes exactly what another makes and makes
+    what it takes, and either admits productivity, so cycling them duplicates
+    their products.
   bulk_bypasses: research unlocks a bulk recipe without reaching research that
     unlocks an ordinary recipe with the same bill. Unboxing every boxed item by
     its unboxing recipe, the two take and make the same items in proportion and
@@ -327,6 +330,24 @@ def bulk_bypasses(tree):
     return rows
 
 
+def productive(recipe):
+    return recipe.get('allow_productivity', False) and recipe.get('maximum_productivity') != 0
+
+
+def productive_reversals(recipes):
+    """Return recipe pairs that undo each other where either admits productivity."""
+    by_sides = defaultdict(list)
+    for name, recipe in sorted(recipes.items()):
+        taken = frozenset(entry['name'] for entry in recipe.get('ingredients') or [])
+        made = frozenset(entry['name'] for entry in prereqs.recipe_results(recipe))
+        if taken and made and not recipe.get('hidden'):
+            by_sides[taken, made].append(name)
+    return [{'recipe': name, 'reverse': reverse}
+            for (taken, made), names in sorted(by_sides.items(), key=lambda item: item[1])
+            for name in names for reverse in by_sides.get((made, taken), [])
+            if name < reverse and (productive(recipes[name]) or productive(recipes[reverse]))]
+
+
 def violations(data):
     tree = Tree(data)
     technologies = tree.all
@@ -361,6 +382,7 @@ def violations(data):
         'planet_unlocks': planet_unlocks(tree),
         'planet_boxed_bypasses': planet_boxed_bypasses(tree),
         'bulk_bypasses': bulk_bypasses(tree),
+        'productive_reversals': productive_reversals(tree.recipes),
     }
 
 

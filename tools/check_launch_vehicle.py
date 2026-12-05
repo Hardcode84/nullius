@@ -43,8 +43,7 @@ def material_cost(data, arguments, local_raw, *, mineral_boundary=False):
     args = prereqs.parse_arguments(['@' + str(arguments)])
     quantities = dict(args.targets)
     args.targets = list(quantities)
-    if args.fuel and args.fuel not in args.targets:
-        args.targets.append(args.fuel)
+    args.targets += [fuel for fuel in args.fuel if fuel not in args.targets]
     report = prereqs.analyze(data, args)
     if report['unresolved'] or report['required_technologies']:
         raise prereqs.TestFailure(f'Unclosed launch cost boundary: {arguments}')

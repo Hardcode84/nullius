@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "burner_fuel": "nullius-nutrient-goop",
+  "entrance_technologies": [
+    "nullius-biogeochemistry",
+    "nullius-zoology-2"
+  ],
+  "science_rates_per_minute": [
+    10
+  ],
+  "uncertain_outputs": "guaranteed",
+  "raw": [],
+  "prime_stock": {
+    "nullius-nutrient-goop": 20,
+    "nullius-wild-culture": 1
+  },
+  "solid_discard": [],
+  "wreck_machines": {},
+  "lab": "nullius-biology-lab-nutrient",
+  "assumptions": {
+    "objective": "Minimize active process-machine seconds with all eligible alternative recipes and co-products.",
+    "rates": "One fish line delivering ichthyology packs at the configured rate.",
+    "raw": "Gleba rock and mat samples mined by nutrient small miners at full yield.",
+    "fuel": "Every nutrient machine and miner burns goop that the plan makes; each burned goop returns digestate, which must leave through a recipe.",
+    "uncertainty": "Algae, worm and fish propagation and sulfate reducer enrichment count at their expected returns, as the breeding contracts price the lines; every other chance output counts as zero. Enrichment is the only route to Gleba limestone, which the first fish progenitor needs; the steady line then propagates its own stock.",
+    "productivity": "Native machine effects included. No modules, beacons, or technology productivity bonus.",
+    "research": "Research up to Zoology 2 is complete; the plan prices production only.",
+    "discard": "Surplus gases leave through Venting 1 chimneys and surplus liquids through outfalls. No solid is discarded: overgrowth strain, which spoils into itself, is sterilized in the contract's furnaces."
+  },
+  "stages": [
+    {
+      "name": "ichthyology",
+      "contract": "tests/progression/gleba-zoology-2.args",
+      "extra_machines": [
+        "nullius-chimney-1",
+        "nullius-outfall-1",
+        "nullius-small-miner-1-nutrient"
+      ],
+      "products": {
+        "nullius-ichthyology-pack": 1
+      },
+      "research_roots": [
+        "nullius-zoology-2"
+      ]
+    }
+  ],
+  "extractors": {
+    "nullius-gleba-rock": {
+      "machine": "nullius-small-miner-1-nutrient",
+      "resource": "nullius-gleba-rock",
+      "yield_fraction": 1
+    },
+    "nullius-mat-sample": {
+      "machine": "nullius-small-miner-1-nutrient",
+      "resource": "nullius-microbial-mat",
+      "yield_fraction": 1
+    }
+  },
+  "expected_recipes": [
+    "nullius-algae-propagation",
+    "nullius-fish-propagation",
+    "nullius-sulfate-reducer-enrichment",
+    "nullius-worm-propagation"
+  ]
+}

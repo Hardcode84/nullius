@@ -133,6 +133,8 @@ def heat_output(data, machine, seconds, contract):
         return 0
     if machine["name"] == "nullius-boxer-pneumatic":
         return 0
+    if contract is None:
+        raise TestFailure(f"pneumatic executor {machine['name']} requires a heat_controller")
     box = machine["collision_box"]
     half = max(abs(box[0][0]), abs(box[0][1]))
     size = "small" if half <= .8 else "medium" if half <= 1.4 else "medium2" if half <= 1.9 else "large"
@@ -143,6 +145,43 @@ def heat_output(data, machine, seconds, contract):
     generated_watts = delta * specific * 60 / contract["NUM_BUCKETS"]
     transfer = prereqs.parse_energy(buffer["max_transfer"], "W")
     return min(generated_watts, transfer) * seconds / 1e6
+
+
+def energy_fuel(data, boundary, machine, joules):
+    """Return the flows of the fuel a machine burns for joules of work, the fluid fuel
+    amount, and the burner fuel amounts by item.
+
+    Electric machines draw on the declared grid. Fluid-burning machines burn the
+    declared fluid fuel. Burners burn the declared burner fuel and, with a burnt
+    slot, return one burnt result per item burned. Heat is the caller's flow.
+    """
+    source = machine.get("energy_source", {})
+    kind = source.get("type")
+    if kind == "void":
+        return {}, 0, {}
+    if kind == "electric":
+        if not boundary.get("electric_grid"):
+            raise TestFailure(f"electric executor {machine['name']} requires an explicit supplied electric_grid")
+        return {}, 0, {}
+    if kind == "fluid":
+        name = boundary.get("fuel")
+        if not name or not source.get("burns_fluid") or source.get("fluid_box", {}).get("filter", name) != name:
+            raise TestFailure(f"unsupported fluid fuel contract: {machine['name']}")
+        fuel = joules / source.get("effectivity", 1) / prereqs.parse_energy(data["fluid"][name]["fuel_value"], "J")
+        return {name: -fuel}, fuel, {}
+    if kind == "burner":
+        name = boundary.get("burner_fuel")
+        if not name:
+            raise TestFailure(f"burner executor {machine['name']} requires a declared burner_fuel")
+        item = data["item"][name]
+        if not set(item.get("fuel_categories") or ["chemical"]) & set(source.get("fuel_categories") or ["chemical"]):
+            raise TestFailure(f"burner executor {machine['name']} cannot burn {name}")
+        fuel = joules / source.get("effectivity", 1) / prereqs.parse_energy(item["fuel_value"], "J")
+        flows = {name: -fuel}
+        if source.get("burnt_inventory_size") and item.get("burnt_result"):
+            flows[item["burnt_result"]] = fuel
+        return flows, 0, {name: fuel}
+    raise TestFailure(f"unsupported energy source {kind}: {machine['name']}")
 
 
 def available_technologies(data, boundary):
@@ -191,8 +230,6 @@ def recipe_catalog(data, boundary):
             raise TestFailure(f"executor surface restriction: {name}")
         machines.append((kind, machine))
     heat_contract = boundary["heat_contract"]
-    fuel_name = boundary["fuel"]
-    fuel_value = prereqs.parse_energy(data["fluid"][fuel_name]["fuel_value"], "J")
     for name, recipe in sorted(data["recipe"].items()):
         if name in excluded_names:
             excluded["configured"].append(name)
@@ -219,10 +256,8 @@ def recipe_catalog(data, boundary):
             category = sorted(categories.intersection(machine["crafting_categories"]))[0]
             source = machine.get("energy_source", {})
             source_type = source.get("type")
-            if source_type not in ("void", "fluid", "heat", "electric"):
-                raise TestFailure(f"unsupported energy source {source_type}: {machine['name']}")
-            if source_type == "electric" and not boundary.get("electric_grid"):
-                raise TestFailure("electric executor requires an explicit supplied electric_grid")
+            if source_type == "heat" and heat_contract is None:
+                raise TestFailure(f"heat executor {machine['name']} requires a heat_controller")
             effects = machine.get("effect_receiver", {}).get("base_effect", {})
             speed = machine["crafting_speed"] * (1 + effects.get("speed", 0))
             seconds = recipe.get("energy_required", 0.5) / speed
@@ -244,13 +279,13 @@ def recipe_catalog(data, boundary):
                     uncertain.append(product)
                 bonus = max(0, quantity - product.get("ignored_by_productivity", 0)) * productivity
                 flows[product["name"]] += quantity + bonus
-            fuel = 0
-            if source_type == "fluid":
-                if source.get("fluid_box", {}).get("filter", fuel_name) != fuel_name or not source.get("burns_fluid"):
-                    raise TestFailure(f"unsupported fluid fuel contract: {machine['name']}")
-                fuel = joules / source.get("effectivity", 1) / fuel_value
-                flows[fuel_name] -= fuel
-                inputs[fuel_name] = inputs.get(fuel_name, 0) + fuel
+            fuel, burner_fuel = 0, {}
+            if source_type != "heat":
+                fuel_flows, fuel, burner_fuel = energy_fuel(data, boundary, machine, joules)
+                for fuel_name, quantity in fuel_flows.items():
+                    flows[fuel_name] += quantity
+                    if quantity < 0:
+                        inputs[fuel_name] = inputs.get(fuel_name, 0) - quantity
             drain = prereqs.parse_energy(source.get("drain", "0W"), "W")
             if drain and source_type != "electric":
                 raise TestFailure(f"idle drain needs installed-count model: {machine['name']}")
@@ -263,7 +298,8 @@ def recipe_catalog(data, boundary):
                             "category": category, "seconds": seconds, "flows": dict(flows), "inputs": inputs,
                             "validation_ingredients": recipe.get("ingredients", []),
                             "validation_outputs": prereqs.recipe_results(recipe),
-                            "joules": joules, "energy_type": source_type, "electric_priority": source.get("usage_priority"), "fuel": fuel, "drain_watts": drain,
+                            "joules": joules, "energy_type": source_type, "electric_priority": source.get("usage_priority"), "fuel": fuel,
+                            "burner_fuel": burner_fuel, "drain_watts": drain,
                             "heat_minimum": source.get("min_working_temperature") if source_type == "heat" else None,
                             "generated_heat_mj": generated_heat, "native_productivity": productivity, "uncertain_outputs": uncertain,
                             "unlock_technologies": [] if recipe.get("enabled", True) else sorted(t for t in technologies if any(
@@ -280,23 +316,14 @@ def recipe_catalog(data, boundary):
         seconds = resource["minable"]["mining_time"] / machine["mining_speed"]
         joules = seconds * prereqs.parse_energy(machine["energy_usage"], "W")
         source = machine["energy_source"]
-        if source["type"] == "electric":
-            if not boundary.get("electric_grid"):
-                raise TestFailure("electric extractor requires an explicit supplied electric_grid")
-            fuel = 0
-        elif source["type"] == "fluid" and source.get("burns_fluid"):
-            if source.get("fluid_box", {}).get("filter", fuel_name) != fuel_name:
-                raise TestFailure("extractor rejects the declared fluid fuel")
-            fuel = joules / source.get("effectivity", 1) / fuel_value
-        else:
+        if source["type"] == "heat":
             raise TestFailure("unsupported extractor energy source")
+        fuel_flows, fuel, burner_fuel = energy_fuel(data, boundary, machine, joules)
         if resource["minable"].get("required_fluid"):
             raise TestFailure("extractor mining fluid needs an explicit input model")
         natural = "@resource:" + spec["resource"]
-        inputs = {natural: 1}
-        if fuel:
-            inputs[fuel_name] = fuel
-        flows = {name: -amount for name, amount in inputs.items()}
+        inputs = {natural: 1, **{name: -quantity for name, quantity in fuel_flows.items() if quantity < 0}}
+        flows = {natural: -1, **fuel_flows}
         products = prereqs.minable_results(resource)
         if product not in {output["name"] for output in products if prereqs.possible_product(output)}:
             raise TestFailure(f"resource does not yield {product}")
@@ -304,27 +331,29 @@ def recipe_catalog(data, boundary):
             name = output["name"]
             flows[name] = flows.get(name, 0) + amount(output, "exact") * yield_factor
         generated_heat = heat_output(data, machine, seconds, heat_contract)
-        flows["@heat:" + str(heat_contract["MAX_HEAT"])] = generated_heat
+        if generated_heat:
+            flows["@heat:" + str(heat_contract["MAX_HEAT"])] = generated_heat
         catalog.append({"recipe": "<mine:" + spec["resource"] + ">", "machine": machine["name"],
                         "item": place_item(data, machine), "seconds": seconds, "flows": flows,
                         "inputs": inputs, "joules": joules, "energy_type": source["type"], "electric_priority": source.get("usage_priority"), "fuel": fuel,
+                        "burner_fuel": burner_fuel,
                         "drain_watts": prereqs.parse_energy(source.get("drain", "0W"), "W"),
                         "generated_heat_mj": generated_heat, "native_productivity": 0,
                         "uncertain_outputs": [], "unlock_technologies": []})
     heat_names = {name for recipe in catalog for name in recipe["flows"] if name.startswith("@heat:")}
-    supply = "@heat:" + str(heat_contract["MAX_HEAT"])
+    supply = heat_contract and "@heat:" + str(heat_contract["MAX_HEAT"])
     for name in sorted(heat_names):
         if name != supply and float(name.split(":")[1]) < heat_contract["MAX_HEAT"]:
             catalog.append({"recipe": "<heat-delivery:" + name + ">", "machine": None, "item": None,
                             "seconds": 0, "flows": {supply: -1, name: 1}, "inputs": {},
-                            "joules": 0, "energy_type": "heat-transfer", "fuel": 0,
+                            "joules": 0, "energy_type": "heat-transfer", "fuel": 0, "burner_fuel": {},
                             "native_productivity": 0, "uncertain_outputs": [], "unlock_technologies": []})
     for name, item in data.get("item", {}).items():
         if item.get("spoil_result"):
             catalog.append({"recipe": "<spoil:" + name + ">", "machine": None, "item": None,
                             "seconds": 0, "residence_seconds": item["spoil_ticks"] / 60,
                             "flows": {name: -1, item["spoil_result"]: 1}, "inputs": {name: 1},
-                            "joules": 0, "energy_type": "spoil", "fuel": 0,
+                            "joules": 0, "energy_type": "spoil", "fuel": 0, "burner_fuel": {},
                             "native_productivity": 0, "uncertain_outputs": [], "unlock_technologies": []})
     return catalog, dict(excluded), technologies
 
@@ -385,6 +414,7 @@ def size_factory(solution):
     heat = defaultdict(float)
     electric_by_priority = defaultdict(float)
     gas = 0
+    burner_fuel = defaultdict(float)
     electric_active = electric_drain = 0
     items = defaultdict(int)
     uncertain = []
@@ -405,6 +435,8 @@ def size_factory(solution):
                                    "cycles_per_minute": row["cycles_per_minute"]})
         items[row["item"]] += count
         gas += row["fuel"] * row["cycles_per_minute"]
+        for name, quantity in row["burner_fuel"].items():
+            burner_fuel[name] += quantity * row["cycles_per_minute"]
         if row["energy_type"] == "electric":
             active_mw = row["joules"] * row["cycles_per_minute"] / 60 / 1e6
             drain_mw = count * row.get("drain_watts", 0) / 1e6
@@ -419,6 +451,7 @@ def size_factory(solution):
             (expected if row.get("expected_outputs") else uncertain).append(row["recipe"])
     return {"process_machines": sum(m["count"] for m in machines.values()),
             "machines": dict(machines), "placement_items": dict(items), "fuel_per_minute": gas,
+            "burner_fuel_per_minute": dict(burner_fuel),
             "electric_active_mw": electric_active, "electric_drain_mw": electric_drain,
             "electric_grid_mw": electric_active + electric_drain,
             "electric_mw_by_priority": dict(electric_by_priority),
@@ -470,13 +503,14 @@ def boundary_from_config(data, config, stage):
             "allow_all_pre_physics": stage.get("allow_all_pre_physics", False),
             "unavailable_science": stage.get("unavailable_science", config.get("unavailable_science", [])),
             "surface": prereqs.resolve_surface(data, stage.get("surface", dict(args.surface_property))),
-            "fuel": config["fuel"], "machines": sorted(stage.get("machines", machines)),
+            "fuel": config.get("fuel"), "burner_fuel": config.get("burner_fuel"),
+            "machines": sorted(stage.get("machines", machines)),
             "electric_grid": config.get("electric_grid", False),
             "forbid_categories": args.forbid_category,
             "excluded_recipes": stage.get("excluded_recipes", []),
             "uncertain_outputs": config["uncertain_outputs"],
             "expected_recipes": config.get("expected_recipes", []),
-            "heat_contract": read_heat_contract(ROOT / config["heat_controller"]),
+            "heat_contract": read_heat_contract(ROOT / config["heat_controller"]) if "heat_controller" in config else None,
             "extractors": config["extractors"]}
 
 
@@ -567,7 +601,8 @@ def analyze_stage(data, config, stage):
     discard = list(config["solid_discard"])
     if set(discard) - set(data.get("item", {})):
         raise TestFailure("solid_discard must name resolved solid items")
-    discard += ["@heat:" + str(boundary["heat_contract"]["MAX_HEAT"])]
+    if boundary["heat_contract"]:
+        discard += ["@heat:" + str(boundary["heat_contract"]["MAX_HEAT"])]
     # Exclude seedless material loops before the flow solve.
     catalog = [row for row in catalog if set(row["inputs"]) <= reachable]
     # Fluid waste requires an actual void recipe and compatible executor.
@@ -584,15 +619,13 @@ def analyze_stage(data, config, stage):
                 count = schedule["lab_count"]
                 joules = prereqs.parse_energy(lab["energy_usage"], "W") * 60 * count
                 source = lab["energy_source"]
-                if source["type"] == "electric" and boundary["electric_grid"]:
-                    fuel = 0
-                elif source["type"] == "fluid" and source.get("burns_fluid"):
-                    fuel = joules / source.get("effectivity", 1) / prereqs.parse_energy(data["fluid"][config["fuel"]]["fuel_value"], "J")
-                else:
-                    raise TestFailure("lab requires a declared electric grid or fluid fuel")
+                if source["type"] == "heat":
+                    raise TestFailure("lab requires a declared electric grid or fuel")
+                fuel_flows, fuel, burner_fuel = energy_fuel(data, boundary, lab, joules)
                 solve_catalog.append({"recipe": "<research-power>", "machine": config["lab"],
-                    "item": place_item(data, lab), "seconds": 60 * count, "flows": {"@research-power": 1, config["fuel"]: -fuel},
+                    "item": place_item(data, lab), "seconds": 60 * count, "flows": {"@research-power": 1, **fuel_flows},
                     "inputs": {}, "joules": joules, "energy_type": source["type"], "electric_priority": source.get("usage_priority"), "fuel": fuel,
+                    "burner_fuel": burner_fuel,
                     "drain_watts": prereqs.parse_energy(source.get("drain", "0W"), "W"),
                     "native_productivity": 0, "uncertain_outputs": [], "unlock_technologies": []})
                 solve_demands["@research-power"] = 1
@@ -634,6 +667,10 @@ def overview(report):
              "plans": [{"rate": plan["rate_per_minute"], "status": plan["flow"]["status"],
                         "machines": plan["factory"].get("process_machines"),
                         "fuel_per_minute": plan["factory"].get("fuel_per_minute"),
+                        "burner_fuel_per_minute": plan["factory"].get("burner_fuel_per_minute"),
+                        "spoiled_per_minute": {row["recipe"][len("<spoil:"):-1]: row["cycles_per_minute"]
+                                               for row in plan["flow"].get("recipes", []) if row["energy_type"] == "spoil"},
+                        "discard_per_minute": plan["flow"].get("discard_per_minute"),
                         "electric_grid_mw": plan["factory"].get("electric_grid_mw"),
                         "heat_mw": plan["factory"].get("heat_demand_mw_by_minimum_temperature"),
                         "raw_per_minute": plan["flow"].get("raw_per_minute"),
@@ -667,6 +704,9 @@ def write_executor_fixture(report, stage_name, path):
     for row in plan["flow"]["recipes"]:
         if not row["machine"] or row["recipe"].startswith("<"):
             continue
+        # The native fixture fills fluid fuel boxes only.
+        if row["burner_fuel"]:
+            raise TestFailure(f"executor fixtures cannot fuel the burner {row['machine']}")
         default_cycles = max(1, math.ceil(1 / row["native_productivity"] - 1e-9)) if row["native_productivity"] else 3
         rows.append({"recipe": row["recipe"], "machine": row["machine"], "cycles": stage.get("executor_cycles", {}).get(row["recipe"], default_cycles),
                      "seconds_per_cycle": row["seconds"], "ingredients": row["validation_ingredients"],

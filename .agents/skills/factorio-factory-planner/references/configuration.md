@@ -7,6 +7,7 @@ example. The schema version is `1`.
 |---|---|
 | `science_rates_per_minute` | Positive production rates to compare. |
 | `fuel`, `lab` | Exact fluid fuel and lab prototype names. |
+| `burner_fuel` | Exact item fuel for burner executors. The plan makes it, reports it in `burner_fuel_per_minute`, and returns its burnt result as a product. |
 | `entrance_technologies` | Research already completed at the start. |
 | `unavailable_science` | Exclude research that consumes these packs and all its dependent research. A stage can override this list. |
 | `raw` | Explicit external material supplies. |
@@ -15,7 +16,7 @@ example. The schema version is `1`.
 | `wreck_machines` | Placement items and counts already supplied. |
 | `solid_discard` | Solid products that may leave the model as surplus. |
 | `uncertain_outputs` | `exact` rejects uncertainty; `guaranteed` uses minimum outputs and excludes probabilistic returns. |
-| `heat_controller` | Runtime source file whose heat constants the planner reads. |
+| `heat_controller` | Runtime source file whose heat constants the planner reads. Required only when a machine uses heat. |
 | `stages` | Named production boundaries and targets. |
 | `argon_comparison` | Recipe names and surface temperatures for the Vulcanus comparison. |
 | `assumptions` | Interpretation supplied with the report. |
@@ -43,7 +44,7 @@ The planner includes native machine productivity, speed, fluid fuel, extraction,
 spoilage, and co-products. It does not apply modules, beacons, or technology
 productivity bonuses. Temperature-constrained fluid ingredients are excluded
 and listed in `excluded.unsupported_fluid_temperature`. Supported process energy
-sources are fluid, heat, void, and electric with a declared external grid. Extend the model and its tests before making
+sources are fluid, burner, heat, void, and electric with a declared external grid. Extend the model and its tests before making
 claims that need other energy sources or excluded recipes.
 
 ## Inspect a saved plan

@@ -38,3 +38,5 @@ nullius-iron-ingot=nullius-gleba-iron-reduction
 nullius-iron-rod=nullius-iron-rod
 --recipe
 nullius-iron-plate=nullius-iron-plate
+--fuel
+nullius-nutrient-goop

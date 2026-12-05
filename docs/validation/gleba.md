@@ -95,6 +95,8 @@ The nutrient filter's fixed recipe therefore selects Gleba air, and the scenario
 | `gleba-bulk-alkali-processing.args` | Boxed causticization from boxed natron and gypsum lime closes on the Gleba boundary at Biogeochemistry and Bulk Alkali Processing without electricity |
 | `gleba-boxed-sodium.args` | Boxed carbothermic sodium closes on the Gleba boundary; see [Physics](#physics) |
 
+Hydrochloric acid absorption in a bioreactor gained its tier 1 productivity, and stripping returned the gas and water, so the pair made hydrochloric acid, hydrogen chloride and water from nothing. A Gleba fish line plan ran 2,830 distilleries and 1,199 chemical plants on that loop. Absorption, stripping, both carbon monoxide shifts, both pressure shifts and Vulcanus cracking now admit no productivity; `check_research_tree.py` fails on any visible recipe pair that undoes each other where either admits productivity.
+
 ## Ordinary science
 
 `gleba-basic-packs`, Factorio 2.1.25 (75 assertions, tick 5,002): Biogeochemistry opens the geology and climatology assays while the chemical pack stays locked until Experimental Chemistry. The boxed assays stay locked at Mass Production 7 alone and open with Bulk Biogeochemistry. On Gleba without electricity, one batch each finishes with exactly one pack: geology in a nutrient crusher, climatology in a hydro plant bioreactor, the ordinary mechanical and electrical packs in nutrient small assemblers, and the ordinary chemical pack in a chemical plant bioreactor. Each boxed assay makes one box of packs in the same machines. A nutrient Lab 1 spends one pack of each of the five on exactly one Metallurgy 3 unit.
@@ -249,15 +251,15 @@ Cyanobacteria, selected protists, algae, spores, genomes and progenitors held in
 | `gleba-biology-2.args` | Every Biology 2 recipe except the Nauvis open cultivation is craftable on the Gleba boundary at Biology 2 without electricity or further research. At Biology 1 and Strain Selection it requires Biology 2 |
 | `nauvis-open-cultivation.args` | With progenitors imported, algae, cyanobacteria and protist open cultivation close at Biology 2 on the Nauvis boundary. At Biology 1 they require Biology 2 and Strain Isolation and Selection |
 | `nauvis-biochemistry-2.args` | With wild culture imported, cellulose, its boxing and composting, bacteria propagation, the algae microbiology pack, and spore harvesting and disposal close at Biochemistry 2 on the Nauvis boundary. At Biology 2 they require further industrial research |
-| `check_gleba_breeding.py` | For ten expected stock of each line, the bred origin takes fewer machine seconds, less Gleba rock and fewer mat samples than genome, progenitor and founding |
+| `check_gleba_breeding.py` | For ten expected stock of each line, including the goop every burner and bioreactor burns, the bred origin takes fewer machine seconds, less Gleba rock and fewer mat samples than genome, progenitor and founding |
 
 The algae microbiology pack takes 200 engineered bacteria. Before Biochemistry 2, each unit comes from its own bacteria genome, which takes chemical packs, so the pack opens with bacteria propagation at Biochemistry 2. The strain panel and the culture assay make microbiology packs before it.
 
 | Line | Bred machine seconds | Engineered machine seconds | Bred rock | Engineered rock | Bred mat samples | Engineered mat samples |
 |---|---:|---:|---:|---:|---:|---:|
-| Cyanobacteria | 22,478 | 62,429 | 667 | 1,413 | 624 | 1,770 |
-| Protist | 19,644 | 62,471 | 607 | 1,416 | 514 | 1,772 |
-| Algae | 26,798 | 93,928 | 902 | 2,111 | 1,006 | 2,600 |
+| Cyanobacteria | 27,014 | 72,475 | 991 | 2,196 | 840 | 2,140 |
+| Protist | 23,496 | 72,517 | 882 | 2,199 | 698 | 2,142 |
+| Algae | 30,554 | 109,510 | 1,260 | 3,301 | 1,126 | 3,214 |
 
 Spore harvesting runs only in the third crusher. Before this move Biology 2 unlocked it without reaching Mineral Processing 3; the Biochemistry 2 contract now covers it.
 
@@ -290,7 +292,7 @@ Grass, selected grass, seeds, boxed seeds, the genome and the progenitor held in
 
 | Line | Bred machine seconds | Engineered machine seconds | Bred rock | Engineered rock | Bred mat samples | Engineered mat samples |
 |---|---:|---:|---:|---:|---:|---:|
-| Grass | 27,688 | 124,811 | 1,004 | 2,825 | 988 | 3,440 |
+| Grass | 33,136 | 145,697 | 1,393 | 4,411 | 1,248 | 4,278 |
 
 The former grass progenitor took cellulose, which on Gleba at Botany 1 comes only from grass harvest; the engineered origin dropped it so it does not need the line it founds. The former botany pack took boxed cellulose from Biochemistry 2 in an electric assembler; it now takes grass and cellulose in a bioreactor.
 
@@ -323,7 +325,7 @@ Worms, selected worms, eggs, the genome and the progenitor held in a chest spoil
 
 | Line | Bred machine seconds | Engineered machine seconds | Bred rock | Engineered rock | Bred mat samples | Engineered mat samples |
 |---|---:|---:|---:|---:|---:|---:|
-| Worm | 32,746 | 127,273 | 782 | 2,914 | 1,810 | 3,472 |
+| Worm | 34,708 | 149,513 | 1,182 | 4,560 | 1,576 | 4,436 |
 
 The worm genome descends from the protist genome, the line's parent, instead of the algae genome. Open worm cultivation grazed grass, which needs Botany 1; it grazes algae. The former nematology pack took a progenitor, worms and carbon dioxide in an electric assembler; it now takes worms and amino acids in a bioreactor.
 
@@ -355,7 +357,7 @@ Trees, selected trees, seeds, the genome and the progenitor held in a chest spoi
 
 | Line | Bred machine seconds | Engineered machine seconds | Bred rock | Engineered rock | Bred mat samples | Engineered mat samples |
 |---|---:|---:|---:|---:|---:|---:|
-| Tree | 27,576 | 220,740 | 1,404 | 4,988 | 988 | 5,950 |
+| Tree | 33,024 | 258,112 | 1,793 | 7,780 | 1,248 | 7,526 |
 
 Without the grass line, the engineered tree contract took its progenitor's cellulose from grass bred at chance from algae bred at chance, and priced ten trees at 141,873,924 machine seconds. The contract now shares the bred route's grass line.
 
@@ -404,13 +406,32 @@ Fish, selected fish, eggs, the genome and the progenitor held in a chest spoil i
 
 | Line | Bred machine seconds | Engineered machine seconds | Bred rock | Engineered rock | Bred mat samples | Engineered mat samples |
 |---|---:|---:|---:|---:|---:|---:|
-| Fish | 57,226 | 221,175 | 2,256 | 5,042 | 2,838 | 5,932 |
+| Fish | 63,538 | 259,303 | 2,979 | 7,854 | 2,818 | 7,600 |
 
 The fish progenitor took metallic calcium, which needs an electrolyzer; it now takes limestone. The former ichthyology pack took a progenitor, fish and wastewater in an electric assembler; it now takes fish and oil in a bioreactor.
 
 Upgrade from 0.0.7: a force that had researched Zoology 2 has the fish line recipes after loading.
 
 Boxed parity: fish stock, selected fish and eggs have no boxed item, so harvests have no boxed recipe.
+
+Factory scale: `tests/progression/planner/gleba-ichthyology.json` plans 10 ichthyology packs per minute at Zoology 2 on the Gleba boundary.
+
+```
+python tools/plan_factorio_factory.py --config tests/progression/planner/gleba-ichthyology.json --output REPORT.json --overview
+```
+
+| Per minute | Result |
+|---|---:|
+| Active machines | 24.9 |
+| Placed machines | 78 |
+| Goop burned | 33.1 |
+| Goop bought | 0 |
+| Gleba rock | 24.8 |
+| Mat samples | 20.6 |
+| Algae left to spoil into culture sludge | 12.7 |
+| Solids discarded | 0 |
+
+Every machine burns goop that the line makes from its own rock and mat samples, and the digestate returns through recycling. Algae, worm and fish propagation and sulfate reducer enrichment count at their expected returns; with every chance output at zero, each fish needs its own progenitor, genome and bacteria genome, which take chemical packs. The steady line propagates its own stock; the strain enrichment only opens the limestone for the first progenitor. Surplus nitrogen leaves through Venting 1 chimneys and overgrowth through sterilization. The flow balance has no full outputs, so time lost to them needs a placed line.
 
 ## Zoology 3
 
@@ -436,7 +457,7 @@ Arthropods, selected arthropods, eggs, the genome and the progenitor held in a c
 
 | Line | Bred machine seconds | Engineered machine seconds | Bred rock | Engineered rock | Bred mat samples | Engineered mat samples |
 |---|---:|---:|---:|---:|---:|---:|
-| Arthropod | 36,230 | 875,447 | 914 | 19,253 | 1,910 | 35,386 |
+| Arthropod | 37,764 | 945,745 | 1,361 | 29,428 | 1,420 | 30,144 |
 
 The arthropod genome took a fish genome, astronomy packs and physics packs; arthropods descend from worms, and astronomy is outside the Zoology 3 closure, so it now takes worm genomes and physics packs. The progenitor took plastic and graphene; it now takes more cellulose. The former zoology pack took a progenitor, arthropods and boxed plastic in an electric assembler; it now takes arthropods and amino acids in a bioreactor.
 

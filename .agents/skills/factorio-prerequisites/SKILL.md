@@ -84,11 +84,13 @@ Declare the starting contract explicitly:
 - `--require-no-additional-technologies` makes undeclared research a failing
   contract. Without it, the report lists the additional research closure.
 
-Use `--manifest` with counted targets and `--fuel FLUID` to calculate integer
+Use `--manifest` with counted targets and `--fuel NAME` to calculate integer
 recipe batches, exact deterministic inputs and outputs, byproducts, executor
-ticks, fluid-fuel demand, heat requirements, and the aggregate raw/available
-boundaries. The fuel recipe is part of the graph and is sized by net output
-after powering itself. The checker fails instead of averaging probabilistic or
+ticks, fuel demand, heat requirements, and the aggregate raw/available
+boundaries. Repeat `--fuel` for each fuel: every fluid-burning executor takes the
+one declared fluid it burns, and every burner the one declared item fuel of its
+categories, whose burnt result returns to stock. The fuel recipe is part of the
+graph and is sized by net output after powering itself. The checker fails instead of averaging probabilistic or
 ranged results. Put a repeatable contract in an argument file and invoke it as
 `@path/to/file.args`. Release contracts are listed in
 `tests/progression/release.json`; `python tools/run_progression_contracts.py`

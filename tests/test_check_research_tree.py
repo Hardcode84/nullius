@@ -150,6 +150,20 @@ class ResearchTreeCheckTest(unittest.TestCase):
             {'recipe': 'nullius-boxed-plate-smelting', 'technology': 'nullius-early-bulk',
              'counterparts': ['nullius-plate-smelting'], 'counterpart_unlocks': ['nullius-smelting']}]})
 
+    def test_reversible_recipes_admit_no_productivity(self):
+        def fluid(name, amount):
+            return {'type': 'fluid', 'name': name, 'amount': amount}
+        absorb = recipe('nullius-absorb', True, ingredients=[fluid('nullius-gas', 35), fluid('nullius-water', 40)],
+                        results=[fluid('nullius-acid', 40)])
+        strip = recipe('nullius-strip', True, ingredients=[fluid('nullius-acid', 40)],
+                       results=[fluid('nullius-gas', 30), fluid('nullius-water', 35)])
+        self.assertEqual(violations(recipes=[absorb, strip]), {})
+        absorb['allow_productivity'] = True
+        self.assertEqual(violations(recipes=[absorb, strip]), {'productive_reversals': [
+            {'recipe': 'nullius-absorb', 'reverse': 'nullius-strip'}]})
+        absorb['maximum_productivity'] = 0
+        self.assertEqual(violations(recipes=[absorb, strip]), {})
+
     def test_checkpoint_marker_needs_its_pack_in_the_closure(self):
         self.assertEqual(violations(
             technology('nullius-checkpoint-early', ['nullius-low-science'], ['nullius-middle-pack'], effects=[]),

@@ -35,6 +35,8 @@ nullius-crusher-1
 --available-machine
 nullius-small-furnace-1
 --available-machine
+nullius-medium-furnace-1
+--available-machine
 nullius-foundry-1
 --available-machine
 nullius-small-assembler-1

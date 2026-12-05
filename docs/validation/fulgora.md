@@ -132,6 +132,10 @@ Fulgora Air Separation 2 and Fulgora Pressure Separation unlock the Fulgora air 
 Validation: `tests/progression/fulgora-launch-closure-helium.args` checks that the
 local rocket path, helium, compressed helium, and research packs are reachable.
 `tests/progression/fulgora-launch-manifest.args` quantifies the rocket and silo.
+The launch and astronomy boundaries include Medium Furnace 1 for gypsum
+decomposition. Without it the oxygen route ran through the chemical plant
+bioreactor, which burns goop made from that oxygen, and pricing goop left the
+loop without a seed.
 The `fulgora-helium` scenario checks research gates and production on Fulgora, for
 ordinary and bulk recipes on every distillery tier. Recipe values live in
 `nullius-star/prototypes/planet/fulgora-recipes.lua` and research values in

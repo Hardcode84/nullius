@@ -77,9 +77,9 @@ def contract_report(data, path, config, targets=None, technology=None, quantify=
     args.targets = list(quantities)
     if technology is not None:
         args.technology = technology
-    args.fuel = config["fuel"]
-    if args.fuel not in args.targets:
-        args.targets.append(args.fuel)
+    args.fuel = [config["fuel"]]
+    if config["fuel"] not in args.targets:
+        args.targets.append(config["fuel"])
     args.recipe = [pair for pair in args.recipe if pair[0] not in dict(recipe_overrides)] + list(recipe_overrides)
     excluded_overrides = []
     if boundary_only or pre_physics:

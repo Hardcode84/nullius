@@ -1588,6 +1588,8 @@ extend_fluid_prototypes({
     show_amount_in_title = false,
     always_show_products = true,
     hide_from_signal_gui = false,
+    -- Each undoes its reverse recipe; productivity on either would duplicate the pair's fluids.
+    no_productivity = true,
     energy_required = 1,
     ingredients = {
       {type="fluid", name="nullius-hydrogen-chloride", amount=35},
@@ -1959,6 +1961,8 @@ extend_fluid_prototypes({
     order = "nullius-hc",
     crafting_machine_tint = {
       primary = data.raw.fluid["nullius-hydrogen-chloride"].flow_color },
+    -- Each undoes its reverse recipe; productivity on either would duplicate the pair's fluids.
+    no_productivity = true,
     energy_required = 2,
     ingredients = {
       {type="fluid", name="nullius-acid-hydrochloric", amount=40}
@@ -3432,6 +3436,8 @@ extend_fluid_prototypes({
       primary = data.raw.fluid["nullius-carbon-dioxide"].flow_color,
       secondary = data.raw.fluid["nullius-hydrogen"].flow_color
     },
+    -- Each undoes its reverse recipe; productivity on either would duplicate the pair's fluids.
+    no_productivity = true,
     energy_required = 1,
     ingredients = {
       {type="fluid", name="nullius-carbon-dioxide", amount=40, fluidbox_index=1},
@@ -3460,6 +3466,8 @@ extend_fluid_prototypes({
       primary = data.raw.fluid["nullius-carbon-dioxide"].flow_color,
       secondary = data.raw.fluid["nullius-hydrogen"].flow_color
     },
+    -- Each undoes its reverse recipe; productivity on either would duplicate the pair's fluids.
+    no_productivity = true,
     energy_required = 1,
     ingredients = {
       {type="fluid", name="nullius-compressed-carbon-dioxide", amount=20, fluidbox_index=1},
@@ -3489,6 +3497,8 @@ extend_fluid_prototypes({
       primary = data.raw.fluid["nullius-carbon-monoxide"].flow_color,
       secondary = data.raw.fluid["nullius-water"].flow_color
     },
+    -- Each undoes its reverse recipe; productivity on either would duplicate the pair's fluids.
+    no_productivity = true,
     energy_required = 1,
     ingredients = {
       {type="fluid", name="nullius-carbon-monoxide", amount=40, fluidbox_index=1},
@@ -3518,6 +3528,8 @@ extend_fluid_prototypes({
       primary = data.raw.fluid["nullius-carbon-monoxide"].flow_color,
       secondary = data.raw.fluid["nullius-water"].flow_color
     },
+    -- Each undoes its reverse recipe; productivity on either would duplicate the pair's fluids.
+    no_productivity = true,
     energy_required = 1,
     ingredients = {
       {type="fluid", name="nullius-compressed-carbon-monoxide", amount=20, fluidbox_index=1},

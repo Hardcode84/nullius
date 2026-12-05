@@ -67,6 +67,9 @@ def compact_step(step: dict[str, Any]) -> dict[str, Any]:
     # has no burner for burnt results.
     if "burnt_in" in step:
         raise ValueError(f"scenario manifests cannot burn {step['ingredients'][0]['name']} in {step['burnt_in']}")
+    # Its executors take fuel through fluid boxes only.
+    if step.get("fuel") and step["executor"]["energy_source"]["type"] != "fluid":
+        raise ValueError(f"scenario manifests cannot fuel the burner {step['executor']['name']}")
     fields = (
         "cycles",
         "executor",

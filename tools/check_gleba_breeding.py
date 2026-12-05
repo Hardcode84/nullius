@@ -16,10 +16,11 @@ LINES = ['cyanobacteria', 'protist', 'algae', 'grass', 'worm', 'tree', 'fish', '
 
 
 def route_cost(data, contract):
-    """Return the machine seconds and raw inputs of a closed expected manifest."""
+    """Return the machine seconds and raw inputs of a closed expected manifest, fuel included."""
     args = prereqs.parse_arguments(['@' + str(contract)])
     quantities = dict(args.targets)
-    args.targets = list(quantities)
+    # The route must also make the fuel its burners consume.
+    args.targets = list(quantities) + [fuel for fuel in args.fuel if fuel not in quantities]
     report = prereqs.analyze(data, args)
     if report['unresolved'] or report['required_technologies']:
         raise prereqs.TestFailure(f'Unclosed breeding contract: {contract.name}')

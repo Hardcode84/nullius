@@ -1108,6 +1108,7 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
                 "type": energy_source.get("type"),
                 "effectivity": float(energy_source.get("effectivity", 1)),
                 "fuel_categories": energy_source.get("fuel_categories") or ["chemical"],
+                "burnt_inventory_size": energy_source.get("burnt_inventory_size", 0),
                 "minimum_working_temperature": energy_source.get(
                     "min_working_temperature"
                 ),
@@ -1822,14 +1823,58 @@ def add_raw_bootstrap_for_execution(
     return dict(sorted(added.items()))
 
 
+def declared_fuels(data: Prototype, fuels: list[str]) -> dict[str, Prototype]:
+    """Resolve each declared fuel to its kind, fuel value and, for items, categories and burnt result."""
+    resolved = {}
+    for name in fuels:
+        fluid, item = data.get("fluid", {}).get(name), data.get("item", {}).get(name)
+        prototype = fluid or item
+        if prototype is None:
+            raise TestFailure(f"fuel prototype not found: {name}")
+        value = parse_energy(prototype.get("fuel_value"), "J")
+        if not value:
+            raise TestFailure(f"fuel has no positive fuel value: {name}")
+        resolved[name] = {"kind": "fluid" if fluid else "item", "value": value,
+                          "categories": [] if fluid else item.get("fuel_categories") or ["chemical"],
+                          "burnt_result": None if fluid else item.get("burnt_result")}
+    return resolved
+
+
+def executor_fuel(executor: Prototype, fuels: dict[str, Prototype],
+                  unfuelled_burners: bool) -> tuple[str, float, str | None] | None:
+    """Return the declared fuel an executor burns, its value and its burnt result.
+
+    A fluid-burning executor takes the one declared fluid fuel; a burner takes the
+    one declared item fuel of a category it accepts. An energy or fuel bound prices
+    its burners' energy itself, so its manifest leaves burners unfuelled.
+    """
+    source = executor.get("energy_source") or {}
+    if source.get("type") == "fluid":
+        matches = [name for name, fuel in fuels.items() if fuel["kind"] == "fluid"]
+    elif source.get("type") == "burner":
+        if unfuelled_burners:
+            return None
+        matches = [name for name, fuel in fuels.items()
+                   if fuel["kind"] == "item" and set(fuel["categories"]) & set(source["fuel_categories"])]
+    else:
+        return None
+    if len(matches) != 1:
+        raise TestFailure(f"{source['type']} executor {executor['name']} requires exactly one --fuel it burns, "
+                          f"declared {sorted(matches)}")
+    name = matches[0]
+    burnt = fuels[name]["burnt_result"] if source.get("burnt_inventory_size") else None
+    return name, fuels[name]["value"], burnt
+
+
 def build_production_manifest(
     data: Prototype,
     report: Prototype,
     target_quantities: dict[str, float],
-    fuel_name: str | None,
+    fuels: list[str],
     initial_stock: dict[str, float] | None = None,
     marginal: bool = False,
     expected: bool = False,
+    unfuelled_burners: bool = False,
 ) -> Prototype:
     if report["unresolved"] or report["invalid_raw"]:
         raise TestFailure("cannot quantify an unresolved prerequisite graph")
@@ -1854,16 +1899,11 @@ def build_production_manifest(
     raw = set(report["raw"])
     available = set(report["available"])
 
-    fuel_value = None
+    fuel_kinds = declared_fuels(data, fuels)
+    burnt_results: dict[str, float] = defaultdict(float)
     fuel_dependency_products: set[str] = set()
-    if fuel_name is not None:
-        fuel = data.get("fluid", {}).get(fuel_name)
-        if fuel is None:
-            raise TestFailure(f"fuel fluid prototype not found: {fuel_name}")
-        fuel_value = parse_energy(fuel.get("fuel_value"), "J")
-        if not fuel_value:
-            raise TestFailure(f"fluid has no positive fuel value: {fuel_name}")
-        pending_fuel_products = [fuel_name]
+    if fuels:
+        pending_fuel_products = list(fuels)
         while pending_fuel_products:
             dependency = pending_fuel_products.pop()
             if dependency in fuel_dependency_products:
@@ -1980,11 +2020,9 @@ def build_production_manifest(
         )
         energy_source = executor.get("energy_source") or {}
         fuel_per_cycle = None
-        if energy_source.get("type") == "fluid":
-            if fuel_name is None or fuel_value is None:
-                raise TestFailure(
-                    f"fluid-powered executor {executor['name']} requires --fuel"
-                )
+        fuel = executor_fuel(executor, fuel_kinds, unfuelled_burners)
+        if fuel is not None:
+            fuel_name, fuel_value, burnt_result = fuel
             effectivity = float(energy_source.get("effectivity", 1))
             if effectivity <= 0 or energy_per_cycle_joules is None:
                 raise TestFailure(
@@ -1993,7 +2031,7 @@ def build_production_manifest(
             fuel_per_cycle = energy_per_cycle_joules / effectivity / fuel_value
 
         effective_output_per_cycle = output_per_cycle
-        if product == fuel_name and fuel_per_cycle is not None:
+        if fuel_per_cycle is not None and product == fuel_name:
             effective_output_per_cycle -= fuel_per_cycle
             if effective_output_per_cycle <= 0:
                 raise TestFailure(
@@ -2046,13 +2084,17 @@ def build_production_manifest(
             if result["name"] not in catalyst_products:
                 stock[result["name"]] += amount
         stock[product] -= required
-        if fuel_per_cycle is not None and fuel_name is not None:
+        if fuel_per_cycle is not None:
             total_fuel = fuel_per_cycle * cycles
             fuel_consumption[fuel_name] += total_fuel
             if product == fuel_name:
                 stock[product] -= total_fuel
             else:
                 demands[fuel_name] += total_fuel
+            # A burner with a burnt slot returns one burnt result per burned fuel item.
+            if burnt_result is not None:
+                stock[burnt_result] += total_fuel
+                burnt_results[burnt_result] += total_fuel
 
         quantified_steps.append(
             {
@@ -2073,6 +2115,7 @@ def build_production_manifest(
                         "name": fuel_name,
                         "amount_per_cycle": fuel_per_cycle,
                         "total_amount": fuel_per_cycle * cycles,
+                        "burnt_result": burnt_result,
                     }
                     if fuel_per_cycle is not None
                     else None
@@ -2126,6 +2169,7 @@ def build_production_manifest(
         "bootstrap_raw_inputs": bootstrap_raw_inputs,
         "available_inputs": dict(sorted(available_inputs.items())),
         "fuel_consumption": dict(sorted(fuel_consumption.items())),
+        "burnt_results": dict(sorted(burnt_results.items())),
         "machine_energy_joules": machine_energy_joules,
         "unpriced_energy_steps": sorted(set(unpriced_energy_steps)),
         "surplus": {
@@ -2441,7 +2485,10 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--fuel",
-        help="fluid fuel used by fluid-powered executors in --manifest mode",
+        action="append",
+        default=[],
+        help="fuel burned in --manifest mode: one fluid for fluid-burning executors, "
+        "and one item per fuel category burners accept",
     )
     parser.add_argument(
         "--marginal",
@@ -2753,8 +2800,8 @@ def main(argv: list[str] | None = None, *, resolved_data: Prototype | None = Non
             if target_name not in target_quantities:
                 target_names.append(target_name)
             target_quantities[target_name] += target_count
-        if args.manifest and args.fuel and args.fuel not in target_names:
-            target_names.append(args.fuel)
+        if args.manifest:
+            target_names += [fuel for fuel in args.fuel if fuel not in target_names]
         args.targets = target_names
         if args.find_dependency:
             report = find_dependency_paths(data, args, args.find_dependency)
@@ -2786,6 +2833,7 @@ def main(argv: list[str] | None = None, *, resolved_data: Prototype | None = Non
                 dict(initial_stock),
                 args.marginal,
                 args.expected,
+                args.require_energy_above_fuel_value or args.require_fuel_value_above_energy,
             )
         if args.require_energy_above_fuel_value:
             if not args.manifest:

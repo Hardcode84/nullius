@@ -144,7 +144,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
             self.assertEqual((steps["spent"]["producer"], steps["spent"]["burnt_in"]), ("<burn:cell>", "buggy"))
             self.assertEqual(sorted(steps), ["buggy", "cell", "spent"])
             manifest = build_production_manifest(data(burner_field, prototype_type, 1), report, {"spent": 3},
-                                                 None, {}, False, False)
+                                                 [], {}, False, False)
             burned = next(step for step in manifest["steps"] if step["product"] == "spent")
             self.assertEqual((burned["cycles"], burned["ingredients"], burned["burnt_in"]),
                              (3, [{"type": "item", "name": "cell", "amount": 3}], "buggy"))
@@ -838,7 +838,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
         )
 
         manifest = build_production_manifest(
-            data, analyze(data, args), {"product": 1}, None
+            data, analyze(data, args), {"product": 1}, []
         )
 
         self.assertEqual(manifest["bootstrap_raw_inputs"], {"salt": 1})
@@ -1201,7 +1201,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
 
         report = analyze(data, args)
         manifest = build_production_manifest(
-            data, report, {"product": 3}, "fuel"
+            data, report, {"product": 3}, ["fuel"]
         )
 
         self.assertEqual(manifest["raw_inputs"], {"catalyst": 1, "ore": 4})
@@ -1268,7 +1268,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
 
         report = analyze(data, args)
         manifest = build_production_manifest(
-            data, report, {"gas": 64}, "gas", {"gas": 24}
+            data, report, {"gas": 64}, ["gas"], {"gas": 24}
         )
 
         self.assertEqual(manifest["raw_inputs"], {"lava": 100})
@@ -1277,7 +1277,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
         self.assertEqual(manifest["steps"][0]["cycles"], 2)
 
         primed = build_production_manifest(
-            data, report, {"gas": 40}, "gas", {"gas": 24}
+            data, report, {"gas": 40}, ["gas"], {"gas": 24}
         )
         self.assertEqual(primed["initial_stock"], {"gas": 24})
         self.assertEqual(primed["raw_inputs"], {"lava": 50})
@@ -1363,7 +1363,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
 
         report = analyze(data, args)
         manifest = build_production_manifest(
-            data, report, {"a": 1, "b": 1}, "fuel"
+            data, report, {"a": 1, "b": 1}, ["fuel"]
         )
 
         self.assertEqual(manifest["fuel_consumption"], {"fuel": 40})
@@ -1452,7 +1452,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
         def bound(energy_usage: str | None) -> dict:
             data = data_for(energy_usage)
             manifest = build_production_manifest(
-                data, analyze(data, args), {"fuel": 4}, None, marginal=True
+                data, analyze(data, args), {"fuel": 4}, [], marginal=True
             )
             return energy_bound(data, manifest, {"fuel": 4})
 
@@ -1464,6 +1464,37 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
         self.assertTrue(bound("4MW")["holds"])
         with self.assertRaisesRegex(TestFailure, "needs executor energy for: make-fuel"):
             bound(None)
+
+    def test_burner_executor_burns_the_declared_item_fuel(self) -> None:
+        # A 1 MW burner at half effectivity burns two 1 MJ goop per one-second plate.
+        data = {
+            "item": {"ore": {"name": "ore"}, "plate": {"name": "plate"}, "ash": {"name": "ash"},
+                     "press": {"name": "press", "place_result": "press"},
+                     "goop": {"name": "goop", "fuel_value": "1MJ", "fuel_categories": ["bio"],
+                              "burnt_result": "ash"},
+                     "coal": {"name": "coal", "fuel_value": "1MJ", "fuel_categories": ["chemical"]}},
+            "recipe": {"plate": {"name": "plate", "enabled": True, "category": "pressing", "energy_required": 1,
+                                 "ingredients": [{"name": "ore", "amount": 1}],
+                                 "results": [{"name": "plate", "amount": 1}]}},
+            "assembling-machine": {"press": {"name": "press", "crafting_categories": ["pressing"],
+                                             "crafting_speed": 1, "energy_usage": "1MW",
+                                             "energy_source": {"type": "burner", "fuel_categories": ["bio"],
+                                                               "effectivity": 0.5, "burnt_inventory_size": 1}}},
+            "resource": {"ore": {"minable": {"result": "ore"}}},
+            "character": {"character": {"crafting_categories": ["crafting"]}},
+        }
+        args = SimpleNamespace(targets=["plate", "goop"], technology=[], surface_property=[], available=["goop"],
+                               available_machine=["press"], recipe=[], raw=["ore"])
+        report = analyze(data, args)
+        manifest = build_production_manifest(data, report, {"plate": 3}, ["goop"], marginal=True)
+        self.assertEqual(manifest["fuel_consumption"], {"goop": 6})
+        self.assertEqual(manifest["burnt_results"], {"ash": 6})
+        self.assertEqual(manifest["raw_inputs"], {"ore": 3})
+        self.assertEqual(manifest["available_inputs"], {"goop": 6})
+        self.assertEqual(manifest["surplus"], {"ash": 6})
+        for fuels in ([], ["coal"]):
+            with self.assertRaisesRegex(TestFailure, "burner executor press requires exactly one --fuel"):
+                build_production_manifest(data, report, {"plate": 3}, fuels, marginal=True)
 
     def test_expected_line_prices_its_net_growth_and_burned_fuel(self) -> None:
         def burner(speed: float, power: str) -> dict:
@@ -1505,7 +1536,10 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
         report = analyze(data, args(recipe_executor=[("burn", "large")]))
         seed = next(step for step in report["selected_recipes"] if step["product"] == "<seed:stock>")
         self.assertEqual(seed["producer"], "found")
-        manifest = build_production_manifest(data, report, {"fuel": 40}, None, marginal=True, expected=True)
+        with self.assertRaisesRegex(TestFailure, "burner executor large requires exactly one --fuel"):
+            build_production_manifest(data, report, {"fuel": 40}, [], marginal=True, expected=True)
+        manifest = build_production_manifest(data, report, {"fuel": 40}, [], marginal=True, expected=True,
+                                             unfuelled_burners=True)
         cycles = {step["producer"]: step["cycles"] for step in manifest["steps"]}
         # Four stocks burn into forty fuel; eight growth cycles grow them, with no seed.
         self.assertEqual(cycles, {"burn": 4, "grow": 8})
@@ -1515,7 +1549,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
         self.assertEqual(bound["burned_fuel_joules"], 4 * 10e6 + 8 * 2e6)
         self.assertFalse(bound["holds"])
         with self.assertRaisesRegex(TestFailure, "probabilistic amount"):
-            build_production_manifest(data, report, {"fuel": 40}, None, marginal=True)
+            build_production_manifest(data, report, {"fuel": 40}, [], marginal=True, unfuelled_burners=True)
         with self.assertRaisesRegex(TestFailure, "needs another selected recipe as its seed"):
             analyze(data, args(recipe_executor=[], recipe=[("stock", "grow")]))
         with self.assertRaisesRegex(TestFailure, "cannot run burn"):
@@ -1566,9 +1600,9 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
         )
         report = analyze(data, args)
 
-        full = build_production_manifest(data, report, {"target": 3}, None)
+        full = build_production_manifest(data, report, {"target": 3}, [])
         marginal = build_production_manifest(
-            data, report, {"target": 3}, None, marginal=True
+            data, report, {"target": 3}, [], marginal=True
         )
 
         self.assertEqual(full["raw_inputs"], {"ore": 56})
@@ -1637,7 +1671,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
         )
 
         manifest = build_production_manifest(
-            data, analyze(data, args), {"target": 1}, None
+            data, analyze(data, args), {"target": 1}, []
         )
 
         self.assertEqual(manifest["raw_inputs"], {"ore": 2})

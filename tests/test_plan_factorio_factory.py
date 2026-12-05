@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from analyze_factorio_prereqs import fluid_ports_fit
-from plan_factorio_factory import (TestFailure, amount, solve_flow, size_factory, available_technologies,
+from plan_factorio_factory import (TestFailure, amount, overview, solve_flow, size_factory, available_technologies,
                                   startup_reachability, read_heat_contract,
                                   research_cost, research_schedule, validate_config, recipe_catalog, material_consumption, research_supply_hours, analyze_science_scale, write_executor_fixture, update_markdown_section)
 
@@ -15,7 +15,7 @@ from plan_factorio_factory import (TestFailure, amount, solve_flow, size_factory
 def recipe(name, flows, seconds=1, inputs=None, **kwargs):
     return dict(recipe=name, machine=name, item=name, seconds=seconds, flows=flows,
                 inputs=inputs or {n: -v for n, v in flows.items() if v < 0},
-                joules=0, energy_type="void", fuel=0, uncertain_outputs=[], **kwargs)
+                joules=0, energy_type="void", fuel=0, burner_fuel={}, uncertain_outputs=[], **kwargs)
 
 
 class FactoryPlannerTest(unittest.TestCase):
@@ -77,6 +77,46 @@ class FactoryPlannerTest(unittest.TestCase):
             stage["executor_cycles"] = {"make": 100000}
             with self.assertRaisesRegex(TestFailure, "exceeds 32000 ticks"):
                 write_executor_fixture({"stages": [stage]}, "restricted", output)
+
+    def test_burner_burns_the_declared_fuel_and_returns_its_burnt_result(self):
+        # A 1 MW burner at half effectivity burns two 1 MJ goop per one-second plate.
+        data = {"technology": {},
+                "item": {"goop": {"fuel_value": "1MJ", "fuel_categories": ["bio"], "burnt_result": "ash"},
+                         "coal": {"fuel_value": "1MJ", "fuel_categories": ["chemical"]}},
+                "assembling-machine": {"m": {"name": "m", "type": "assembling-machine",
+                    "crafting_speed": 1, "crafting_categories": ["crafting"], "energy_usage": "1MW",
+                    "energy_source": {"type": "burner", "fuel_categories": ["bio"], "effectivity": 0.5,
+                                      "burnt_inventory_size": 1},
+                    "minable": {"result": "m"}}},
+                "recipe": {"plate": {"name": "plate", "energy_required": 1,
+                    "ingredients": [{"name": "ore", "amount": 1}],
+                    "results": [{"name": "plate", "amount": 1}]}}}
+        boundary = {"technologies": [], "surface": {}, "machines": ["m"], "forbid_categories": [],
+                    "uncertain_outputs": "exact", "heat_contract": None, "extractors": {}}
+        with self.assertRaisesRegex(TestFailure, "burner executor m requires a declared burner_fuel"):
+            recipe_catalog(data, boundary)
+        boundary["burner_fuel"] = "coal"
+        with self.assertRaisesRegex(TestFailure, "burner executor m cannot burn coal"):
+            recipe_catalog(data, boundary)
+        boundary["burner_fuel"] = "goop"
+        rows, _, _ = recipe_catalog(data, boundary)
+        self.assertEqual(rows[0]["flows"], {"ore": -1, "plate": 1, "goop": -2, "ash": 2})
+        self.assertEqual(rows[0]["inputs"], {"ore": 1, "goop": 2})
+        result = solve_flow(rows, {"plate": 30}, ["ore", "goop"], ["ash"])
+        sized = size_factory(result)
+        self.assertEqual(sized["burner_fuel_per_minute"], {"goop": 60})
+        self.assertEqual(sized["fuel_per_minute"], 0)
+        self.assertEqual(result["raw_per_minute"], {"ore": 30, "goop": 60})
+        self.assertEqual(result["discard_per_minute"], {"ash": 60})
+        # Ore left to rot is reported as spoilage beside the burnt fuel and discarded ash.
+        data["item"]["ore"] = {"spoil_result": "rot", "spoil_ticks": 600}
+        rows, _, _ = recipe_catalog(data, boundary)
+        result = solve_flow(rows, {"plate": 30, "rot": 5}, ["ore", "goop"], ["ash"])
+        report = {"stages": [{"name": "s", "unreachable_targets": [], "plans": [
+            {"rate_per_minute": 30, "flow": result, "factory": size_factory(result)}]}]}
+        plan = overview(report)[0]["plans"][0]
+        self.assertEqual((plan["burner_fuel_per_minute"], plan["spoiled_per_minute"], plan["discard_per_minute"]),
+                         ({"goop": 60}, {"ore": 5}, {"ash": 60}))
 
     def test_electric_grid_is_explicit_and_counts_installed_drain(self):
         data = {"technology": {}, "fluid": {"gas": {"fuel_value": "1kJ"}},

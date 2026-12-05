@@ -221,6 +221,8 @@ extend_vulcanus_entities({
     enabled = true,
     hide_from_player_crafting = true,
     categories = {"nullius-high-temp-radiator"},
+    -- Hydrogen chloride synthesis reverses cracking; productivity here would duplicate the gases.
+    allow_productivity = false, maximum_productivity = 0,
     energy_required = 2,
     ingredients = {
       {type = "fluid", name = "nullius-hydrogen-chloride", amount = 60},
