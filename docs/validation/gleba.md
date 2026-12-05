@@ -248,8 +248,10 @@ Cyanobacteria, selected protists, algae, spores, genomes and progenitors held in
 |---|---|
 | `gleba-biology-2.args` | Every Biology 2 recipe except the Nauvis open cultivation is craftable on the Gleba boundary at Biology 2 without electricity or further research. At Biology 1 and Strain Selection it requires Biology 2 |
 | `nauvis-open-cultivation.args` | With progenitors imported, algae, cyanobacteria and protist open cultivation close at Biology 2 on the Nauvis boundary. At Biology 1 they require Biology 2 and Strain Isolation and Selection |
-| `nauvis-biochemistry-2.args` | With wild culture imported, cellulose, its boxing and composting, bacteria propagation, and spore harvesting and disposal close at Biochemistry 2 on the Nauvis boundary. At Biology 2 they require further industrial research |
+| `nauvis-biochemistry-2.args` | With wild culture imported, cellulose, its boxing and composting, bacteria propagation, the algae microbiology pack, and spore harvesting and disposal close at Biochemistry 2 on the Nauvis boundary. At Biology 2 they require further industrial research |
 | `check_gleba_breeding.py` | For ten expected stock of each line, the bred origin takes fewer machine seconds, less Gleba rock and fewer mat samples than genome, progenitor and founding |
+
+The algae microbiology pack takes 200 engineered bacteria. Before Biochemistry 2, each unit comes from its own bacteria genome, which takes chemical packs, so the pack opens with bacteria propagation at Biochemistry 2. The strain panel and the culture assay make microbiology packs before it.
 
 | Line | Bred machine seconds | Engineered machine seconds | Bred rock | Engineered rock | Bred mat samples | Engineered mat samples |
 |---|---:|---:|---:|---:|---:|---:|

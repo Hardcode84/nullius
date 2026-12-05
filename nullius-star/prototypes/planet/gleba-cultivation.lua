@@ -501,9 +501,10 @@ local biology_2 = {
   }},
 }
 data:extend({biology_2})
--- Nauvis algae cultivation and the algae pack keep their recipes. Bio-harvesting runs only
--- in the third crusher, so spore harvesting and disposal open with Biochemistry 2.
-for _, name in ipairs({"algae-genome", "algae-progenitor", "algae", "algae-2", "microbiology-pack"}) do
+-- Nauvis algae cultivation keeps its recipes. Bio-harvesting runs only in the third crusher,
+-- so spore harvesting and disposal open with Biochemistry 2. The algae pack takes engineered
+-- bacteria, which only propagation makes at a sane cost, so it opens there too.
+for _, name in ipairs({"algae-genome", "algae-progenitor", "algae", "algae-2"}) do
   unlock(biology_2, "nullius-" .. name)
 end
 

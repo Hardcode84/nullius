@@ -13662,6 +13662,10 @@ data:extend({
       },
       {
         type = "unlock-recipe",
+        recipe = "nullius-microbiology-pack"
+      },
+      {
+        type = "unlock-recipe",
         recipe = "nullius-composting-cellulose"
       },
       {
