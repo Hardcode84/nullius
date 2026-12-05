@@ -39,32 +39,43 @@ class ResearchAuditTests(unittest.TestCase):
             'research': {n: {'enabled': True, 'count': 1, 'level': 1} for n in data['technology']},
             'definitions': {'body': [[3, 1, 1, [['body']]]]},
         }
-        report = audit(data, runtime, {'milestones': [], 'supply_rates_per_minute': [120], 'largest_costs': 1})
+        report = audit(data, runtime, {'milestones': [], 'supply_rates_per_minute': [120], 'largest_costs': 1,
+                                       'mission_goals': {'pack': ['pack']}})
         self.assertEqual(report['science_gate_gaps'][0]['technology'], 'science')
         self.assertEqual(report['checkpoint_gaps'], [])
         self.assertEqual(report['checkpoints'][0]['status'], 'gate_open')
         data['recipe']['body']['results'][0]['shared_probability'] = {'min': .5, 'max': .5}
-        report = audit(data, runtime, {'milestones': [], 'supply_rates_per_minute': [120], 'largest_costs': 1})
+        report = audit(data, runtime, {'milestones': [], 'supply_rates_per_minute': [120], 'largest_costs': 1,
+                                       'mission_goals': {'pack': ['pack']}})
         self.assertEqual(report['checkpoints'][0]['status'], 'missing_action_gate')
 
-    def test_pack_group_bills_its_own_research_and_reports_outside_gates(self):
+    def test_mission_goals_split_branches_into_required_optional_and_post_game_research(self):
         data = {'technology': {
             'gate': {'unit': {'count': 10, 'time': 30, 'ingredients': [['common', 1]]}},
-            'first': {'prerequisites': ['gate'], 'unit': {'count': 5, 'time': 60, 'ingredients': [['planet', 2]]}},
-            'second': {'prerequisites': ['first'], 'unit': {'count': 4, 'time': 60,
-                                                         'ingredients': [['planet', 1], ['common', 1]]}},
-        }, 'recipe': {}}
+            'first': {'prerequisites': ['gate'], 'unit': {'count': 5, 'time': 60, 'ingredients': [['planet', 2]]},
+                      'effects': [{'type': 'unlock-recipe', 'recipe': 'drone'}]},
+            'cheap': {'prerequisites': ['gate'], 'unit': {'count': 1, 'time': 60, 'ingredients': [['common', 1]]},
+                      'effects': [{'type': 'unlock-recipe', 'recipe': 'cheap-drone'}]},
+            'side': {'prerequisites': ['gate'], 'unit': {'count': 3, 'time': 60, 'ingredients': [['planet', 1]]}},
+            'second': {'prerequisites': ['first', 'cheap'], 'unit': {'count': 4, 'time': 60,
+                                                                   'ingredients': [['planet', 1], ['common', 1]]}},
+        }, 'recipe': {'drone': {'name': 'drone', 'results': [{'name': 'drone', 'amount': 1}]},
+                      'cheap-drone': {'name': 'cheap-drone', 'results': [{'name': 'cheap-drone', 'amount': 1}]}}}
         runtime = {'factorio_version': 'test', 'enabled_recipes': [], 'definitions': {},
                    'research': {name: {'enabled': True, 'count': tech['unit']['count'], 'level': 1}
                                 for name, tech in data['technology'].items()}}
+        # The goal scores with either drone, so only research that both unlocks need is required.
         report = audit(data, runtime, {'milestones': [], 'supply_rates_per_minute': [60], 'largest_costs': 1,
+                                       'mission_goals': {'goal': ['drone'], 'either': ['drone', 'cheap-drone']},
                                        'pack_groups': {'Planet': ['planet']}})
+        self.assertEqual((report['mission']['technologies'], report['mission']['post_game']), (2, ['second']))
         branch = report['pack_groups']['Planet']
-        self.assertEqual((branch['technologies'], branch['depth'], branch['gates']), (2, 2, ['gate']))
-        self.assertEqual(branch['own']['packs'], {'common': 4, 'planet': 14})
-        self.assertEqual(branch['outside_prerequisites']['packs'], {'common': 10})
-        self.assertEqual([row['technology'] for row in branch['rows']], ['first', 'second'])
-
+        self.assertEqual((branch['mission']['technologies'], branch['mission']['gates']), (1, ['gate']))
+        self.assertEqual(branch['mission']['own']['packs'], {'planet': 10})
+        self.assertEqual(branch['mission']['outside_prerequisites']['packs'], {'common': 10})
+        self.assertEqual([row['technology'] for row in branch['optional']['rows']], ['side'])
+        self.assertEqual(branch['post_game']['gates'], ['cheap', 'first'])
+        self.assertEqual(branch['post_game']['own']['packs'], {'common': 4, 'planet': 4})
 
 if __name__ == '__main__':
     unittest.main()

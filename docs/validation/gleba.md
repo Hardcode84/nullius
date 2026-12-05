@@ -596,7 +596,7 @@ The energy bound counts every machine in the marginal manifest at its ordinary p
 
 ## Planet comparison
 
-Research bills use one speed-one lab, the default map multiplier, and one level per technology. A branch is every technology whose unit consumes the planet's packs.
+Research bills use one speed-one lab, the default map multiplier, and one level per technology. A branch is every technology whose unit consumes the planet's packs. Mission research is what victory needs. Each mission goal names the items that can score it, and research is required when every unlock of every such item needs it. Post-game research is not required for victory, but needs all of the required research first; the rest is optional.
 
 ```
 python tools/run_factorio_tests.py checkpoint-contracts --result-json SUITE.json
@@ -604,17 +604,20 @@ python tools/audit_factorio_research.py --runtime SUITE.json --output AUDIT.json
 python tools/audit_factorio_research.py --read-report AUDIT.json --section pack_groups
 ```
 
-| Branch | Technologies | Longest chain | Planet packs | Lab-hours |
-|---|---:|---:|---|---:|
-| Vulcanus | 25 | 5 | 9,235 metallurgic | 5.0 |
-| Fulgora | 25 | 3 | 5,300 electromagnetic | 5.4 |
-| Gleba | 47 | 14 | 16,361 biochemistry, 4,833 microbiology, 4,643 botany, 4,935 nematology, 14,010 dendrology, 4,170 ichthyology, 24,660 zoology | 2,455.6 |
+Victory needs 511 technologies and 11,095 lab-hours. Post-game research is Cybernetics 7, Personal Transportation 5 and Solar Power 4.
 
-- Personal Transportation 5 is a single technology that costs 10,000 units of 600 seconds. It consumes 10,000 biochemistry, 10,000 dendrology and 20,000 zoology packs, which is 1,666.7 of the branch's lab-hours. Its cost is unchanged from upstream Nullius.
-- Without it, Gleba's 46 technologies take 789 lab-hours for 33,612 biology packs. That is 85 lab-seconds per planet pack, against 2 for metallurgic and 4 for electromagnetic research. Biology research is bound by lab count rather than by pack supply.
+| Branch | Scope | Technologies | Longest chain | Planet packs | Lab-hours |
+|---|---|---:|---:|---|---:|
+| Vulcanus | Optional | 25 | 5 | 9,235 metallurgic | 5.0 |
+| Fulgora | Mission | 3 | 2 | 500 electromagnetic | 0.3 |
+| Fulgora | Optional | 22 | 3 | 4,800 electromagnetic | 5.1 |
+| Gleba | Mission | 31 | 13 | 1,901 biochemistry, 1,793 microbiology, 1,353 botany, 1,295 nematology, 1,080 dendrology, 1,130 ichthyology, 600 zoology | 231.7 |
+| Gleba | Optional | 15 | 6 | 4,460 biochemistry, 3,040 microbiology, 3,290 botany, 3,640 nematology, 2,930 dendrology, 3,040 ichthyology, 4,060 zoology | 557.2 |
+| Gleba | Post-game | 1 | 1 | 10,000 biochemistry, 10,000 dendrology, 20,000 zoology | 1,666.7 |
+
+- Gleba's mission research costs 9,152 biology packs at 91 lab-seconds per pack. Its optional research (Evolution 2-7, Biochemistry 8 and 9, Locomotion 5 and 6, Wildlife Management 2, Artificial Intuition 1, the bioreactor tiers and Bulk Biogeochemistry) costs 24,460 at 82. Metallurgic research takes 2 lab-seconds per pack, electromagnetic research 4, and the whole mission 8.4. Biology research is bound by lab count rather than by pack supply.
 - From Nutrient Technology to Zoology 3, the biology packs are 115 biochemistry, 167 microbiology, 80 botany, 80 nematology, 50 dendrology and 50 ichthyology. Physics takes 531 of the interval's 534 lab-hours.
 - Reaching access costs 4.0 lab-hours for Nutrient Technology, against 1.75 for Pneumatic Technology and 1.76 for Primitive Filtration. From access to Orbital Construction, all three cost 567-569 lab-hours, with 53,520 chemical and 6,400 physics packs.
-- The Gleba branch's outside prerequisites reach 495 technologies, against 424 for Vulcanus and 433 for Fulgora. Its direct main-tree gates include Cybernetics 6, Artificial Intelligence 2, Optimization 6 and Mining Productivity 19.
 
 Industry scale uses the first-physics stage on each planet. Each plan supplies the six common packs, plus the planet's own pack, at the stated rate each. It uses the planet's second-tier machine catalog, guaranteed outputs, no modules and no beacons.
 

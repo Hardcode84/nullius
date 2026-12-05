@@ -21,12 +21,42 @@
     240
   ],
   "largest_costs": 15,
-  "groups": {
-    "mission-equipment": [
-      "nullius-rocket-science-3",
-      "nullius-carbon-sequestration-4",
-      "nullius-terraforming-3",
-      "nullius-wildlife-management-2"
+  "mission_goals": {
+    "probe": [
+      "nullius-probe"
+    ],
+    "algae": [
+      "nullius-algaculture-drone"
+    ],
+    "grass": [
+      "nullius-horticulture-drone"
+    ],
+    "tree": [
+      "nullius-arboriculture-drone"
+    ],
+    "worm": [
+      "nullius-entomology-drone"
+    ],
+    "fish": [
+      "nullius-aquaculture-drone"
+    ],
+    "arthropod": [
+      "nullius-husbandry-drone"
+    ],
+    "terraform": [
+      "nullius-excavation-drone",
+      "nullius-shallow-excavation-drone",
+      "nullius-terraforming-drone-grey",
+      "nullius-terraforming-drone-tan",
+      "nullius-terraforming-drone-brown",
+      "nullius-terraforming-drone-red",
+      "nullius-terraforming-drone-beige"
+    ],
+    "coal": [
+      "nullius-sequestration-coal-drone"
+    ],
+    "petroleum": [
+      "nullius-sequestration-petroleum-drone"
     ]
   },
   "pack_groups": {
