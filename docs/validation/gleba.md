@@ -78,6 +78,44 @@ Factorio 2.1.24 applies recipe surface conditions only when a recipe is chosen:
 
 The nutrient filter's fixed recipe therefore selects Gleba air, and the scenario gives distilleries their recipe through blueprint ghosts.
 
+## Robots
+
+Experiments for the [Gleba robot design](../PLANET_GLEBA.md#robots), Factorio 2.1.25.
+
+`experiment-gleba-robot-attrition` (62 assertions, tick 7,200) on Gleba: 60 logistic and 10
+construction robots without energy draw, in hangars with void energy and 1 W charging
+power, move 1,500 iron plates. Every ten ticks each busy robot fails with chance 4e-4.
+
+| Check | Result |
+|---|---|
+| Failures | 13 logistic robots against 13.02 expected; no construction robot |
+| Robot list reads | 13, one per failure |
+| Cargo | 6 failed robots carried plates; each left a dropped-cargo container, and construction robots collected all 6 |
+| Plates | 1,500 of 1,500 accounted for; 425 delivered |
+| Network | Holds exactly the robots that did not fail |
+| Batteries | Every flying robot keeps its full charge |
+| Mutation | Without the cargo container no loaded failure is recorded, and the experiment fails |
+
+`experiment-heavy-cargo` (10 assertions, tick 6,900) on the `silo-platform-request` path: a
+platform requests 10 iron plates and 1 item weighing the rocket lift plus 1 g. The rocket
+launches the plates; the heavy item stays in the network and its request stays open. A
+direct script insert into the rocket loads 0, although `can_insert` reports true.
+
+One-off probes with temporary prototypes, not checked in:
+
+| Probe | Result |
+|---|---|
+| Roboport with a fluid energy source | Load error: `This prototype can only use electric or void energy source types.` |
+| Roboport with robot slots and no charging points | Load error: `roboports that have robot inventory slots must also have charging slots.` |
+| Construction robot limited to `nullius-hydrogen-sulfide <= 0`, in a powered personal roboport on Gleba | `can_place_entity` is false, yet the roboport deploys it, it builds a ghost and docks back |
+| Robot killed by `die()` while loaded | The cargo is destroyed; nothing reaches the ground |
+| Robot with `destroy_action` creating another robot | The new robot joins the network with a full battery and docks normally |
+| Robot with `max_payload_size = 0` | Takes delivery jobs, carries nothing and never returns; cargo research makes it deliver |
+| Docking | A robot docked at 38% charge relaunches at 100%; a flight resets the item's spoil progress |
+| Robot placed in flight with open jobs | Picks up for the job without visiting a roboport first |
+| Inserter at a roboport and a new request in the same tick | A waiting inserter takes the robot; a newly placed one loses to the dispatch |
+| Player travel to space | Engine locale `cant-travel-with-items`: main, trash and ammo slots must be empty |
+
 ## Gleba chemistry
 
 `gleba-chemistry`, Factorio 2.1.25 (181 assertions, tick 21,302): every Biogeochemistry recipe, including leach residue washing, salt cake and hydrochloric stripping, stays locked at Nutrient Technology and its prerequisites. A nutrient Lab 1 on Gleba spends exactly the research's biochemistry packs and finishes Biogeochemistry at tick 12,002, which unlocks every listed recipe; Sulfur Processing 2 and Bulk Alkali Processing are completed only afterwards, for the Deacon process and boxed causticization. Then, on Gleba without electricity, one batch each of sulfidation, acid liquor, hydrogen sulfide splitting, sulfur oxidation, neutralization, gypsum decomposition, sulfur dioxide reduction, nitrogen fixation, aluminum bioleaching and digestate pyrolysis in chemical plant and flotation cell bioreactors, iron sulfide reduction in a nutrient furnace, and steel from local oxygen in a nutrient foundry each finish with their exact outputs. So do leach residue washing, causticization and boxed causticization in hydro plant bioreactors, salt cake and the Deacon process in chemical plant bioreactors, hydrochloric stripping in a nutrient distillery, and lime burning in a nutrient medium furnace.

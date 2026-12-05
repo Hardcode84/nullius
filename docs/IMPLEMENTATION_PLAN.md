@@ -77,7 +77,7 @@ Release `0.0.7`, reviewed 2026-11-17.
 | Area | Status | Design source |
 |---|---|---|
 | Vulcanus beyond tier-3 thermal industry | Design only | Vulcanus design |
-| Gleba | Implemented through Rocket Science 2, Strain Selection, Tailings Bioleaching, Bioleaching Productivity, harvest productivity, Biology 2, Botany 1, Zoology 1, Botany 2, Zoology 2, Zoology 3, Gleba Radio Astronomy, Genetic Archive 1 and 2, Ecology 1-6, Evolution 1-7 and the main-tree biology edges | [Gleba design](PLANET_GLEBA.md) |
+| Gleba | Implemented through Rocket Science 2, Strain Selection, Tailings Bioleaching, Bioleaching Productivity, harvest productivity, Biology 2, Botany 1, Zoology 1, Botany 2, Zoology 2, Zoology 3, Gleba Radio Astronomy, Genetic Archive 1 and 2, Ecology 1-6, Evolution 1-7 and the main-tree biology edges. [Gleba robots](PLANET_GLEBA.md#robots) are designed and their attrition and rocket-weight experiments pass; the robots, hangar and orbital construction route are not implemented | [Gleba design](PLANET_GLEBA.md) |
 | Aquilo | Design only | Space Age brainstorm |
 | Rogue, raids, and final objective | Design only | Space Age brainstorm |
 | Maintenance mechanic | Design only | Maintenance brainstorm |

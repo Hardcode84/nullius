@@ -233,9 +233,34 @@ The recycling carbon loss is a design value in the recipe.
 | Switching | Ctrl+R toggles ordinary and the machine's alternate mode: nutrient or bioreactor on Gleba, bioreactor elsewhere, pneumatic and then bioreactor on Vulcanus. Bioreactor mode needs its research and the ordinary recipe |
 | Transitions | The common transition system: compatible recipes, contents, modules, and connections survive; stored energy and health never increase; leaving a nutrient mode releases remaining fuel |
 | Upgrades | Upgrade planners keep the mode and use ordinary machine items |
-| Logistics | Unlock the [clockwork logistics](PLANET_VULCANUS.md#primitive-logistics) equipment on Gleba at Robotics 1 and Wild Strain Cultivation. Build and wind it locally. Normal logistic robots are forbidden on Gleba. |
+| Logistics | [Gleba robots](#robots) in Gleba hangars. Other robots get no charge in a Gleba network |
 | Flotation cells | Bioreactor mode, including on Gleba |
 | Exclusive pairs | No machine belongs to two improved families: assemblers stay Fulgora, crushers, furnaces, and foundries stay Vulcanus |
+
+## Robots
+
+Status: design. Gleba robots float on grown gas bladders. They never need a charge, but
+a working robot fails by chance and drops its cargo, as in Space Exploration's robot
+attrition. Robots are an upkeep, so they cost less than Nauvis robots.
+
+| Part | Design |
+|---|---|
+| Research | Gleba Robotics, after Robotics 1 and Biogeochemistry: the pack tier of the first Nauvis robots |
+| Gas bladder | Grown in a bioreactor from culture plastic, culture rubber, wild culture and hydrogen |
+| Gleba robot frame | The ordinary frame with the gas bladder in place of the open turbine and turbo inserters, and fewer electronic parts. Cheaper than the ordinary frame |
+| Gleba logistic and construction robots | The Gleba frame and the ordinary logistic or construction part. No energy draw; slower and smaller payload than tier 1 Nauvis robots |
+| Surface lock | The bladder, frame and robot recipes need Gleba air. Each item weighs more than a rocket lifts, as the vanilla rocket silo item. Players cannot carry them to space: rocket travel needs empty main, trash and ammo slots |
+| Gleba hangar | A hangar placed on Gleba becomes the Gleba hangar, a mode variant that uses no energy and has no charging power. The ordinary item places it and returns from mining. Chargers and relays cannot stand on Gleba |
+| Other robots | Nauvis robots in a Gleba network are never charged. Personal roboports keep their own power and are exempt from attrition |
+| Attrition | Each busy robot in a Gleba hangar network fails with a fixed chance per tile flown. Docked and idle robots are safe. A failed robot leaves its cargo in a dropped-cargo container marked for deconstruction, so construction robots return it |
+| Script cost | A short fixed period reads each Gleba network's robot counts. The robot list is read only when a robot fails |
+
+| Engine constraint | Consequence |
+|---|---|
+| A roboport takes only electric or void energy and needs charging points | The Gleba hangar uses void energy and a negligible charging power |
+| Roboports and personal roboports ignore robot surface conditions | The surface lock acts on recipes and rocket cargo, not on robot placement |
+| A robot killed by script loses its cargo | Attrition moves the cargo into the container before the robot dies |
+| No event fires when a robot docks or launches | Attrition samples robot counts on a schedule |
 
 ## Biology branch
 
@@ -382,7 +407,7 @@ spoil effect.
 | Contaminant | Status | Real basis | Spoil effect | Sources |
 |---|---|---|---|---|
 | Overgrowth strain | Implemented at Strain Isolation | Spore-forming opportunists such as *Bacillus*, which outgrow production strains in fermentation and survive until heat-killed | In a chest or on a belt, adds one overgrowth strain and turns one living item in the same holder into overgrowth strain | Enrichment and propagation by chance; every spoiled strain; screening and selected propagation of strains by chance |
-| Corrosive biofilm | Design only; waits for [construction robots on Gleba](#unresolved-design-decisions) | Microbially influenced corrosion and biofouling | Damages only its holding chest or belt. A destroyed holder spills it | Bred origins, screening and selected propagation of cyanobacteria, protists and the plant lines by chance |
+| Corrosive biofilm | Design only; [Gleba construction robots](#robots) repair its holders | Microbially influenced corrosion and biofouling | Damages only its holding chest or belt. A destroyed holder spills it | Bred origins, screening and selected propagation of cyanobacteria, protists and the plant lines by chance |
 | Feral brood | Design only; waits for [weapons and a hostile force](#unresolved-design-decisions) | Escaped organisms | Hatches a hostile creature near its holder, wherever it is held, as a vanilla egg; the brood is used up | Bred origins, screening and selected propagation of the animal lines by chance |
 
 | Rule | Value |
@@ -567,7 +592,7 @@ biology for fuel and materials while Nauvis keeps its ordinary industrial route.
 | Experimental Chemistry → Physics | Supply the first four packs, then add chemical science. Meet the ordinary industrial checkpoints. For the Lab 2 checkpoint place ten locally built Lab 2s. Count nutrient variants as the same building. |
 | Physics → Rocket Science 1 and Composites 2 | Supply all six ordinary packs in one lab. Rocket fuel is vehicle fuel: burn locally made rocket fuel in locally built cars for the fuel checkpoint, as on other planets. Supply carbon composite from the standard process or from Bio-composites. |
 | Fuel checkpoint and Composites 2 → Rocket Science 2 | Make the default stage, silo, rocket and cargo landing pad on Gleba. The silo builds and launches rockets in its nutrient mode and, like the pneumatic silo, switches mode only between rockets. |
-| Rocket Science 2 → Orbital Construction | Build the starter pack, foundation, cargo bay, thruster and flight equipment on Gleba. Have clockwork robots fill a platform request through the nutrient silo. Load local propellant for both legs. Fly to Nauvis, deliver a Gleba product, then return to Gleba. |
+| Rocket Science 2 → Orbital Construction | Build the starter pack, foundation, cargo bay, thruster and flight equipment on Gleba. Have Gleba robots fill a platform request through the nutrient silo. Load local propellant for both legs. Fly to Nauvis, deliver a Gleba product, then return to Gleba. |
 
 At the launch-fuel boundary use the ordinary fuel recipe with local metals,
 recovered mineral salts and fixed-carbon feedstocks. Salt and sodium come from
@@ -576,7 +601,7 @@ the loose and boxed products. On
 the platform use the normal solar-powered equipment and the existing canister
 conditioning recipe. The zero-electricity requirement applies on the surface.
 
-The industrial checkpoints keep their action and threshold on every planet. A building counts in each operating mode: nutrient, bioreactor, pneumatic, thermal and overcharged. Stirling engines cannot stand on Gleba, so the Stirling engine checkpoint counts made engines on every planet. Hydrogen sulfide from Gleba air counts for subsurface fluid extraction. Robot checkpoints count made robots and placed roboports, as on Nauvis. Processed minerals count by their material yield.
+The industrial checkpoints keep their action and threshold on every planet. A building counts in each operating mode: nutrient, bioreactor, pneumatic, thermal and overcharged. Stirling engines cannot stand on Gleba, so the Stirling engine checkpoint counts made engines on every planet. Hydrogen sulfide from Gleba air counts for subsurface fluid extraction. Robot checkpoints count made robots and placed roboports, as on Nauvis; Gleba robots and Gleba hangars count. Processed minerals count by their material yield.
 
 Rocket Science 1, Composites 2, Rocket Science 2
 and Orbital Construction each cost 800 units with two physics packs per unit.
@@ -667,6 +692,5 @@ and correlates astronomy packs once it joins the array.
 | Decision | Options |
 |---|---|
 | Vanilla overlap | Spoiling machine fuel is a vanilla Gleba mechanic; goop keeps its own chemistry, carbon loop, names, and values |
-| Construction robots on Gleba | Clockwork robots carry cargo but cannot build or repair. Corrosive biofilm needs a Gleba repair route |
 | Weapons and a hostile force | Nullius hides weapons until late scouts. Feral brood needs a hostile force with frozen evolution and weapons available on Gleba when the animal lines open |
 | Living producers | Whether successful complex organisms become fed buildings that passively produce chemicals, and later the templates for Nauvis seeding |
