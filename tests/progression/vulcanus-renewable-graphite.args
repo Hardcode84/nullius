@@ -8,6 +8,8 @@ seawater-pumping
 --raw
 nullius-hydrogen-chloride
 --available-machine
+nullius-seawater-intake-1
+--available-machine
 nullius-air-filter-1
 --available-machine
 nullius-distillery-1

@@ -552,6 +552,8 @@ def find_electric_required_paths(
             provider = step.get("provider")
             if provider and not provider.startswith("<"):
                 dependencies.append(provider)
+            if step.get("fuel"):
+                dependencies.append(step["fuel"])
             for dependency in dependencies:
                 pending.append(
                     (
@@ -882,12 +884,20 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
         defaultdict(lambda: defaultdict(list))
     )
 
+    # A placed machine runs its fixed recipe even when the recipe is hidden.
+    fixed_recipes = {
+        prototype["fixed_recipe"]
+        for prototype_type in ("assembling-machine", "furnace")
+        for prototype in data.get(prototype_type, {}).values()
+        if prototype.get("fixed_recipe")
+    }
     outputs = {}
     for recipe_name, recipe in recipes.items():
         allowed_categories = set(recipe_categories(recipe)) - IGNORED_RECIPE_CATEGORIES - forbidden_categories
         if not allowed_categories:
             continue
-        if recipe.get("hidden") or not allowed_on_surface(recipe, surface_properties):
+        if ((recipe.get("hidden") and recipe_name not in fixed_recipes)
+                or not allowed_on_surface(recipe, surface_properties)):
             continue
         eligible_recipes.add(recipe_name)
         outputs[recipe_name] = [result["name"] for result in recipe_results(recipe) if possible_product(result)]
@@ -1069,6 +1079,41 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
             and fluid_ports_fit(recipe, data[prototype_type][name])
         ]
 
+    # The entity an item runs a recipe as comes first: its own entity, then by name.
+    def selected_entities(category: str, item_name: str, recipe: Prototype) -> list[tuple[str, str]]:
+        return sorted(
+            set(recipe_entities(category, item_name, recipe)),
+            key=lambda candidate: (candidate[1] != item_name, candidate),
+        )
+
+    item_fuels = sorted(
+        (name, frozenset(item.get("fuel_categories") or ["chemical"]))
+        for name, item in data.get("item", {}).items()
+        if (parse_energy(item.get("fuel_value"), "J") or 0) > 0
+    )
+    fluid_fuels = sorted(
+        name for name, fluid in data.get("fluid", {}).items()
+        if (parse_energy(fluid.get("fuel_value"), "J") or 0) > 0
+    )
+
+    def entity_fuel(machine: Prototype, states) -> tuple[str | None, tuple[frozenset[str], int]] | None:
+        """Return the best reachable fuel an entity burns, (None, empty) when it
+        burns none, or None when it burns fuel and none is reachable."""
+        source = machine.get("energy_source") or {}
+        if source.get("type") == "burner":
+            accepted = set(source.get("fuel_categories") or ["chemical"])
+            names = [name for name, categories in item_fuels if categories & accepted]
+        elif source.get("type") == "fluid":
+            if not source.get("burns_fluid"):
+                raise TestFailure(f"fluid energy source of {machine['name']} does not burn its fluid")
+            fluid_filter = (source.get("fluid_box") or {}).get("filter")
+            names = [name for name in fluid_fuels if fluid_filter in (None, name)]
+        else:
+            return None, (frozenset(), 0)
+        options = sorted(((states[name], name) for name in names if name in states),
+                         key=lambda option: (state_key(option[0]), option[1]))
+        return (options[0][1], options[0][0]) if options else None
+
     def executor_contract(category: str, provider_name: str, recipe: Prototype) -> Prototype:
         if provider_name.startswith("<character:"):
             character_name = provider_name.removeprefix("<character:").removesuffix(
@@ -1087,10 +1132,7 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
         item_name = provider_name
         if provider_name.startswith("<available:"):
             item_name = provider_name.removeprefix("<available:").removesuffix(">")
-        candidates = sorted(
-            set(recipe_entities(category, item_name, recipe)),
-            key=lambda candidate: (candidate[1] != item_name, candidate),
-        )
+        candidates = selected_entities(category, item_name, recipe)
         override = executor_override(category, recipe)
         # Provider selection admits only items with a fitting entity.
         assert candidates, f"no {category} entity of {item_name} fits {recipe['name']}"
@@ -1172,11 +1214,13 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
             return None
         burner_state, fuel_state = burners[0][1], states[fuel]
         return ((fuel_state[0] | burner_state[0], 1 + max(fuel_state[1], burner_state[1])),
-                (burners[0][0], burner_state, "<burn>"))
+                (burners[0][0], burner_state, "<burn>", fuel))
 
+    # Bootstrap stock seeds reachability, so a machine can start on stocked
+    # fuel, but it is finite and never settles a route.
     production_state: dict[str, tuple[frozenset[str], int]] = {
         product: (frozenset(), 0)
-        for product in (set(available) | raw)
+        for product in (set(available) | raw | {name for name, _ in getattr(args, "stock", [])})
     }
 
     def state_key(state: tuple[frozenset[str], int]) -> tuple[int, int, list[str]]:
@@ -1187,7 +1231,7 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
         category: str,
         states: dict[str, tuple[frozenset[str], int]],
         recipe: Prototype,
-    ) -> list[tuple[str, tuple[frozenset[str], int]]]:
+    ) -> list[tuple[str, tuple[frozenset[str], int], str | None]]:
         characters = sorted(set(character_categories.get(category, [])))
         override = executor_override(category, recipe)
         # Hand crafting takes and makes items only.
@@ -1196,18 +1240,27 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
             for entry in (recipe.get("ingredients") or []) + recipe_results(recipe)
         )
         if characters and hand and override is None and category not in machine_only_categories:
-            return [(f"<character:{characters[0]}>", (frozenset(), 0))]
-        candidates: list[tuple[str, tuple[frozenset[str], int]]] = []
-        # An exact executor also selects the item that places it.
+            return [(f"<character:{characters[0]}>", (frozenset(), 0), None)]
+        candidates: list[tuple[str, tuple[frozenset[str], int], str | None]] = []
+        # An exact executor also selects the item that places it. A machine
+        # runs only once a fuel its energy source burns is reachable.
         for item_name in sorted(set(category_machines.get(category, []))):
-            if not recipe_entities(category, item_name, recipe):
+            entities = selected_entities(category, item_name, recipe)
+            if not entities:
                 continue
             if item_name in available_machines:
-                candidates.append(
-                    (f"<available:{item_name}>", (frozenset(), 0))
-                )
+                item_state = (frozenset(), 0)
+                name = f"<available:{item_name}>"
             elif item_name in states:
-                candidates.append((item_name, states[item_name]))
+                item_state = states[item_name]
+                name = item_name
+            else:
+                continue
+            fuel = entity_fuel(data[entities[0][0]][entities[0][1]], states)
+            if fuel is None:
+                continue
+            fuel_name, fuel_state = fuel
+            candidates.append((name, (item_state[0] | fuel_state[0], max(item_state[1], fuel_state[1])), fuel_name))
         return sorted(candidates, key=lambda candidate: state_key(candidate[1]))
 
     # Every executor that can run one of the categories, best first; the sort
@@ -1218,8 +1271,8 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
             if category in forbidden_categories or category in IGNORED_RECIPE_CATEGORIES:
                 continue
             options.extend(
-                (*provider, category)
-                for provider in category_providers(category, states, recipe)
+                (name, state, category, fuel)
+                for name, state, fuel in category_providers(category, states, recipe)
             )
         return sorted(options, key=lambda option: state_key(option[1]))
 
@@ -1448,9 +1501,9 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
     # it fails without a search; otherwise the search retries it under every
     # new set of resolving products, which grows exponentially when a boundary
     # leaves a large cyclic region of the recipe graph without a source.
-    def derivable_products() -> set[str]:
+    def derivable_products(roots: list[str]) -> set[str]:
         options_by_product: dict[str, list[tuple]] = {}
-        pending = list(targets)
+        pending = list(roots)
         while pending:
             product = pending.pop()
             if product in options_by_product or product in settled or product in raw:
@@ -1471,7 +1524,7 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
                     changed = True
         return derivable
 
-    derivable = derivable_products()
+    derivable = derivable_products(targets)
 
     # Returns None on success, or the products still being resolved that
     # every producer waited on. An unreachable product is settled as
@@ -1540,6 +1593,16 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
     for target in targets:
         if resolve(target) is not None:
             unresolved.append(target)
+    # A machine runs once its fuel is reachable without that machine, so the
+    # fuel's route is resolved apart from the products the machine makes.
+    resolved_fuels: set[str] = set()
+    while pending_fuels := sorted({provider[3] for provider in selected_providers.values()
+                                   if provider[3]} - resolved_fuels):
+        derivable.update(derivable_products(pending_fuels))
+        for fuel in pending_fuels:
+            resolved_fuels.add(fuel)
+            if resolve(fuel) is not None:
+                unresolved.append(fuel)
 
     # Abandoned producers may have settled inputs no selected step uses.
     used: set[str] = set()
@@ -1557,7 +1620,7 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
             continue
         if producer.startswith("<burn:"):
             pending.append(producer.removeprefix("<burn:").removesuffix(">"))
-            provider_name, provider_state, _ = selected_providers[product]
+            provider_name, provider_state, _, _ = selected_providers[product]
             if not builds_machines:
                 required_technologies.update(provider_state[0])
             elif not provider_name.startswith("<"):
@@ -1568,8 +1631,10 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
         )
         if product in line_recipes:
             pending.append(f"<seed:{product}>")
-        provider_name, provider_state, category = selected_providers[product]
+        provider_name, provider_state, category, fuel = selected_providers[product]
         categories.add(category)
+        if fuel:
+            pending.append(fuel)
         if not builds_machines:
             # The standing machine still needs its research at the boundary.
             required_technologies.update(provider_state[0])
@@ -1627,7 +1692,7 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
             )
             continue
         recipe = recipes[recipe_name]
-        provider_name, _, selected_category = selected_providers[product]
+        provider_name, _, selected_category, fuel = selected_providers[product]
         selected.append(
             {
                 "product": product,
@@ -1635,6 +1700,7 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
                 "category": selected_category,
                 "categories": list(recipe_categories(recipe)),
                 "provider": provider_name,
+                "fuel": fuel,
                 "executor": executor_contract(
                     selected_category, provider_name, recipe
                 ),
@@ -1701,6 +1767,8 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
         used_products.add(step["product"])
         if step.get("provider"):
             used_products.add(step["provider"])
+        if step.get("fuel"):
+            used_products.add(step["fuel"])
         used_products.update(ingredient["name"] for ingredient in step["ingredients"])
     report["forbidden_dependencies"] = sorted(forbidden_products & used_products)
     report["electric_required_paths"] = find_electric_required_paths(

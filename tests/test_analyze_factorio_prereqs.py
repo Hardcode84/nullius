@@ -183,7 +183,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                     "crafting_categories": ["z", "a"],
                     "crafting_speed": 2,
                     "energy_usage": "390kW",
-                    "energy_source": {"type": "fluid", "drain": "10kW"},
+                    "energy_source": {"type": "fluid", "burns_fluid": True, "drain": "10kW"},
                 },
                 "other-machine": {
                     "collision_box": [[-1, -1], [1, 1]],
@@ -233,7 +233,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                 "provider": "<available:assembler>",
                 "executor": {
                     "name": "pneumatic-assembler",
-                    "energy_source": {"type": "fluid"},
+                    "energy_source": {"type": "fluid", "burns_fluid": True},
                 },
             },
             {
@@ -1184,7 +1184,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                     "crafting_categories": ["chemistry"],
                     "crafting_speed": 1,
                     "energy_usage": "100kW",
-                    "energy_source": {"type": "fluid", "effectivity": 1},
+                    "energy_source": {"type": "fluid", "burns_fluid": True, "effectivity": 1},
                     "minable": {"result": "machine-item"},
                 }
             },
@@ -1250,7 +1250,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                     "crafting_categories": ["treatment"],
                     "crafting_speed": 1,
                     "energy_usage": "240kW",
-                    "energy_source": {"type": "fluid"},
+                    "energy_source": {"type": "fluid", "burns_fluid": True},
                     "fluid_boxes": [{"production_type": "output"}],
                     "minable": {"result": "hydro"},
                 }
@@ -1264,6 +1264,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
             available_machine=["hydro"],
             executor=[("treatment", "hydro-fluid")],
             raw=["lava"],
+            stock=[("gas", 24)],
         )
 
         report = analyze(data, args)
@@ -1284,6 +1285,9 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
         self.assertEqual(primed["fuel_consumption"], {"gas": 24})
         self.assertEqual(primed["surplus"], {"gas": 20})
         self.assertEqual(primed["steps"][0]["cycles"], 1)
+        # Without stocked gas the machine never starts.
+        args.stock = []
+        self.assertEqual(analyze(data, args)["unresolved"], ["gas"])
 
     def test_fuel_is_quantified_after_all_consuming_recipes(self) -> None:
         data = {
@@ -1335,7 +1339,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                     "crafting_categories": ["chemistry"],
                     "crafting_speed": 1,
                     "energy_usage": "100kW",
-                    "energy_source": {"type": "fluid"},
+                    "energy_source": {"type": "fluid", "burns_fluid": True},
                     "minable": {"result": "machine-item"},
                 },
                 "fuel-pump": {
@@ -1496,6 +1500,50 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
             with self.assertRaisesRegex(TestFailure, "burner executor press requires exactly one --fuel"):
                 build_production_manifest(data, report, {"plate": 3}, fuels, marginal=True)
 
+    def test_burner_runs_only_once_a_fuel_it_burns_is_reachable(self) -> None:
+        # Goop comes only from a press that burns goop; coal is not a fuel the press burns.
+        data = {
+            "item": {"ore": {"name": "ore"}, "plate": {"name": "plate"},
+                     "press": {"name": "press", "place_result": "press"},
+                     "goop": {"name": "goop", "fuel_value": "1MJ", "fuel_categories": ["bio"]},
+                     "coal": {"name": "coal", "fuel_value": "1MJ", "fuel_categories": ["chemical"]}},
+            "recipe": {name: {"name": name, "enabled": True, "category": "pressing", "energy_required": 1,
+                              "ingredients": [{"name": "ore", "amount": 1}],
+                              "results": [{"name": name, "amount": 1}]} for name in ("plate", "goop")},
+            "assembling-machine": {"press": {"name": "press", "crafting_categories": ["pressing"],
+                                             "crafting_speed": 1, "energy_usage": "1MW",
+                                             "energy_source": {"type": "burner", "fuel_categories": ["bio"]}}},
+            "resource": {"ore": {"minable": {"result": "ore"}}, "coal": {"minable": {"result": "coal"}}},
+            "character": {"character": {"crafting_categories": ["crafting"]}},
+        }
+        args = SimpleNamespace(targets=["plate"], technology=[], surface_property=[], available=[],
+                               available_machine=["press"], recipe=[], raw=["ore", "coal"], stock=[])
+        self.assertEqual(analyze(data, args)["unresolved"], ["plate"])
+        # Stocked goop starts the press, which then makes its own goop.
+        args.stock = [("goop", 2)]
+        report = analyze(data, args)
+        self.assertEqual(report["unresolved"], [])
+        steps = {step["product"]: (step["producer"], step["fuel"]) for step in report["selected_recipes"]}
+        self.assertEqual(steps, {"plate": ("plate", "goop"), "goop": ("goop", "goop")})
+
+    def test_hidden_fixed_recipe_runs_in_its_machine(self) -> None:
+        data = {
+            "item": {"vent": {"name": "vent", "place_result": "vent"}},
+            "fluid": {"gas": {"name": "gas"}},
+            "recipe": {"venting": {"name": "venting", "enabled": True, "hidden": True, "category": "venting",
+                                   "energy_required": 1, "ingredients": [],
+                                   "results": [{"type": "fluid", "name": "gas", "amount": 10}]}},
+            "assembling-machine": {"vent": {"name": "vent", "crafting_categories": ["venting"], "crafting_speed": 1,
+                                            "energy_usage": "1kW", "energy_source": {"type": "void"},
+                                            "fluid_boxes": [{"production_type": "output"}]}},
+            "character": {"character": {"crafting_categories": ["crafting"]}},
+        }
+        args = SimpleNamespace(targets=["gas"], technology=[], surface_property=[], available=[],
+                               available_machine=["vent"], recipe=[], raw=[])
+        self.assertEqual(analyze(data, args)["unresolved"], ["gas"])
+        data["assembling-machine"]["vent"]["fixed_recipe"] = "venting"
+        self.assertEqual(analyze(data, args)["unresolved"], [])
+
     def test_expected_line_prices_its_net_growth_and_burned_fuel(self) -> None:
         def burner(speed: float, power: str) -> dict:
             return {"crafting_categories": ["culture"], "crafting_speed": speed, "energy_usage": power,
@@ -1512,6 +1560,8 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                 "small": {"name": "small", "place_result": "small"},
                 "large": {"name": "large", "place_result": "large"},
                 "fuel": {"name": "fuel", "fuel_value": "1MJ", "fuel_categories": ["bio"]},
+                # The burners start on mined peat; the fuel they make needs a running burner.
+                "peat": {"name": "peat", "fuel_value": "1MJ", "fuel_categories": ["bio"]},
             },
             "recipe": {
                 "found": recipe("found", [("ore", 5)], [{"name": "stock", "amount": 1}]),
@@ -1522,13 +1572,13 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
             },
             "assembling-machine": {"small": {"name": "small", **burner(1, "100kW")},
                                    "large": {"name": "large", **burner(2, "1MW")}},
-            "resource": {"ore": {"minable": {"result": "ore"}}},
+            "resource": {"ore": {"minable": {"result": "ore"}}, "peat": {"minable": {"result": "peat"}}},
             "character": {"character": {"crafting_categories": ["crafting"]}},
         }
 
         def args(**fields) -> SimpleNamespace:
             boundary = {"targets": ["fuel"], "technology": [], "surface_property": [], "available": [],
-                        "available_machine": ["small", "large"], "raw": ["ore"],
+                        "available_machine": ["small", "large"], "raw": ["ore", "peat"],
                         "executor": [("culture", "small")], "recipe": [("stock", "found")],
                         "line": [("stock", "grow")]}
             return SimpleNamespace(**(boundary | fields))
