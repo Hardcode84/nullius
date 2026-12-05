@@ -359,6 +359,7 @@ Purple phototroph propagation runs on the same light as algae without making oxy
 | Bred origin | Each transition has a bred origin. Its expected cost per new stock is below the engineered origin's in machine time and fixed carbon; the engineered origin bounds an unlucky streak |
 | Screening | Every line can be screened for a selected grade. Selected propagation returns more stock per feed than base propagation. Each selected grade has a use base stock lacks: the selected sulfur oxidizer fixes more goop, selected cyanobacteria and protists breed algae more often together, selected algae harvest more oil and sugar, selected grass harvests more cellulose, selected worms harvest more amino acids, selected trees harvest more wood, selected fish harvest more oil, and selected arthropods harvest more amino acids |
 | Drift | Selected propagation returns some reverted base stock by chance, so a selected line needs screening again to keep its share. Reverted stock is ordinary stock |
+| Evolved grade | Evolution 2-7 screen the selected grade of algae, grass, worms, fish, trees and arthropods again for an evolved grade. Evolved propagation keeps more stock per feed than selected propagation and drifts back to selected stock; the evolved harvest yields more than the selected harvest |
 | Contamination | Enrichment, propagation, bred origins, screening and selected propagation give a contaminant by chance; see [Contaminants](#contaminants) |
 | Lineage age | An origin gives fresh stock: wild culture grown from mat samples, enrichment, a bred origin or founding. Every other role passes on the count-weighted age of its living inputs. Propagation feed and screening inputs spoil only when they are another line's stock, so freshness enters a line only from an origin or from a line that is itself bred; stock merged into a stack averages its age |
 | Line failure | A line spoils within one stock lifetime of its last fresh stock, so its origin keeps running beside propagation. A strain spoils into overgrowth strain, so a strain line left without enrichment becomes a contaminant |
@@ -387,7 +388,7 @@ spoil effect.
 | Rule | Value |
 |---|---|
 | Trigger source | The spoil trigger's source is the holding entity. On the ground it is the item entity only when the item has a spoil result, which every contaminant has |
-| Infection target | Active stock: wild and domesticated culture, the native strains, the stock of every line and every selected grade. Dormant forms, progenitors and contaminants are not targets |
+| Infection target | Active stock: wild and domesticated culture, the native strains, the stock of every line and every selected and evolved grade. Dormant forms, progenitors and contaminants are not targets |
 | Growth bound | A full chest, or a belt with no room at the back of any lane, stops growth. A character, vehicle, inserter hand, machine or the ground holds a contaminant unchanged |
 | Spread | Infection stays in its holder. A contaminant never moves between holders by itself |
 | Sterilization | A furnace sterilizes any contaminant for its fuel and returns nothing; on Gleba that is a nutrient furnace burning goop. A dead-culture product would digest into goop and make growth a carbon source |
@@ -453,7 +454,7 @@ The second part replaces the existing Nauvis biology research with this branch.
 | Rule | Value |
 |---|---|
 | Life root | Living items are active stock, contaminants, progenitors, dormant forms, engineered bacteria and their packaged forms. Every recipe with a living product has a living ingredient, except wild culture isolation from mat samples, and no non-living item spoils into a living one. A release check over resolved prototypes enforces it. Contaminant growth is a spoil effect of a living item |
-| Living items | Wild and domesticated culture, strains, selected grades, cyanobacteria, protists, engineered bacteria, progenitors, organism stock, dormant forms and contaminants. Genomes, protocells, extracts and harvest products are not living |
+| Living items | Wild and domesticated culture, strains, selected and evolved grades, cyanobacteria, protists, engineered bacteria, progenitors, organism stock, dormant forms and contaminants. Genomes, protocells, extracts and harvest products are not living |
 | Gate | Sequencing reads wild culture; engineered bacteria and every progenitor take a living chassis, so every line traces back to Gleba mats |
 | Self-replication | Propagation alone ages out. Founding, the engineered origin, needs no wild culture and keeps a line running anywhere; on Gleba, enrichment and bred origins are cheaper. Engineered bacteria are the exception: a fluid carries no age and no contaminant, so bacteria propagation keeps the chassis of every progenitor running indefinitely from one seed |
 | Surface | No biology recipe has a surface condition. The life root is the only gate |

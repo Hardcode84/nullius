@@ -6,17 +6,17 @@ local strains = {"sulfur-oxidizer", "iron-reducer", "sulfate-reducer", "purple-p
 local selected = "selected-sulfur-oxidizer"
 local overgrowth = "nullius-overgrowth-strain"
 
--- Each organism line has stock and a progenitor; a line with a dormant form or a selected
--- grade names it.
+-- Each organism line has stock and a progenitor; a line with a dormant form, a selected
+-- grade or an evolved grade names it.
 local lines = {
   {name = "cyanobacteria", selected = true},
   {name = "protist", selected = true},
-  {name = "algae", selected = true, dormant = "algae-spore"},
-  {name = "grass", selected = true, dormant = "grass-seed"},
-  {name = "worm", selected = true, dormant = "worm-egg"},
-  {name = "tree", selected = true, dormant = "tree-seed"},
-  {name = "fish", selected = true, dormant = "fish-egg"},
-  {name = "arthropod", selected = true, dormant = "arthropod-egg"},
+  {name = "algae", selected = true, evolved = true, dormant = "algae-spore"},
+  {name = "grass", selected = true, evolved = true, dormant = "grass-seed"},
+  {name = "worm", selected = true, evolved = true, dormant = "worm-egg"},
+  {name = "tree", selected = true, evolved = true, dormant = "tree-seed"},
+  {name = "fish", selected = true, evolved = true, dormant = "fish-egg"},
+  {name = "arthropod", selected = true, evolved = true, dormant = "arthropod-egg"},
 }
 
 -- Active stock, which overgrowth infects. Contaminants are the infection, not its target;
@@ -27,6 +27,7 @@ infectable[#infectable + 1] = "nullius-" .. selected
 for _, line in ipairs(lines) do
   infectable[#infectable + 1] = "nullius-" .. line.name
   if line.selected then infectable[#infectable + 1] = "nullius-selected-" .. line.name end
+  if line.evolved then infectable[#infectable + 1] = "nullius-evolved-" .. line.name end
 end
 
 -- Every living item: active stock, contaminants, progenitors, dormant forms and packaged life.

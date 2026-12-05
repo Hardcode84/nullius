@@ -13730,7 +13730,7 @@ data:extend({
       time = 60
     },
     prerequisites = {"nullius-checkpoint-copper-ingot", "nullius-uranium-enrichment",
-	    "nullius-checkpoint-worm", "nullius-personal-storage-3", "nullius-evolution-1" }
+	    "nullius-checkpoint-worm", "nullius-personal-storage-3", "nullius-evolution-1", "nullius-biochemistry-7" }
   },
   {
     type = "technology",
@@ -13891,8 +13891,7 @@ data:extend({
       },
       time = 600
     },
-    prerequisites = { "nullius-genetic-archive-1", "nullius-ecology-3", "nullius-biochemistry-7",
-      "nullius-mining-productivity-19" }
+    prerequisites = { "nullius-genetic-archive-1", "nullius-ecology-3" }
   },
   {
     type = "technology",
@@ -14610,6 +14609,18 @@ data:extend({
     effects = {
       {
         type = "unlock-recipe",
+        recipe = "nullius-selected-algae-screening"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-evolved-algae-propagation"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-evolved-algae-oil-harvest"
+      },
+      {
+        type = "unlock-recipe",
         recipe = "nullius-algae-3"
       },
       {
@@ -14634,6 +14645,18 @@ data:extend({
     order = "nullius-gi",
     icons = data.raw.item["nullius-grass-genome"].icons,
     effects = {
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-selected-grass-screening"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-evolved-grass-propagation"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-evolved-grass-cellulose-harvest"
+      },
       {
         type = "unlock-recipe",
         recipe = "nullius-grass-3"
@@ -14734,6 +14757,18 @@ data:extend({
     effects = {
       {
         type = "unlock-recipe",
+        recipe = "nullius-selected-worm-screening"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-evolved-worm-propagation"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-evolved-worm-amino-harvest"
+      },
+      {
+        type = "unlock-recipe",
         recipe = "nullius-worm-3"
       },
       {
@@ -14797,7 +14832,7 @@ data:extend({
       },
       time = 600
     },
-    prerequisites = {"nullius-evolution-1", "nullius-carbon-sequestration-3"}
+    prerequisites = {"nullius-evolution-1", "nullius-carbon-sequestration-3", "nullius-biochemistry-7", "nullius-mining-productivity-19"}
   },
   {
     type = "technology",
@@ -14991,6 +15026,18 @@ data:extend({
     effects = {
       {
         type = "unlock-recipe",
+        recipe = "nullius-selected-fish-screening"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-evolved-fish-propagation"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-evolved-fish-oil-harvest"
+      },
+      {
+        type = "unlock-recipe",
         recipe = "nullius-fish-3"
       },
       {
@@ -15017,6 +15064,18 @@ data:extend({
     effects = {
       {
         type = "unlock-recipe",
+        recipe = "nullius-selected-tree-screening"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-evolved-tree-propagation"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-evolved-tree-wood-harvest"
+      },
+      {
+        type = "unlock-recipe",
         recipe = "nullius-tree-3"
       },
       {
@@ -15041,6 +15100,18 @@ data:extend({
     order = "nullius-gm",
     icons = data.raw.item["nullius-arthropod-genome"].icons,
     effects = {
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-selected-arthropod-screening"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-evolved-arthropod-propagation"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "nullius-evolved-arthropod-amino-harvest"
+      },
       {
         type = "unlock-recipe",
         recipe = "nullius-arthropod-3"
@@ -15307,7 +15378,7 @@ data:extend({
       },
       time = 60
     },
-    prerequisites = {"nullius-battery-storage-5", "nullius-miniaturization-3", "nullius-evolution-6"}
+    prerequisites = {"nullius-battery-storage-5", "nullius-miniaturization-3"}
   },
   {
     type = "technology",
@@ -15336,7 +15407,7 @@ data:extend({
       },
       time = 60
     },
-    prerequisites = {"nullius-solar-power-4", "nullius-broadcasting-5", "nullius-evolution-7"}
+    prerequisites = {"nullius-solar-power-4", "nullius-broadcasting-5"}
   },
   {
     type = "technology",

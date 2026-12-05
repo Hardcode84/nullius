@@ -19,6 +19,7 @@
 --   the genome and the progenitor give their declared outputs. Worms, selected worms, eggs,
 --   the genome and the progenitor spoil into culture sludge.
 local lines = require("__nullius-star__/scenarios/gleba-line-research")
+local specs = require("__nullius-star__/scenarios/gleba-lines")
 local case, breed, bred = lines.case, lines.breed, lines.bred
 local SLUDGE, NANO = lines.SLUDGE, lines.NANO
 local PROTIST, WORM, EGG = "nullius-protist", "nullius-worm", "nullius-worm-egg"
@@ -41,10 +42,7 @@ local CASES = {
     {["nullius-protocell"] = 15, [AMINO] = 20, ["nullius-bacteria"] = 1},
     {["nullius-worm-progenitor"] = 1}, {["nullius-wastewater"] = 10}),
 }
-lines.roles(CASES, {name = "worm", machine = FC1, screener = FC3,
-  feed = {{["nullius-digestate"] = 2, ["nullius-sand"] = 1}, {["nullius-oxygen"] = 10}},
-  selection = {{["nullius-digestate"] = 4}, {}},
-  founding = {{["nullius-digestate"] = 2}, {["nullius-oxygen"] = 20, ["nullius-water"] = 20}}})
+lines.roles(CASES, specs.worm)
 
 lines.run{case = "gleba-zoology-1", research = "nullius-zoology-1", cases = CASES, verify_tick = 25000,
   prerequisites = {"nullius-biology-2", "nullius-bioreactor-engineering-3", "nullius-chemical-engineering-3"},

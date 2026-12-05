@@ -21,6 +21,7 @@
 --   give their declared outputs. Arthropods, selected arthropods, eggs, the genome and the
 --   progenitor spoil into culture sludge.
 local lines = require("__nullius-star__/scenarios/gleba-line-research")
+local specs = require("__nullius-star__/scenarios/gleba-lines")
 local case, breed, bred = lines.case, lines.breed, lines.bred
 local SLUDGE, NANO = lines.SLUDGE, lines.NANO
 local WORM, ARTHROPOD, EGG = "nullius-worm", "nullius-arthropod", "nullius-arthropod-egg"
@@ -43,9 +44,7 @@ local CASES = {
     ["nullius-cellulose"] = 12}, {["nullius-protocell"] = 25, [AMINO] = 30, ["nullius-bacteria"] = 1},
     {["nullius-arthropod-progenitor"] = 1}, {["nullius-sludge"] = 10}),
 }
-lines.roles(CASES, {name = "arthropod", machine = HP1, screener = HP3, share = 1 / 2,
-  feed = {{["nullius-grass"] = 1, [CHIP] = 2}, {[OXYGEN] = 10}},
-  selection = {{[CHIP] = 4}, {}}, founding = {{[CHIP] = 2}, {[OXYGEN] = 20, [WATER] = 20}}})
+lines.roles(CASES, specs.arthropod)
 
 lines.run{case = "gleba-zoology-3", research = "nullius-zoology-3", cases = CASES, verify_tick = 25000,
   prerequisites = {"nullius-botany-2", "nullius-zoology-2", "nullius-bioreactor-engineering-3",

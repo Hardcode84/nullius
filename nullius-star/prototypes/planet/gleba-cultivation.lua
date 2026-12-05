@@ -551,18 +551,23 @@ local function with(first, list)
   for _, entry in ipairs(list) do result[#result + 1] = entry end
   return result
 end
+-- Products of a line role followed by the fluids its line releases.
+local function releasing(spec, list)
+  for _, entry in ipairs(spec.releases) do list[#list + 1] = entry end
+  return list
+end
+-- Line specs by name, for the evolved grades that Evolution adds to established lines.
+local line_specs = {}
 -- Every line role except the bred origin and the engineered origin; spec names the line,
 -- its research, bioreactor category, propagation time, feed, the selection input and the
 -- fluids that propagation and founding release.
 local function line_roles(spec)
   local name, selected, technology = spec.name, "selected-" .. spec.name, spec.technology
+  line_specs[name] = spec
   -- Screening passes on its stock's age too.
   assert_lasting(spec.feed, name)
   assert_lasting({spec.selection}, name)
-  local function results(list)
-    for _, entry in ipairs(spec.releases) do list[#list + 1] = entry end
-    return list
-  end
+  local function results(list) return releasing(spec, list) end
   recipe(technology, name .. "-propagation", spec.category, spec.time, with({name, 1}, spec.feed),
     results({{name, 3, PROPAGATED}, {"overgrowth-strain", 1, PROPAGATION_OVERGROWTH}}))
   recipe(technology, name .. "-screening", spec.category, 12, with({name, 4}, {spec.selection}),
@@ -830,6 +835,33 @@ recipe(zoology_3, "arthropod-amino-harvest", "gleba-culture", 8, {{"arthropod", 
 -- Selected arthropods carry more muscle.
 recipe(zoology_3, "selected-arthropod-amino-harvest", "gleba-culture", 8, {{"selected-arthropod", 2}},
   {{"amino-acids", 70}})
+
+-- Evolution 2-7 in technology.lua screen each pack line's selected grade again for an
+-- evolved grade. Evolved propagation keeps more stock per feed than selected propagation
+-- and drifts back to selected stock, and the evolved harvest yields more again.
+local EVOLVED_KEPT = {independent_probability = 0.95}
+local EVOLVED_TINT = {r = 0.75, g = 0.55, b = 1}
+local function evolved(name, harvest, count, products)
+  local spec, selected, grade = line_specs[name], "selected-" .. name, "evolved-" .. name
+  local base = data.raw.item["nullius-" .. selected]
+  data:extend({{
+    type = "item", name = "nullius-" .. grade,
+    icons = {{icon = base.icons[1].icon, icon_size = base.icons[1].icon_size, tint = EVOLVED_TINT}},
+    subgroup = "biology-material", order = "nullius-g-evolved-" .. name, stack_size = base.stack_size,
+    spoil_result = "nullius-culture-sludge", spoil_ticks = LINE_LIFETIME,
+  }})
+  recipe(nil, selected .. "-screening", spec.category, 12, with({selected, 4}, {spec.selection}),
+    {{grade, 1, SCREENED}, {"culture-sludge", 2}, {"overgrowth-strain", 1, CONTAMINATED}})
+  recipe(nil, grade .. "-propagation", spec.category, spec.time, with({grade, 1}, spec.feed),
+    releasing(spec, {{grade, 3, EVOLVED_KEPT}, {selected, 1, REVERTED}, {"overgrowth-strain", 1, CONTAMINATED}}))
+  recipe(nil, grade .. "-" .. harvest, "gleba-culture", 8, {{grade, count}}, products)
+end
+evolved("algae", "oil-harvest", 3, {{"oil", 70}, {"sugar", 6}})
+evolved("grass", "cellulose-harvest", 3, {{"cellulose", 14}})
+evolved("worm", "amino-harvest", 3, {{"amino-acids", 100}})
+evolved("fish", "oil-harvest", 3, {{"oil", 100}, {"amino-acids", 20}})
+evolved("tree", "wood-harvest", 2, {{"wood", 40}, {"wood-chip", 10}})
+evolved("arthropod", "amino-harvest", 2, {{"amino-acids", 100}})
 
 -- Release checks read the living set from the resolved prototypes.
 data:extend({{type = "mod-data", name = "nullius-living", data = gleba_strains.living}})

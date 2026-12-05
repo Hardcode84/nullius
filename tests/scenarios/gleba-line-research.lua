@@ -63,6 +63,19 @@ function lines.roles(cases, line)
     {strain = stock, aged = stock .. "-progenitor", share = 0, amount = 4})
 end
 
+-- Appends an established line's evolved grade: screening its selected grade fifty times in
+-- the line's screener, evolved propagation ten times in its machine, and the evolved harvest.
+function lines.evolved(cases, line, harvest)
+  local selected, evolved = "nullius-selected-" .. line.name, "nullius-evolved-" .. line.name
+  cases[#cases + 1] = lines.breed(line.screener, "selected-" .. line.name .. "-screening", 50,
+    lines.with({[selected] = 4}, line.selection[1]), line.selection[2],
+    {strain = evolved, aged = selected, amount = 1, caps = {[OVERGROWTH] = 1}, exact = {[SLUDGE] = 2}})
+  cases[#cases + 1] = lines.breed(line.machine, "evolved-" .. line.name .. "-propagation", 10,
+    lines.with({[evolved] = 1}, line.feed[1]), line.feed[2],
+    {strain = evolved, aged = evolved, share = line.share, amount = 3, caps = {[OVERGROWTH] = 1, [selected] = 1}})
+  cases[#cases + 1] = harvest
+end
+
 local function check(ok, message)
   storage.assertions = storage.assertions + 1
   if not ok then storage.failures[#storage.failures + 1] = message end
@@ -78,8 +91,9 @@ local function chest(surface, x, name)
   return {name = name, inventory = inventory}
 end
 
--- spec: case name, research, the research completed first, cases, the items aged in chests,
--- and the tick that ends the batches. The scenario ends SPOIL_RUN ticks later.
+-- spec: case name, the research or list of researches, the research completed first, cases,
+-- the items aged in chests, and the tick that ends the batches. The scenario ends SPOIL_RUN
+-- ticks later.
 function lines.run(spec)
   local cases, verify_tick = spec.cases, spec.verify_tick
 
@@ -99,11 +113,18 @@ function lines.run(spec)
     script.on_nth_tick(1, nil)
     local force = game.forces.player
     for _, name in ipairs(spec.prerequisites) do research.complete_with_prerequisites(force.technologies[name]) end
-    local technology = force.technologies[spec.research]
-    local unlocks = batches.unlocks(technology)
-    for _, name in ipairs(unlocks) do check(not force.recipes[name].enabled, name .. " open before " .. spec.research) end
-    research.complete_with_prerequisites(technology)
-    for _, name in ipairs(unlocks) do check(force.recipes[name].enabled, name .. " locked at " .. spec.research) end
+    local unlocks = {}
+    for _, name in ipairs(type(spec.research) == "table" and spec.research or {spec.research}) do
+      local technology = force.technologies[name]
+      for _, recipe in ipairs(batches.unlocks(technology)) do unlocks[#unlocks + 1] = {recipe, technology} end
+    end
+    for _, unlock in ipairs(unlocks) do
+      check(not force.recipes[unlock[1]].enabled, unlock[1] .. " open before " .. unlock[2].name)
+    end
+    for _, unlock in ipairs(unlocks) do
+      research.complete_with_prerequisites(unlock[2])
+      check(force.recipes[unlock[1]].enabled, unlock[1] .. " locked at " .. unlock[2].name)
+    end
     local planet = game.planets["nullius-gleba"]
     local surface = planet.surface or planet.create_surface()
     batches.prepare(surface, ROW_WIDTH)

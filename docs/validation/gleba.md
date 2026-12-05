@@ -497,6 +497,18 @@ Nitrogen Chemistry 3 supplies fertilizer, Exploration 3 the second scout drone a
 | `check_biology_research.py` | Ecology research and the deployment checkpoints have the prerequisites, packs and drone unlocks above. Every other technology keeps its former closure: Evolution 1 keeps Biochemistry 7 and Mining Productivity 19; Evolution 3 Reconnaissance 3 and Solar Power 3; Evolution 4 and Wildlife Management 1 the worm checkpoint's former closure; Evolution 5, Wildlife Management 2 and Air Separation 5 Evolution 4 and Cybernetics 6; Locomotion 5 Evolution 4; Air Separation 5 also Solar Power 3 |
 | `drone-recipes` | The horticulture drone crafts from loose grass seeds |
 
+## Evolution
+
+`gleba-evolution`, Factorio 2.1.25 (6,819 assertions, tick 25,090): every evolved-grade recipe is locked before its Evolution research and open after it. Each line's selected grade is screened fifty times and its evolved grade propagated ten times from partly spoiled stock on cleared Gleba ground without electricity; screened stock is at least as spoiled as the selected stock, evolved propagation passes on its parent's age, and each probabilistic product comes only in whole amounts. Each evolved harvest gives its declared outputs, and evolved stock spoils into culture sludge. With evolved propagation always fresh, the age checks fail for all six lines.
+
+| Check | Result |
+|---|---|
+| `gleba-evolution-2.args` through `gleba-evolution-7.args` | Screening, evolved propagation and the evolved harvest close on the Gleba boundary at their Evolution research without electricity. At the preceding Evolution research each requires its own |
+| `nauvis-evolution-1.args` through `nauvis-evolution-7.args` | Engineered bacteria, tier 3 open cultivation and the second progenitor recipes close on the Nauvis boundary at their Evolution research from imported wild culture, progenitors and dormant forms. At Genetic Archive 1, Evolution 1 also requires Ecology 1-3 |
+| `check_biology_research.py` | Evolution 1 requires Ecology 3 and Genetic Archive 1 without Biochemistry 7 and Mining Productivity 19. Solar Power 4 and Cybernetics 7 drop their Evolution 6 and 7 edges and lose only Evolution 5-7. Carbon Sequestration 4 keeps Biochemistry 7 and Mining Productivity 19, and Wildlife Management 1 Biochemistry 7. Every other technology keeps its former closure |
+
+Gleba line scenarios read their line specifications from `tests/scenarios/gleba-lines.lua`.
+
 ## Bioreactors
 
 `bioreactor-modes`, Factorio 2.1.24 (71 assertions, tick 900):

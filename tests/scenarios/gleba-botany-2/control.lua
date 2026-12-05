@@ -19,6 +19,7 @@
 --   pack, the genome and the progenitor give their declared outputs. Trees, selected trees,
 --   seeds, the genome and the progenitor spoil into culture sludge.
 local lines = require("__nullius-star__/scenarios/gleba-line-research")
+local specs = require("__nullius-star__/scenarios/gleba-lines")
 local case, breed, bred = lines.case, lines.breed, lines.bred
 local SLUDGE, NANO = lines.SLUDGE, lines.NANO
 local GRASS, TREE, SEED = "nullius-grass", "nullius-tree", "nullius-tree-seed"
@@ -41,9 +42,7 @@ local CASES = {
     ["nullius-cellulose"] = 25}, {["nullius-protocell"] = 18, ["nullius-amino-acids"] = 12, ["nullius-bacteria"] = 1},
     {["nullius-tree-progenitor"] = 1}, {["nullius-wastewater"] = 12}),
 }
-lines.roles(CASES, {name = "tree", machine = HP1, screener = HP3,
-  feed = {{["nullius-digestate"] = 2}, {["nullius-carbon-dioxide"] = 10, ["nullius-ammonia"] = 5}},
-  selection = {{stone = 4}, {}}, founding = {{}, {["nullius-carbon-dioxide"] = 20, ["nullius-water"] = 20}}})
+lines.roles(CASES, specs.tree)
 
 lines.run{case = "gleba-botany-2", research = "nullius-botany-2", cases = CASES, verify_tick = 25000,
   prerequisites = {"nullius-botany-1", "nullius-physics", "nullius-bioreactor-engineering-3",

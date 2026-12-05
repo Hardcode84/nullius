@@ -41,6 +41,12 @@ ALGAE_CHECKPOINT, WORM_CHECKPOINT, FISH_CHECKPOINT = (
 OXYGEN_CHECKPOINTS = ['nullius-checkpoint-oxygen-partial', 'nullius-checkpoint-oxygen-partial-2',
                       'nullius-checkpoint-oxygen-partial-3']
 NITROGEN_CHEMISTRY_3, EXPLORATION_3 = 'nullius-nitrogen-chemistry-3', 'nullius-exploration-3'
+EVOLUTION = [f'nullius-evolution-{tier}' for tier in range(1, 8)]
+SOLAR_POWER_4, CYBERNETICS_7 = 'nullius-solar-power-4', 'nullius-cybernetics-7'
+# Evolution 2-7 give these lines an evolved grade, with its harvest.
+EVOLVED_LINES = {EVOLUTION[1]: ('algae', 'oil-harvest'), EVOLUTION[2]: ('grass', 'cellulose-harvest'),
+                 EVOLUTION[3]: ('worm', 'amino-harvest'), EVOLUTION[4]: ('fish', 'oil-harvest'),
+                 EVOLUTION[5]: ('tree', 'wood-harvest'), EVOLUTION[6]: ('arthropod', 'amino-harvest')}
 # Energy Storage 4 keeps Biology 2's former industrial closure in Biochemistry 2, which adds
 # the third crusher that bio-harvesting needs.
 PREREQUISITES = {BIOLOGY_1: [BIOCHEMISTRY_1, NANOTECHNOLOGY_1],
@@ -70,7 +76,12 @@ PREREQUISITES = {BIOLOGY_1: [BIOCHEMISTRY_1, NANOTECHNOLOGY_1],
                  ECOLOGY[5]: [ZOOLOGY_3, OXYGEN_CHECKPOINTS[2], FISH_CHECKPOINT, EXPLORATION_3,
                               'nullius-construction-robot-3'],
                  'nullius-checkpoint-arthropod': [ECOLOGY[5]],
-                 'nullius-checkpoint-oxygen': [ECOLOGY[5]]}
+                 'nullius-checkpoint-oxygen': [ECOLOGY[5]],
+                 EVOLUTION[0]: [ARCHIVE_1, ECOLOGY[2]],
+                 # The design drops the Evolution edges from the main tree; each research keeps
+                 # every industrial prerequisite it had.
+                 SOLAR_POWER_4: ['nullius-battery-storage-5', 'nullius-miniaturization-3'],
+                 CYBERNETICS_7: [SOLAR_POWER_4, 'nullius-broadcasting-5']}
 # Single-layer Materials supplied the physics packs of the former bacteria genome; Barreling 4
 # and Filtration 2 the Nauvis industry of the former algae line.
 FORMER_PREREQUISITES = {BIOLOGY_1: [BIOCHEMISTRY_1, 'nullius-single-layer-materials'],
@@ -99,7 +110,10 @@ FORMER_PREREQUISITES = {BIOLOGY_1: [BIOCHEMISTRY_1, 'nullius-single-layer-materi
                         OXYGEN_CHECKPOINTS[2]: [ECOLOGY[4], 'nullius-evolution-3'],
                         ECOLOGY[5]: ['nullius-cybernetics-6', 'nullius-evolution-4', OXYGEN_CHECKPOINTS[2]],
                         'nullius-checkpoint-arthropod': [ECOLOGY[5]],
-                        'nullius-checkpoint-oxygen': [ECOLOGY[5]]}
+                        'nullius-checkpoint-oxygen': [ECOLOGY[5]],
+                        EVOLUTION[0]: [ARCHIVE_1, ECOLOGY[2]],
+                        SOLAR_POWER_4: ['nullius-battery-storage-5', 'nullius-miniaturization-3', EVOLUTION[5]],
+                        CYBERNETICS_7: [SOLAR_POWER_4, 'nullius-broadcasting-5', EVOLUTION[6]]}
 PACKS = {**{name: [BIOCHEMISTRY_PACK, MICROBIOLOGY_PACK] for name in (BIOLOGY_1, BIOLOGY_2, BOTANY_1, ZOOLOGY_1)},
          BOTANY_2: [MICROBIOLOGY_PACK, BOTANY_PACK], ZOOLOGY_2: [MICROBIOLOGY_PACK, NEMATOLOGY_PACK],
          ZOOLOGY_3: [BOTANY_PACK, 'nullius-dendrology-pack', NEMATOLOGY_PACK, 'nullius-ichthyology-pack'],
@@ -161,6 +175,8 @@ RECIPE_UNLOCKS = {
     **{f'nullius-{name}-genome-2': ARCHIVE_2 for name in ['worm', 'tree', 'fish', 'arthropod']},
     **{f'nullius-{name}-drone': ECOLOGY[tier] for tier, name in enumerate(
         ['algaculture', 'horticulture', 'entomology', 'arboriculture', 'aquaculture', 'husbandry'])},
+    **{f'nullius-{role.format(line, harvest)}': technology for technology, (line, harvest) in EVOLVED_LINES.items()
+       for role in ['selected-{}-screening', 'evolved-{}-propagation', 'evolved-{}-{}']},
 }
 
 
@@ -180,8 +196,14 @@ def violations(technologies):
     # Dependents may gain the moved research's new Gleba prerequisites, and must keep the rest.
     gained = frozenset(prereqs.technology_closure(technologies, {name for names in PREREQUISITES.values()
                                                                  for name in names}))
+    # Research after Solar Power 4 and Cybernetics 7 may stop requiring what only their
+    # dropped Evolution edges reached.
+    released = frozenset().union(*(
+        prereqs.technology_closure(technologies, set(FORMER_PREREQUISITES[name]) - set(PREREQUISITES[name]))
+        - prereqs.technology_closure(technologies, set(PREREQUISITES[name]))
+        for name in (SOLAR_POWER_4, CYBERNETICS_7)))
     return errors + prereqs.moved_research_violations(technologies, FORMER_PREREQUISITES, set(PREREQUISITES),
-                                                      gained=gained)
+                                                      released=released, gained=gained)
 
 
 def main():

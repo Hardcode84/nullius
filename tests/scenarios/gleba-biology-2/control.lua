@@ -19,6 +19,7 @@
 --   genomes and progenitors give their declared outputs. Line stock, spores and genomes spoil
 --   into culture sludge.
 local lines = require("__nullius-star__/scenarios/gleba-line-research")
+local specs = require("__nullius-star__/scenarios/gleba-lines")
 local case, breed, bred = lines.case, lines.breed, lines.bred
 local OVERGROWTH, SLUDGE, NANO = lines.OVERGROWTH, lines.SLUDGE, lines.NANO
 local PP, MG = "nullius-purple-phototroph", "nullius-methanogen"
@@ -27,20 +28,7 @@ local SPORE = "nullius-algae-spore"
 local FC1, FC3 = "nullius-flotation-cell-1", "nullius-flotation-cell-3"
 local HP1, HP3 = "nullius-hydro-plant-1", "nullius-hydro-plant-3"
 
--- Each line: its stock's bioreactor and screener, and the {items, fluids} of its propagation
--- feed, screening selection and founding.
-local LINES = {
-  {name = "cyanobacteria", machine = FC1, screener = FC3,
-    feed = {{}, {["nullius-carbon-dioxide"] = 10, ["nullius-water"] = 10}}, selection = {{}, {["nullius-oxygen"] = 20}},
-    founding = {{}, {["nullius-carbon-dioxide"] = 20, ["nullius-water"] = 20}}},
-  {name = "protist", machine = FC1, screener = FC3,
-    feed = {{["nullius-digestate"] = 2}, {["nullius-water"] = 10}}, selection = {{["nullius-digestate"] = 4}, {}},
-    founding = {{["nullius-nutrient-goop"] = 2}, {["nullius-water"] = 20}}},
-  {name = "algae", machine = HP1, screener = HP3,
-    feed = {{["nullius-leach-residue"] = 1}, {["nullius-carbon-dioxide"] = 10, ["nullius-ammonia"] = 5}},
-    selection = {{}, {["nullius-carbon-dioxide"] = 20}},
-    founding = {{}, {["nullius-carbon-dioxide"] = 20, ["nullius-water"] = 20}}},
-}
+local LINES = {specs.cyanobacteria, specs.protist, specs.algae}
 
 local CASES = {
   bred(FC3, "cyanobacteria", 100, {[PP] = 4}, {["nullius-oxygen"] = 20, ["nullius-carbon-dioxide"] = 20}, CYANO,

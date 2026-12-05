@@ -36,7 +36,10 @@ def tree():
                BIOCHEMISTRY_4: [BIOCHEMISTRY_3, ZOOLOGY_1, VOLCANISM], 'nullius-physics': [], SOLAR: [],
                BIOCHEMISTRY_5: [BIOCHEMISTRY_4, BOTANY_2, SOLAR], SENSORS: [],
                BIOCHEMISTRY_6: [BIOCHEMISTRY_5, ZOOLOGY_2, SENSORS], CYBERNETICS: [], ASTRONOMY: [],
-               'nullius-gleba-radio-astronomy': [ASTRONOMY], BIOCHEMISTRY_7: [], 'nullius-evolution-2': [],
+               'nullius-gleba-radio-astronomy': [ASTRONOMY], BIOCHEMISTRY_7: [],
+               # The audit checks only the unlocks of Evolution 2-7.
+               **{f'nullius-evolution-{tier}': [] for tier in range(2, 8)},
+               'nullius-battery-storage-5': [], 'nullius-miniaturization-3': [], 'nullius-broadcasting-5': [],
                'nullius-optimization-6': [], BIOCHEMISTRY_8: [ZOOLOGY_3, ARCHIVE_1, CYBERNETICS, BIOCHEMISTRY_7]}
     technologies = {name: {'name': name, 'prerequisites': list(prerequisites), 'effects': [],
                            'unit': {'count': 1, 'time': 1, 'ingredients': [[pack, 1] for pack in PACKS.get(name, [])]}}
@@ -147,6 +150,19 @@ class BiologyResearchTest(unittest.TestCase):
         technologies[ECOLOGY[0]]['effects'].append({'type': 'unlock-recipe', 'recipe': 'nullius-horticulture-drone'})
         self.assertIn(f'nullius-horticulture-drone: expected {ECOLOGY[1]}, found {sorted([ECOLOGY[0], ECOLOGY[1]])}',
                       violations(technologies))
+
+    def test_evolved_grade_at_another_evolution_is_rejected(self):
+        technologies = tree()
+        technologies['nullius-evolution-2']['effects'].append(
+            {'type': 'unlock-recipe', 'recipe': 'nullius-evolved-worm-propagation'})
+        self.assertIn("nullius-evolved-worm-propagation: expected nullius-evolution-4, "
+                      "found ['nullius-evolution-2', 'nullius-evolution-4']", violations(technologies))
+
+    def test_solar_power_4_keeping_its_evolution_edge_is_rejected(self):
+        technologies = tree()
+        technologies['nullius-solar-power-4']['prerequisites'].append('nullius-evolution-6')
+        self.assertTrue(any(found.startswith('nullius-solar-power-4 prerequisites:')
+                            for found in violations(technologies)))
 
 if __name__ == '__main__':
     unittest.main()
