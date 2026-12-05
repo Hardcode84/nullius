@@ -422,13 +422,13 @@ python tools/plan_factorio_factory.py --config tests/progression/planner/gleba-i
 
 | Per minute | Result |
 |---|---:|
-| Active machines | 25.3 |
+| Active machines | 24.3 |
 | Placed machines | 90 |
-| Goop burned | 33.7 |
+| Goop burned | 32.3 |
 | Goop bought | 0 |
-| Gleba rock | 25.1 |
-| Mat samples | 21.4 |
-| Algae left to spoil into culture sludge | 13.5 |
+| Gleba rock | 24.0 |
+| Mat samples | 20.4 |
+| Algae left to spoil into culture sludge | 12.8 |
 | Solids discarded | 0 |
 
 Every machine burns goop that the line makes from its own rock and mat samples, and the digestate returns through recycling. Algae, worm and fish propagation and sulfate reducer enrichment count at their expected returns; with every chance output at zero, each fish needs its own progenitor, genome and bacteria genome, which take chemical packs. The plan has no origin for algae, worms or fish: propagation alone keeps each line, and the strain enrichment only opens the limestone for the first progenitor. Surplus nitrogen leaves through Venting 1 chimneys and overgrowth through sterilization. Barrel recycling returned one plastic for six barrels, while six barrels from split medium tanks held two thirds of one, so the plan made plastic from iron; it now returns only iron. The flow balance has no full outputs, so time lost to them needs a placed line.
@@ -676,6 +676,8 @@ python tools/plan_factorio_factory.py --config tests/progression/planner/industr
 | Bioreactor closure | Goop on Nauvis and Fulgora closes on each boundary at the research that unlocks bioreactor tier 1 |
 | Tailings bioleaching | `tailings-bioleaching.args` closes all three recipes on the Nauvis boundary at their research with imported wild culture. `tailings-bioleaching` runs one craft of each in tier 1 flotation cell bioreactors on Nauvis and checks every product |
 | Bioleaching productivity | `bioleaching-productivity` researches levels in turn and checks each cost and the bonus on the three tailings recipes, none on rock or leach-residue leaching; after enough levels to pass the recipe cap, one craft of gravel and mineral dust bioleaching on Nauvis finishes one bonus craft that repeats the metal but not the dust or sand. With the cap removed the same run finishes a third craft |
+| Harvest productivity | `harvest-productivity` checks that each line's research takes only its pack, costs its quadratic count per level and adds productivity to the line's base, selected and evolved harvest; that no other research targets those harvests and algae harvests take none; and that one grass cellulose harvest in a tier 1 bioreactor finishes one bonus craft after enough levels |
+| Harvest loops | `gleba-harvest-ceiling-loop.json` adds hypothetical harvests at four times every shipping harvest, the engine's productivity ceiling, and plans wood, goop, cellulose and sugar at Evolution 7 with no rock or mat mining: every stage is infeasible. The same plan with the ichthyology plan's rock and mat miners is optimal and uses the hypothetical harvests |
 | Transit | `astronomy-transit` measures the Gleba-Nauvis leg and the reference transit stays at its current value |
 | Space logistics | From the probe boundary, finish Orbital Construction with locally earned checkpoints and packs. Launch a locally built platform, fill a cargo request, deliver to Nauvis and return using only Gleba supplies. |
 | Spoiling exports | Every spoiling Gleba export outlasts the recording spoil time |

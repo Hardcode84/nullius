@@ -1,0 +1,499 @@
+{
+  "recipe": {
+    "ceiling-algae-oil-harvest": {
+      "type": "recipe",
+      "name": "ceiling-algae-oil-harvest",
+      "enabled": true,
+      "categories": [
+        "gleba-culture"
+      ],
+      "energy_required": 8,
+      "allow_productivity": false,
+      "maximum_productivity": 0,
+      "ingredients": [
+        {
+          "type": "item",
+          "name": "nullius-algae",
+          "amount": 3
+        }
+      ],
+      "results": [
+        {
+          "type": "fluid",
+          "name": "nullius-oil",
+          "amount": 120
+        },
+        {
+          "type": "item",
+          "name": "nullius-sugar",
+          "amount": 8
+        }
+      ]
+    },
+    "ceiling-selected-algae-oil-harvest": {
+      "type": "recipe",
+      "name": "ceiling-selected-algae-oil-harvest",
+      "enabled": true,
+      "categories": [
+        "gleba-culture"
+      ],
+      "energy_required": 8,
+      "allow_productivity": false,
+      "maximum_productivity": 0,
+      "ingredients": [
+        {
+          "type": "item",
+          "name": "nullius-selected-algae",
+          "amount": 3
+        }
+      ],
+      "results": [
+        {
+          "type": "fluid",
+          "name": "nullius-oil",
+          "amount": 200
+        },
+        {
+          "type": "item",
+          "name": "nullius-sugar",
+          "amount": 16
+        }
+      ]
+    },
+    "ceiling-evolved-algae-oil-harvest": {
+      "type": "recipe",
+      "name": "ceiling-evolved-algae-oil-harvest",
+      "enabled": true,
+      "categories": [
+        "gleba-culture"
+      ],
+      "energy_required": 8,
+      "allow_productivity": false,
+      "maximum_productivity": 0,
+      "ingredients": [
+        {
+          "type": "item",
+          "name": "nullius-evolved-algae",
+          "amount": 3
+        }
+      ],
+      "results": [
+        {
+          "type": "fluid",
+          "name": "nullius-oil",
+          "amount": 280
+        },
+        {
+          "type": "item",
+          "name": "nullius-sugar",
+          "amount": 24
+        }
+      ]
+    },
+    "ceiling-grass-cellulose-harvest": {
+      "type": "recipe",
+      "name": "ceiling-grass-cellulose-harvest",
+      "enabled": true,
+      "categories": [
+        "gleba-culture"
+      ],
+      "energy_required": 8,
+      "allow_productivity": false,
+      "maximum_productivity": 0,
+      "ingredients": [
+        {
+          "type": "item",
+          "name": "nullius-grass",
+          "amount": 3
+        }
+      ],
+      "results": [
+        {
+          "type": "item",
+          "name": "nullius-cellulose",
+          "amount": 24
+        }
+      ]
+    },
+    "ceiling-selected-grass-cellulose-harvest": {
+      "type": "recipe",
+      "name": "ceiling-selected-grass-cellulose-harvest",
+      "enabled": true,
+      "categories": [
+        "gleba-culture"
+      ],
+      "energy_required": 8,
+      "allow_productivity": false,
+      "maximum_productivity": 0,
+      "ingredients": [
+        {
+          "type": "item",
+          "name": "nullius-selected-grass",
+          "amount": 3
+        }
+      ],
+      "results": [
+        {
+          "type": "item",
+          "name": "nullius-cellulose",
+          "amount": 40
+        }
+      ]
+    },
+    "ceiling-evolved-grass-cellulose-harvest": {
+      "type": "recipe",
+      "name": "ceiling-evolved-grass-cellulose-harvest",
+      "enabled": true,
+      "categories": [
+        "gleba-culture"
+      ],
+      "energy_required": 8,
+      "allow_productivity": false,
+      "maximum_productivity": 0,
+      "ingredients": [
+        {
+          "type": "item",
+          "name": "nullius-evolved-grass",
+          "amount": 3
+        }
+      ],
+      "results": [
+        {
+          "type": "item",
+          "name": "nullius-cellulose",
+          "amount": 56
+        }
+      ]
+    },
+    "ceiling-worm-amino-harvest": {
+      "type": "recipe",
+      "name": "ceiling-worm-amino-harvest",
+      "enabled": true,
+      "categories": [
+        "gleba-culture"
+      ],
+      "energy_required": 8,
+      "allow_productivity": false,
+      "maximum_productivity": 0,
+      "ingredients": [
+        {
+          "type": "item",
+          "name": "nullius-worm",
+          "amount": 3
+        }
+      ],
+      "results": [
+        {
+          "type": "fluid",
+          "name": "nullius-amino-acids",
+          "amount": 160
+        }
+      ]
+    },
+    "ceiling-selected-worm-amino-harvest": {
+      "type": "recipe",
+      "name": "ceiling-selected-worm-amino-harvest",
+      "enabled": true,
+      "categories": [
+        "gleba-culture"
+      ],
+      "energy_required": 8,
+      "allow_productivity": false,
+      "maximum_productivity": 0,
+      "ingredients": [
+        {
+          "type": "item",
+          "name": "nullius-selected-worm",
+          "amount": 3
+        }
+      ],
+      "results": [
+        {
+          "type": "fluid",
+          "name": "nullius-amino-acids",
+          "amount": 280
+        }
+      ]
+    },
+    "ceiling-evolved-worm-amino-harvest": {
+      "type": "recipe",
+      "name": "ceiling-evolved-worm-amino-harvest",
+      "enabled": true,
+      "categories": [
+        "gleba-culture"
+      ],
+      "energy_required": 8,
+      "allow_productivity": false,
+      "maximum_productivity": 0,
+      "ingredients": [
+        {
+          "type": "item",
+          "name": "nullius-evolved-worm",
+          "amount": 3
+        }
+      ],
+      "results": [
+        {
+          "type": "fluid",
+          "name": "nullius-amino-acids",
+          "amount": 400
+        }
+      ]
+    },
+    "ceiling-tree-wood-harvest": {
+      "type": "recipe",
+      "name": "ceiling-tree-wood-harvest",
+      "enabled": true,
+      "categories": [
+        "gleba-culture"
+      ],
+      "energy_required": 8,
+      "allow_productivity": false,
+      "maximum_productivity": 0,
+      "ingredients": [
+        {
+          "type": "item",
+          "name": "nullius-tree",
+          "amount": 2
+        }
+      ],
+      "results": [
+        {
+          "type": "item",
+          "name": "nullius-wood",
+          "amount": 64
+        },
+        {
+          "type": "item",
+          "name": "nullius-wood-chip",
+          "amount": 24
+        }
+      ]
+    },
+    "ceiling-selected-tree-wood-harvest": {
+      "type": "recipe",
+      "name": "ceiling-selected-tree-wood-harvest",
+      "enabled": true,
+      "categories": [
+        "gleba-culture"
+      ],
+      "energy_required": 8,
+      "allow_productivity": false,
+      "maximum_productivity": 0,
+      "ingredients": [
+        {
+          "type": "item",
+          "name": "nullius-selected-tree",
+          "amount": 2
+        }
+      ],
+      "results": [
+        {
+          "type": "item",
+          "name": "nullius-wood",
+          "amount": 112
+        },
+        {
+          "type": "item",
+          "name": "nullius-wood-chip",
+          "amount": 32
+        }
+      ]
+    },
+    "ceiling-evolved-tree-wood-harvest": {
+      "type": "recipe",
+      "name": "ceiling-evolved-tree-wood-harvest",
+      "enabled": true,
+      "categories": [
+        "gleba-culture"
+      ],
+      "energy_required": 8,
+      "allow_productivity": false,
+      "maximum_productivity": 0,
+      "ingredients": [
+        {
+          "type": "item",
+          "name": "nullius-evolved-tree",
+          "amount": 2
+        }
+      ],
+      "results": [
+        {
+          "type": "item",
+          "name": "nullius-wood",
+          "amount": 160
+        },
+        {
+          "type": "item",
+          "name": "nullius-wood-chip",
+          "amount": 40
+        }
+      ]
+    },
+    "ceiling-fish-oil-harvest": {
+      "type": "recipe",
+      "name": "ceiling-fish-oil-harvest",
+      "enabled": true,
+      "categories": [
+        "gleba-culture"
+      ],
+      "energy_required": 8,
+      "allow_productivity": false,
+      "maximum_productivity": 0,
+      "ingredients": [
+        {
+          "type": "item",
+          "name": "nullius-fish",
+          "amount": 3
+        }
+      ],
+      "results": [
+        {
+          "type": "fluid",
+          "name": "nullius-oil",
+          "amount": 160
+        },
+        {
+          "type": "fluid",
+          "name": "nullius-amino-acids",
+          "amount": 80
+        }
+      ]
+    },
+    "ceiling-selected-fish-oil-harvest": {
+      "type": "recipe",
+      "name": "ceiling-selected-fish-oil-harvest",
+      "enabled": true,
+      "categories": [
+        "gleba-culture"
+      ],
+      "energy_required": 8,
+      "allow_productivity": false,
+      "maximum_productivity": 0,
+      "ingredients": [
+        {
+          "type": "item",
+          "name": "nullius-selected-fish",
+          "amount": 3
+        }
+      ],
+      "results": [
+        {
+          "type": "fluid",
+          "name": "nullius-oil",
+          "amount": 280
+        },
+        {
+          "type": "fluid",
+          "name": "nullius-amino-acids",
+          "amount": 80
+        }
+      ]
+    },
+    "ceiling-evolved-fish-oil-harvest": {
+      "type": "recipe",
+      "name": "ceiling-evolved-fish-oil-harvest",
+      "enabled": true,
+      "categories": [
+        "gleba-culture"
+      ],
+      "energy_required": 8,
+      "allow_productivity": false,
+      "maximum_productivity": 0,
+      "ingredients": [
+        {
+          "type": "item",
+          "name": "nullius-evolved-fish",
+          "amount": 3
+        }
+      ],
+      "results": [
+        {
+          "type": "fluid",
+          "name": "nullius-oil",
+          "amount": 400
+        },
+        {
+          "type": "fluid",
+          "name": "nullius-amino-acids",
+          "amount": 80
+        }
+      ]
+    },
+    "ceiling-arthropod-amino-harvest": {
+      "type": "recipe",
+      "name": "ceiling-arthropod-amino-harvest",
+      "enabled": true,
+      "categories": [
+        "gleba-culture"
+      ],
+      "energy_required": 8,
+      "allow_productivity": false,
+      "maximum_productivity": 0,
+      "ingredients": [
+        {
+          "type": "item",
+          "name": "nullius-arthropod",
+          "amount": 2
+        }
+      ],
+      "results": [
+        {
+          "type": "fluid",
+          "name": "nullius-amino-acids",
+          "amount": 160
+        }
+      ]
+    },
+    "ceiling-selected-arthropod-amino-harvest": {
+      "type": "recipe",
+      "name": "ceiling-selected-arthropod-amino-harvest",
+      "enabled": true,
+      "categories": [
+        "gleba-culture"
+      ],
+      "energy_required": 8,
+      "allow_productivity": false,
+      "maximum_productivity": 0,
+      "ingredients": [
+        {
+          "type": "item",
+          "name": "nullius-selected-arthropod",
+          "amount": 2
+        }
+      ],
+      "results": [
+        {
+          "type": "fluid",
+          "name": "nullius-amino-acids",
+          "amount": 280
+        }
+      ]
+    },
+    "ceiling-evolved-arthropod-amino-harvest": {
+      "type": "recipe",
+      "name": "ceiling-evolved-arthropod-amino-harvest",
+      "enabled": true,
+      "categories": [
+        "gleba-culture"
+      ],
+      "energy_required": 8,
+      "allow_productivity": false,
+      "maximum_productivity": 0,
+      "ingredients": [
+        {
+          "type": "item",
+          "name": "nullius-evolved-arthropod",
+          "amount": 2
+        }
+      ],
+      "results": [
+        {
+          "type": "fluid",
+          "name": "nullius-amino-acids",
+          "amount": 400
+        }
+      ]
+    }
+  }
+}

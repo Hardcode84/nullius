@@ -257,8 +257,9 @@ local tailings = {
 }
 data:extend({tailings})
 -- Each recipe shows its tailing with the culture in the corner, since two share a main product.
--- Research productivity applies only to recipes that allow productivity, so these do; the
--- bioreactor tier and productivity modules apply as well. Productivity multiplies only the
+-- Nullius gives a recipe that refuses productivity a zero productivity cap, which blocks
+-- research productivity as well, so these allow it and take the bioreactor tier bonus and
+-- productivity modules too. Productivity multiplies only the
 -- recovered metal. Gravel leaches to ore and dust, dust disposes to sludge, sludge leaches to
 -- ore and bauxite whose flotation returns sludge, and smelting the ore returns gravel; with
 -- every other step at the best machine productivity, that loop gains material once the metal
@@ -921,6 +922,35 @@ evolved("worm", "amino-harvest", 3, {{"amino-acids", 100}})
 evolved("fish", "oil-harvest", 3, {{"oil", 100}, {"amino-acids", 20}})
 evolved("tree", "wood-harvest", 2, {{"wood", 40}, {"wood-chip", 10}})
 evolved("arthropod", "amino-harvest", 2, {{"amino-acids", 100}})
+
+-- Each line pack sinks into productivity research for its line's harvests on every planet.
+-- Nullius gives a recipe that refuses productivity a zero productivity cap, which blocks
+-- research productivity as well, so these harvests allow productivity and take the
+-- bioreactor tier bonus and modules too. Every line's feed traces back to Gleba rock, so the
+-- bonus lowers the rock per harvest but never closes a loop without it.
+for _, spec in ipairs({
+  {line = "grass", harvest = "cellulose-harvest", technology = botany_1, pack = "botany"},
+  {line = "tree", harvest = "wood-harvest", technology = botany_2, pack = "dendrology"},
+  {line = "worm", harvest = "amino-harvest", technology = zoology_1, pack = "nematology"},
+  {line = "fish", harvest = "oil-harvest", technology = zoology_2, pack = "ichthyology"},
+  {line = "arthropod", harvest = "amino-harvest", technology = zoology_3, pack = "zoology"},
+}) do
+  local technology = {
+    type = "technology", name = "nullius-" .. spec.line .. "-harvest-productivity-1",
+    order = spec.technology.order .. "-productivity",
+    icons = util.technology_icon_constant_recipe_productivity(spec.technology.icon),
+    prerequisites = {spec.technology.name}, effects = {},
+    unit = {count_formula = "100*L^2", ingredients = {{"nullius-" .. spec.pack .. "-pack", 1}}, time = 30},
+    max_level = "infinite", upgrade = true,
+  }
+  technology.icons[1].icon_size = spec.technology.icon_size
+  for _, grade in ipairs({"", "selected-", "evolved-"}) do
+    local name = "nullius-" .. grade .. spec.line .. "-" .. spec.harvest
+    assert(data.raw.recipe[name], "Missing harvest recipe: " .. name).allow_productivity = true
+    table.insert(technology.effects, {type = "change-recipe-productivity", recipe = name, change = 0.01})
+  end
+  data:extend({technology})
+end
 
 -- Release checks read the living set from the resolved prototypes.
 data:extend({{type = "mod-data", name = "nullius-living", data = gleba_strains.living}})

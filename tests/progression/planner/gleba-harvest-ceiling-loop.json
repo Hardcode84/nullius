@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "burner_fuel": "nullius-nutrient-goop",
+  "entrance_technologies": [
+    "nullius-biogeochemistry",
+    "nullius-evolution-7"
+  ],
+  "science_rates_per_minute": [
+    10
+  ],
+  "uncertain_outputs": "guaranteed",
+  "raw": [],
+  "prime_stock": {
+    "nullius-nutrient-goop": 20,
+    "nullius-wild-culture": 1
+  },
+  "solid_discard": [],
+  "wreck_machines": {},
+  "lab": "nullius-biology-lab-nutrient",
+  "extractors": {},
+  "prototype_overlay": "tests/progression/planner/gleba-harvest-ceiling.json",
+  "assumptions": {
+    "objective": "Find any self-sustaining Gleba flow for each product; every stage is expected infeasible.",
+    "rates": "Ten of each product per minute.",
+    "raw": "None: no rock or mat mining. Only the prime stock seeds the lines.",
+    "fuel": "Every nutrient machine and miner burns goop that the plan makes; each burned goop returns digestate, which must leave through a recipe.",
+    "uncertainty": "Algae, worm and fish propagation and sulfate reducer enrichment count at their expected returns, as the breeding contracts price the lines; every other chance output counts as zero. Enrichment is the only route to Gleba limestone, which the first fish progenitor needs; the steady line then propagates its own stock.",
+    "productivity": "Every base, selected and evolved harvest also has a hypothetical recipe yielding four times its products, the engine's productivity ceiling. Native machine effects included.",
+    "research": "Research up to Evolution 7 is complete.",
+    "discard": "Surplus gases leave through Venting 1 chimneys and surplus liquids through outfalls. No solid is discarded: overgrowth strain, which spoils into itself, is sterilized in the contract's furnaces."
+  },
+  "stages": [
+    {
+      "name": "wood",
+      "contract": "tests/progression/gleba-evolution-7.args",
+      "extra_machines": [
+        "nullius-chimney-1",
+        "nullius-outfall-1"
+      ],
+      "products": {
+        "nullius-wood": 1
+      },
+      "research_roots": [
+        "nullius-evolution-7"
+      ]
+    },
+    {
+      "name": "nutrient-goop",
+      "contract": "tests/progression/gleba-evolution-7.args",
+      "extra_machines": [
+        "nullius-chimney-1",
+        "nullius-outfall-1"
+      ],
+      "products": {
+        "nullius-nutrient-goop": 1
+      },
+      "research_roots": [
+        "nullius-evolution-7"
+      ]
+    },
+    {
+      "name": "cellulose",
+      "contract": "tests/progression/gleba-evolution-7.args",
+      "extra_machines": [
+        "nullius-chimney-1",
+        "nullius-outfall-1"
+      ],
+      "products": {
+        "nullius-cellulose": 1
+      },
+      "research_roots": [
+        "nullius-evolution-7"
+      ]
+    },
+    {
+      "name": "sugar",
+      "contract": "tests/progression/gleba-evolution-7.args",
+      "extra_machines": [
+        "nullius-chimney-1",
+        "nullius-outfall-1"
+      ],
+      "products": {
+        "nullius-sugar": 1
+      },
+      "research_roots": [
+        "nullius-evolution-7"
+      ]
+    }
+  ]
+}
