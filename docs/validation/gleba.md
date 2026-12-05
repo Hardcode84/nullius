@@ -448,6 +448,19 @@ Upgrade from 0.0.7: a force that had researched Zoology 3 has the arthropod line
 
 Boxed parity: arthropod stock, selected arthropods and eggs have no boxed item, so harvests have no boxed recipe. Boxed arthropod disposal moves with arthropod disposal to Biochemistry 8.
 
+## Gleba radio astronomy
+
+`gleba-radio-astronomy`, Factorio 2.1.25 (22 assertions, tick 1,500): an ordinary dish and correlator built on Gleba switch to nutrient mode; the nutrient dish keeps one field set and records nothing before Gleba Radio Astronomy. The research selects and locks the Gleba recording. On goop alone, twenty recordings take twenty blanks and twenty hydrogen, and the single-recording correlation makes one astronomy pack and returns twenty blanks. With Gleba Radio Astronomy left out of the research that reselects recordings, the dish never selects its recording.
+
+| Check | Result |
+|---|---|
+| `gleba-astronomy-closure.args` | Dish, correlator, blank media, boxed media, Gleba recordings and single-recording astronomy packs close on the Gleba boundary at Gleba Radio Astronomy without electricity or further research. At Astronomy they require Gleba Radio Astronomy |
+| `correlate-*gleba*-astronomy-closure.args` | Each of the eight correlations with Gleba closes at Astronomy and the radio astronomy research of its source planets |
+| `check_astronomy.py` | The four-planet ladder yields more per recording at each size; each recording's surface conditions admit only its own planet; Gleba Radio Astronomy follows Astronomy and Nutrient Technology. New Gleba media cost 2.6 times a rocket return in rock |
+| `astronomy-transit` | All six one-way trips between Vulcanus, Fulgora and Gleba through Nauvis take 11,070 ticks; the recording spoil time stays 16,605 ticks |
+
+The recording recipes required only the planet's magnetic field and a non-zero pressure. Gleba's magnetic field equals Vulcanus's, so either planet could have made the other's recording. Each recording now also requires its planet's exact pressure.
+
 ## Bioreactors
 
 `bioreactor-modes`, Factorio 2.1.24 (71 assertions, tick 900):

@@ -1,10 +1,15 @@
 local astronomy = {
-  planets = {"fulgora", "nauvis", "vulcanus"},
-  dishes = {"nullius-radio-dish", "nullius-radio-dish-pneumatic"},
+  planets = {"fulgora", "gleba", "nauvis", "vulcanus"},
+  -- The ordinary dish, the Vulcanus dish and the ordinary dish's Gleba nutrient mode.
+  dishes = {"nullius-radio-dish", "nullius-radio-dish-pneumatic", "nullius-radio-dish-nutrient"},
   field_prefix = "nullius-dish-collision-",
 }
 function astronomy.is_dish(name)
-  return name == astronomy.dishes[1] or name == astronomy.dishes[2]
+  return name == astronomy.dishes[1] or name == astronomy.dishes[2] or name == astronomy.dishes[3]
+end
+-- Each remote planet's research that unlocks its recording.
+function astronomy.research(planet)
+  return "nullius-" .. planet .. "-radio-astronomy"
 end
 function astronomy.recording(planet)
   return "nullius-" .. planet .. "-interferometric-recording"

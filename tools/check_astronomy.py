@@ -9,7 +9,27 @@ import analyze_factorio_prereqs as prereqs
 from check_launch_vehicle import material_cost
 
 ROOT = Path(__file__).resolve().parents[1]
-PLANETS = ('fulgora', 'nauvis', 'vulcanus')
+PLANETS = ('fulgora', 'gleba', 'nauvis', 'vulcanus')
+# Each remote planet's recording research follows Astronomy and this entry research.
+RADIO_ENTRIES = {'fulgora': 'nullius-primitive-filtration', 'gleba': 'nullius-nutrient-technology',
+                 'vulcanus': 'nullius-pneumatic-technology'}
+
+
+def planet_surface(planet):
+    return planet if planet == 'nauvis' else 'nullius-' + planet
+
+
+def recording_violations(data):
+    """Return recordings whose surface conditions admit another array planet or not their own."""
+    errors = []
+    surfaces = {planet: prereqs.resolve_surface(data, data['planet'][planet_surface(planet)].get('surface_properties') or {})
+                for planet in PLANETS}
+    for planet in PLANETS:
+        recipe = data['recipe'][f'nullius-{planet}-interferometric-recording']
+        admitted = sorted(other for other, surface in surfaces.items() if prereqs.allowed_on_surface(recipe, surface))
+        if admitted != [planet]:
+            errors.append(f'{planet} recording is admitted on {admitted}')
+    return errors
 
 
 def ladder_violations(data):
@@ -54,11 +74,10 @@ def main():
     dump_args.data_raw = args.data_raw
     data, temporary = prereqs.dump_resolved_data(dump_args)
     try:
-        errors = ladder_violations(data)
+        errors = ladder_violations(data) + recording_violations(data)
         technologies = data['technology']
-        for planet in ('fulgora', 'vulcanus'):
+        for planet, entry in RADIO_ENTRIES.items():
             name = f'nullius-{planet}-radio-astronomy'
-            entry = 'nullius-primitive-filtration' if planet == 'fulgora' else 'nullius-pneumatic-technology'
             if set(technologies[name]['prerequisites']) != {'nullius-astronomy', entry}:
                 errors.append(name + ': incorrect research boundary')
         expected_unlocks = {'nullius-radio-dish': 'nullius-astronomy',

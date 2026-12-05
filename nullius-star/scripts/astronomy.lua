@@ -144,11 +144,14 @@ function astronomy.rebuild()
   refresh_groups()
 end
 
+-- Research that unlocks a recording reselects every dish's recording.
+local recording_research={["nullius-astronomy"]=true}
+for _,planet in ipairs(spec.planets) do
+  if planet~="nauvis" then recording_research[spec.research(planet)]=true end
+end
+
 function astronomy.research_changed(event)
-  local name=event.research.name
-  if name=="nullius-astronomy" or name=="nullius-vulcanus-radio-astronomy" or name=="nullius-fulgora-radio-astronomy" then
-    astronomy.refresh_all()
-  end
+  if recording_research[event.research.name] then astronomy.refresh_all() end
 end
 
 function astronomy.update_storms()

@@ -1,20 +1,29 @@
 -- given: two starter platforms, each with finite 128 hydrogen-canister boxes.
 -- place/connect: the Orbital Construction reference cell (two solar panels,
 -- chemical plant, two inserters, four pipes, one thruster) on an 18x14 foundation.
--- act: fly from each remote planet to the other through Nauvis.
+-- act: fly from each remote array planet to each other one through Nauvis.
 -- run: sample every 30 ticks; no stops, refuelling, infinity inputs, or extra cargo.
 -- expect: both reference transits finish; recording lifetime covers the measured route.
 local transit=require('__nullius-star__/shared/reference-transit')
+local spec=require('__nullius-star__/shared/astronomy')
 local CASE='astronomy-transit'
 local function check(ok,msg) storage.assertions=storage.assertions+1;assert(ok,msg) end
 script.on_init(function()
  storage.assertions=0;storage.rows={}
  local force=game.create_force(CASE)
  force.technologies['nullius-orbital-construction'].researched=true
- for _,planet in ipairs{'nauvis','nullius-vulcanus','nullius-fulgora'} do force.unlock_space_location(planet) end
- for _,from in ipairs{'nullius-vulcanus','nullius-fulgora'} do
-  local target=from=='nullius-vulcanus' and 'nullius-fulgora' or 'nullius-vulcanus'
-  local p=assert(force.create_space_platform{name=CASE..from,planet=from,starter_pack='space-platform-starter-pack'})
+ force.unlock_space_location('nauvis')
+ local remote={}
+ for _,planet in ipairs(spec.planets) do
+  if planet~='nauvis' then remote[#remote+1]='nullius-'..planet;force.unlock_space_location('nullius-'..planet) end
+ end
+ local routes={}
+ for _,from in ipairs(remote) do
+  for _,target in ipairs(remote) do if from~=target then routes[#routes+1]={from,target} end end
+ end
+ for _,route in ipairs(routes) do
+  local from,target=route[1],route[2]
+  local p=assert(force.create_space_platform{name=CASE..from..'-'..target,planet=from,starter_pack='space-platform-starter-pack'})
   local hub=p.apply_starter_pack(true);local inv=hub.get_inventory(defines.inventory.hub_main)
   check(inv.insert{name='nullius-box-hydrogen-canister',count=128}==128,'finite fuel')
   local surface=p.surface;local tiles={}
@@ -48,7 +57,7 @@ script.on_nth_tick(30,function()
  if done then
   local times={};local longest=0
   for _,row in ipairs(storage.rows) do
-   times[row.from]=row.duration;longest=math.max(longest,row.duration)
+   times[row.from..'-'..row.target]=row.duration;longest=math.max(longest,row.duration)
    check(row.plant.products_finished>0,'onboard propellant')
   end
   local expected=math.ceil(longest*1.5)

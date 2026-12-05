@@ -1,6 +1,6 @@
 -- given: one batch of each recording set; finite almost-expired media for spoilage.
 -- place/connect: production correlators on ground and platform, declared electric grids.
--- act/run: correlate all seven sets and wait through the supplied spoil remainder.
+-- act/run: correlate every set and wait through the supplied spoil remainder.
 -- expect: native pack yields, every blank returned, fixed lifetime and cargo weight.
 local CASE='astronomy-correlation'
 local spec=require('__nullius-star__/shared/astronomy')
@@ -11,12 +11,13 @@ script.on_init(function()
  local force=game.forces.player;force.technologies['nullius-astronomy'].researched=true
  local ground=game.surfaces.nauvis
  ground.request_to_generate_chunks({0,0},4);ground.force_generate_chunk_requests()
- for _,e in pairs(ground.find_entities_filtered{area={{-10,-10},{150,20}}}) do e.destroy() end
- local tiles={};for x=-10,150 do for y=-10,20 do tiles[#tiles+1]={name='grass-1',position={x,y}} end end
+ local width=#spec.sets()*20
+ for _,e in pairs(ground.find_entities_filtered{area={{-10,-10},{width,20}}}) do e.destroy() end
+ local tiles={};for x=-10,width do for y=-10,20 do tiles[#tiles+1]={name='grass-1',position={x,y}} end end
  ground.set_tiles(tiles)
  local platform=assert(force.create_space_platform{name=CASE,planet='nauvis',starter_pack='space-platform-starter-pack'})
  platform.apply_starter_pack(true)
- local tiles={};for x=-10,150 do for y=12,32 do tiles[#tiles+1]={name='space-platform-foundation',position={x,y}} end end
+ local tiles={};for x=-10,width do for y=12,32 do tiles[#tiles+1]={name='space-platform-foundation',position={x,y}} end end
  platform.surface.set_tiles(tiles)
  for i,set in ipairs(spec.sets()) do
   local surface=#set==1 and ground or platform.surface
@@ -33,7 +34,7 @@ script.on_init(function()
   storage.rows[#storage.rows+1]={entity=e,packs=#set==1 and 1 or 10*#set*(#set-1)/2,blanks=count*#set}
   check(prototypes.recipe[name].maximum_productivity==0,'no correlation productivity')
  end
- local inventory=game.create_inventory(3);storage.spoiling=inventory
+ local inventory=game.create_inventory(#spec.planets);storage.spoiling=inventory
  for i,planet in ipairs(spec.planets) do
   local name=spec.recording(planet);local p=prototypes.item[name]
   check(p.get_spoil_ticks()==transit.spoil_ticks,'prototype lifetime')
@@ -52,7 +53,7 @@ script.on_nth_tick(660,function()
   check(out.get_item_count('nullius-astronomy-pack')==row.packs,'native science yield')
   check(out.get_item_count('nullius-blank-recording-module')==row.blanks,'all blanks returned')
  end
- check(storage.spoiling.get_item_count('nullius-blank-recording-module')==3,'all recordings spoil to blanks')
+ check(storage.spoiling.get_item_count('nullius-blank-recording-module')==#spec.planets,'all recordings spoil to blanks')
  storage.spoiling.destroy()
  helpers.write_file('factorio-tests/'..CASE..'.json',helpers.table_to_json{schema=1,case=CASE,status='pass',tick=game.tick,
   failure_count=0,assertions=storage.assertions,factorio_version=script.active_mods.base},false)

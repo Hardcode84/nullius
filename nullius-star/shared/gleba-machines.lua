@@ -34,6 +34,9 @@ add_tiers("assembling-machine", "nullius-surge-compressor-", 3)
 add_tiers("assembling-machine", "nullius-nanofabricator-", 2)
 
 add("furnace", "nullius-boxer")
+-- The dish records Gleba signals and the correlator correlates on goop.
+add("assembling-machine", "nullius-radio-dish")
+add("assembling-machine", "nullius-correlator")
 add("rocket-silo", "nullius-silo")
 add("furnace", "nullius-chimney-3")
 

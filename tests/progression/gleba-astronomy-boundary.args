@@ -1,0 +1,12 @@
+@tests/progression/gleba-industry-routes.args
+--surface-property
+magnetic-field=25
+--surface-property
+pressure=2000
+--executor
+nullius-radio-recording=nullius-radio-dish-nutrient
+--executor
+nullius-radio-correlation=nullius-correlator-nutrient
+--technology
+nullius-gleba-radio-astronomy
+--require-no-additional-technologies

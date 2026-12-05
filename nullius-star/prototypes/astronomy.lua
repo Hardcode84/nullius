@@ -47,7 +47,8 @@ for i, name in ipairs({spec.dishes[1],spec.dishes[2],"nullius-correlator"}) do
   entity.tile_width=5;entity.tile_height=5
   entity.drawing_box_vertical_extension=1.5
   entity.minable={mining_time=0.5,result=name};entity.next_upgrade=nil
-  entity.fast_replaceable_group=nil;entity.placeable_by={item=name,count=1}
+  -- Gleba nutrient modes replace the machine within its own group.
+  entity.fast_replaceable_group=name;entity.placeable_by={item=name,count=1}
   entity.crafting_categories={dish and "nullius-radio-recording" or "nullius-radio-correlation"}
   entity.crafting_speed=1;entity.module_slots=0
   entity.allowed_effects=dish and {"speed","consumption"} or {}
@@ -89,10 +90,21 @@ for _, direction in ipairs({"horizontal","vertical"}) do
   field.collision_mask={layers={nullius_dish=true}}
   data:extend({field})
 end
+-- Each remote planet's recording research: its entry research and cost.
+local radio_research={
+  fulgora={entry="nullius-primitive-filtration",unit=launch_research("nullius-electromagnetic-pack")},
+  vulcanus={entry="nullius-pneumatic-technology",unit=launch_research("nullius-metallurgic-pack")},
+  -- Gleba records once it runs nutrient machines; it researches in one ordinary lab.
+  gleba={entry="nullius-nutrient-technology",unit={count=10,time=45,ingredients={
+    {"nullius-biochemistry-pack",20},{"nullius-physics-pack",2}}}},
+}
 for _, planet in ipairs(spec.planets) do
   local name=spec.recording(planet)
   local surface=data.raw.planet[planet=="nauvis" and planet or "nullius-"..planet]
-  local magnetic=surface.surface_properties["magnetic-field"] or data.raw["surface-property"]["magnetic-field"].default_value
+  local function property(name)
+    return surface.surface_properties[name] or data.raw["surface-property"][name].default_value
+  end
+  local magnetic,pressure=property("magnetic-field"),property("pressure")
   local icons={{icon="__base__/graphics/icons/advanced-circuit.png",icon_size=64},
     {icon=surface.icon,icon_size=surface.icon_size,scale=0.25,shift={10,-10}}}
   local recording={type="item",name=name,icons=icons,subgroup="space",order="nullius-radio-"..planet,
@@ -100,13 +112,16 @@ for _, planet in ipairs(spec.planets) do
   data:extend({recording})
   recipe(name,"nullius-radio-recording",1,{ingredient(blank,1),{type="fluid",name="nullius-hydrogen",amount=1}},
     {ingredient(name,1)})
-  data.raw.recipe[name].surface_conditions={{property="magnetic-field",min=magnetic,max=magnetic},{property="pressure",min=1}}
+  -- Magnetic field and pressure together identify the planet: Vulcanus and Gleba share a
+  -- magnetic field, and space has no pressure.
+  data.raw.recipe[name].surface_conditions={{property="magnetic-field",min=magnetic,max=magnetic},
+    {property="pressure",min=pressure,max=pressure}}
   if planet=="nauvis" then unlock(name) else
-    data:extend({{type="technology",name="nullius-"..planet.."-radio-astronomy",
+    local research=radio_research[planet]
+    data:extend({{type="technology",name=spec.research(planet),
       icons={{icon="__base__/graphics/technology/space-science-pack.png",icon_size=256},
         {icon=surface.icon,icon_size=surface.icon_size,scale=0.5,shift={64,-64}}},
-      prerequisites={"nullius-astronomy",planet=="fulgora" and "nullius-primitive-filtration" or "nullius-pneumatic-technology"},
-      unit=launch_research(planet=="fulgora" and "nullius-electromagnetic-pack" or "nullius-metallurgic-pack"),
+      prerequisites={"nullius-astronomy",research.entry},unit=research.unit,
       effects={{type="unlock-recipe",recipe=name}},order="nullius-radio-"..planet}})
     if planet=="vulcanus" then table.insert(data.raw.technology["nullius-vulcanus-radio-astronomy"].effects,
       {type="unlock-recipe",recipe=spec.dishes[2]}) end

@@ -612,6 +612,7 @@ and correlates astronomy packs once it joins the array.
 | Effect | Adds parallel correlation routes; existing routes keep their cost |
 | Reference transit | The longest one-way trip between array planets via Nauvis. It stays unchanged only if the measured Gleba-Nauvis leg is no longer than the shorter of the Vulcanus-Nauvis and Fulgora-Nauvis legs. The Gleba space connection length is chosen to meet this, and `astronomy-transit` measures it |
 | Recordings and antimatter | Unchanged spoil times follow from the unchanged reference transit |
+| Recording identity | The Gleba recording requires Gleba's magnetic field and pressure. Gleba shares Vulcanus's magnetic field, so every recording matches both properties |
 
 ## Cross-planet effects
 

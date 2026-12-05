@@ -1,0 +1,9 @@
+@tests/progression/gleba-astronomy-boundary.args
+--recipe
+nullius-astronomy-pack=nullius-correlate-gleba
+nullius-radio-dish
+nullius-blank-recording-module
+nullius-box-blank-recording-module
+nullius-gleba-interferometric-recording
+nullius-correlator
+nullius-astronomy-pack

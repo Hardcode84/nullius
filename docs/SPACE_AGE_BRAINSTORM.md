@@ -883,9 +883,10 @@ Not in the first platform implementation; connections keep no asteroid spawns.
 
 ### 4.5 Astronomy: Interplanetary Interferometry
 
-Implemented for Nauvis, Vulcanus, and Fulgora. Dishes and correlators use
-animated models on a 5×5 footprint. `astronomy-array`, `astronomy-correlation`, and
-`astronomy-transit` check the production machines and transport contract.
+Implemented for Nauvis, Vulcanus, Fulgora, and Gleba. Dishes and correlators use
+animated models on a 5×5 footprint; on Gleba both run in nutrient mode.
+`astronomy-array`, `astronomy-correlation`, `astronomy-transit`, and
+`gleba-radio-astronomy` check the production machines and transport contract.
 
 The astronomy pack decodes the progenitor's interstellar signal. Dishes on one
 planet see it over the same short baselines, so extra dishes only average noise.
@@ -994,13 +995,13 @@ shares; the total-growth rule assumes the added dish is supplied.
 
 | Item or machine | Rule |
 |---|---|
-| `nullius-<planet>-interferometric-recording` | Produced only by that planet's dish recipe |
+| `nullius-<planet>-interferometric-recording` | Produced only by that planet's dish recipe, which requires the planet's magnetic field and pressure. Vulcanus and Gleba share a magnetic field, so the field alone does not identify a planet |
 | `nullius-blank-recording-module` | Processor, glass, and ceramic media; no plastic. Dish input. Its recipe closes on every array planet at that planet's radio astronomy technology; Nauvis closes at Astronomy |
 | Spoilage | Recording spoils to a blank module. Spoil time is a fixed prototype value: 1.5 times the reference transit |
 | Reference transit | The reference platform's longest one-way trip between array planets, counted through Nauvis. The reference platform uses the Orbital Construction flight cell in `astronomy-transit`: one thruster, onboard canister conditioning, and solar power. Both directions are measured with finite fuel and no stops. Faster platforms gain margin, slower ones lose recordings; the value changes only when an array planet is added |
 | Spoil clock | Starts at dish output, so silo queues and orbit waits count against it |
 | Weight and stack | Recording and blank module each weigh 1 kg with stack size 50, declared in `prototypes/item-weights.lua`; the rule would make a recording half a blank. The 1,000 kg lift and 20 slots of 50 both give 1,000 items per rocket. Boxed blanks retain the full weight of their contents |
-| Correlator | Assembling machine with its own crafting category; electric; any surface, including platforms; no productivity or modules; returns every consumed blank module |
+| Correlator | Assembling machine with its own crafting category; electric, or goop in nutrient mode on Gleba; any surface, including platforms; no productivity or modules; returns every consumed blank module |
 
 Correlator location is a player choice. Single-planet correlation runs on the
 ground. For k planets with labs on home planet H, one correlation cycle launches:

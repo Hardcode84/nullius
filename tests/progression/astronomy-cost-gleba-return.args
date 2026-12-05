@@ -1,0 +1,10 @@
+@tests/progression/gleba-astronomy-boundary.args
+--technology
+nullius-rocket-science-2
+--executor
+rocketry=nullius-silo-nutrient
+--recipe
+nullius-rocket-stage=nullius-rocket-stage
+--manifest
+--marginal
+nullius-rocket=1

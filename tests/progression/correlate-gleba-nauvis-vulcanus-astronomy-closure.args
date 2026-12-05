@@ -1,0 +1,13 @@
+@tests/progression/nauvis-astronomy-boundary.args
+--technology
+nullius-gleba-radio-astronomy
+--technology
+nullius-vulcanus-radio-astronomy
+--available
+nullius-gleba-interferometric-recording
+--available
+nullius-vulcanus-interferometric-recording
+--recipe
+nullius-astronomy-pack=nullius-correlate-gleba-nauvis-vulcanus
+nullius-astronomy-pack
+nullius-correlator

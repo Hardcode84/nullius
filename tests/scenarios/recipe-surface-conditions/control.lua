@@ -26,7 +26,18 @@ local function finish(observations)
   if #failures > 0 then error(helpers.table_to_json(result)) end
 end
 
-script.on_nth_tick(1, function()
+-- A recording requires exactly its planet's pressure, which with the magnetic field
+-- identifies the planet.
+local function recording_pressure(name, condition)
+  local planet = name:match("^nullius%-(.+)%-interferometric%-recording$")
+  if not planet or condition.min ~= condition.max then return false end
+  local location = prototypes.space_location[planet == "nauvis" and planet or "nullius-" .. planet]
+  local pressure = location.surface_properties.pressure or prototypes.surface_property.pressure.default_value
+  return condition.min == pressure
+end
+
+script.on_nth_tick(1, function(event)
+  if event.tick == 0 then return end
   script.on_nth_tick(1, nil)
   local restricted_recipes = 0
   local conditions = 0
@@ -44,7 +55,7 @@ script.on_nth_tick(1, function()
         conditions = conditions + 1
         -- Gleba recipes require its hydrogen sulfide; oxidant voids are forbidden there.
         check(condition.property == AMBIENT_TEMPERATURE or condition.property == "magnetic-field" or
-          (condition.property == "pressure" and name:match("interferometric%-recording$") and condition.min == 1) or
+          (condition.property == "pressure" and recording_pressure(name, condition)) or
           (condition.property == "nullius-hydrogen-sulfide" and (condition.min == 1 or condition.max == 0)),
           name .. " uses unsupported surface condition " ..
           condition.property)
