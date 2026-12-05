@@ -249,8 +249,7 @@ recipe(chemistry, "gleba-aluminum-leaching", "gleba-culture", 8,
 -- goop per hydroxide than leach residue does, so it never cheapens Gleba aluminum.
 local tailings = {
   type = "technology", name = "nullius-tailings-bioleaching", order = "nullius-gcb",
-  icons = {{icon = "__nullius-star__/graphics/icons/fluid/sludge.png", icon_size = 64},
-    {icon = icon_dir .. "iron-bacteria.png", icon_size = 64, scale = 0.3, shift = {9, -9}}},
+  icon = "__space-age__/graphics/technology/bacteria-cultivation.png", icon_size = 256,
   prerequisites = {biochemistry.name, "nullius-waste-reclamation"}, effects = {},
   unit = {count = 20, time = 30, ingredients = {
     {"nullius-biochemistry-pack", 1}, {"nullius-microbiology-pack", 1},
