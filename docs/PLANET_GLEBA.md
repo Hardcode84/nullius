@@ -615,6 +615,7 @@ mats and outlasts the reference transit, so other planets need a recurring impor
 | Gleba | Gleba sludge comes only from industrial wastewater, flotation and casting. Digestate dissolves into sludge only off Gleba, so burned fuel never becomes ore |
 | Boxed recipes | None. Every planet with tailings also has the acids and caustic of the chemical recovery recipes, so the bio route removes no unavailable ingredient |
 | Loops | Smelting leaves less gravel than the iron ore it takes, and gravel bioleaching returns a fraction of that gravel as ore, so each pass shrinks |
+| Productivity | The tailings recipes take bioreactor tier productivity, productivity modules and [Bioleaching Productivity](#infinite-research); other Gleba culture recipes refuse all three. Productivity repeats only the recovered metal, never the wastewater, dust or sand, and each recipe caps it below the multiplier at which the gravel, dust, sludge and smelting loop would return more tailings than it takes at the best machine productivity |
 
 ### Infinite research
 
@@ -625,12 +626,13 @@ absorbing packs after a few levels.
 
 | Research | Packs | Effect | Rule |
 |---|---|---|---|
-| Bioleaching Productivity | Biochemistry | Productivity of Gleba rock, aluminum and tailings leaching, on every planet | Priced as the Vulcanus and Fulgora productivity research. Metals are not Gleba's limiting resource, so the carbon budget holds |
+| Bioleaching Productivity | Biochemistry | Productivity of the three tailings bioleaching recipes, on every planet | Priced as the Vulcanus and Fulgora productivity research. Rock leaching stays out because its residue carries the carbonate of Gleba's carbon budget, and leach-residue aluminum stays out because allowing it productivity would also give it the bioreactor tier bonus |
 | Harvest productivity, one per line pack | Each line's pack: botany, dendrology, nematology, ichthyology, zoology | Productivity of the harvest recipes of that pack's line | Harvests only: propagation, breeding, founding, genomes, screening and disposal never take productivity, so lineage and the [randomness rule](#randomness-rule) hold. Recipes in a Fulgora productivity family are excluded, so no recipe takes two planet bonuses. Harvest productivity adds carbon on Gleba; it is the only research that does |
 
-Before either is built, a scenario checks whether research productivity applies to a recipe
-that forbids productivity; most Gleba recipes do. If it does not, the targeted recipes allow
-productivity, which also admits productivity modules.
+Research productivity applies only to recipes that allow productivity, and allowing it also
+admits the bioreactor tier bonus and productivity modules. Harvest productivity therefore
+allows productivity on each harvest recipe it targets and prices that recipe with all three
+bonuses.
 
 ### Late recipes
 

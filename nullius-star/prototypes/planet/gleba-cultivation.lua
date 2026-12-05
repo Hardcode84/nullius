@@ -257,8 +257,21 @@ local tailings = {
 }
 data:extend({tailings})
 -- Each recipe shows its tailing with the culture in the corner, since two share a main product.
+-- Research productivity applies only to recipes that allow productivity, so these do; the
+-- bioreactor tier and productivity modules apply as well. Productivity multiplies only the
+-- recovered metal. Gravel leaches to ore and dust, dust disposes to sludge, sludge leaches to
+-- ore and bauxite whose flotation returns sludge, and smelting the ore returns gravel; with
+-- every other step at the best machine productivity, that loop gains material once the metal
+-- multiplier passes 3.78. The cap keeps the multiplier at 2.5.
+local recovered_metals = {["nullius-crushed-iron-ore"] = true, ["nullius-crushed-bauxite"] = true,
+  ["nullius-aluminum-hydroxide"] = true}
 local function bioleaching(name, time, tailing, ingredients, products)
   local prototype = recipe(tailings, name, "gleba-culture", time, ingredients, products)
+  prototype.allow_productivity = true
+  prototype.maximum_productivity = 1.5
+  for _, product in pairs(prototype.results) do
+    if not recovered_metals[product.name] then product.ignored_by_productivity = product.amount end
+  end
   local source = assert(data.raw.fluid[tailing] or data.raw.item[tailing], "Unknown tailing: " .. tailing)
   prototype.icons = source.icons and table.deepcopy(source.icons)
     or {{icon = source.icon, icon_size = source.icon_size or 64}}
@@ -273,6 +286,22 @@ bioleaching("gravel-bioleaching", 8, "nullius-gravel",
 bioleaching("mineral-dust-bioleaching", 10, "nullius-mineral-dust",
   {{"mineral-dust", 10}, {"nutrient-goop", 3}, {"wild-culture", 1}, {"water", 20}},
   {{"aluminum-hydroxide", 2}, {"sand", 6}})
+-- Biochemistry packs sink into tailings bioleaching productivity on every planet, as the
+-- Vulcanus and Fulgora packs sink into their recipe families. Rock leaching stays out, since
+-- its residue carries the carbonate of Gleba's carbon budget, and so does leach-residue
+-- aluminum, which allowing productivity would give the bioreactor tier bonus.
+local leaching_productivity = {
+  type = "technology", name = "nullius-bioleaching-productivity-1", order = "nullius-gcb-productivity",
+  icons = util.technology_icon_constant_recipe_productivity("__space-age__/graphics/technology/bacteria-cultivation.png"),
+  prerequisites = {tailings.name}, effects = {},
+  unit = {count_formula = "100*L^2", ingredients = {{"nullius-biochemistry-pack", 1}}, time = 30},
+  max_level = "infinite", upgrade = true,
+}
+for _, name in ipairs({"nullius-sludge-bioleaching", "nullius-gravel-bioleaching", "nullius-mineral-dust-bioleaching"}) do
+  assert(data.raw.recipe[name].allow_productivity, "Bioleaching recipe refuses productivity: " .. name)
+  table.insert(leaching_productivity.effects, {type = "change-recipe-productivity", recipe = name, change = 0.01})
+end
+data:extend({leaching_productivity})
 -- Gleba has no electrolysis, so its salt, soda ash and hydrogen chloride come from
 -- leach residue before Sodium Processing and Sulfur Processing 2 open them elsewhere.
 for _, name in ipairs({"nullius-leach-residue-washing", "nullius-sodium-sulfate", "nullius-hydrochloric-stripping"}) do
