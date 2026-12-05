@@ -2,4 +2,7 @@
 --technology
 nullius-cybernetics-7
 --require-no-additional-technologies
+--craft
 nullius-stabilizer-2
+--craft
+nullius-chassis-6

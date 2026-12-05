@@ -30,3 +30,15 @@ nullius-arthropod-disposal
 nullius-boxed-arthropod-disposal
 --craft
 nullius-arthropod-egg-disposal
+--craft
+nullius-plastic-pyrolysis
+--craft
+nullius-rubber-pyrolysis
+--craft
+nullius-arthropod-harvest
+--craft
+nullius-arthropod-egg-harvest
+--craft
+nullius-boxed-plastic-pyrolysis
+--craft
+nullius-boxed-arthropod-harvest

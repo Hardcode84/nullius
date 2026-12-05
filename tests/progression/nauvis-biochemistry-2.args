@@ -24,3 +24,17 @@ nullius-algae-spore
 nullius-algae-spore-disposal
 nullius-cellulose
 nullius-box-cellulose
+--craft
+nullius-cellulose
+--craft
+nullius-box-cellulose
+--craft
+nullius-oil
+--craft
+nullius-algae-harvest
+--craft
+nullius-cellulose-burning
+--craft
+nullius-boxed-cellulose-burning
+--craft
+nullius-fatty-acid-combustion

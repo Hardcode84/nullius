@@ -509,6 +509,18 @@ Nitrogen Chemistry 3 supplies fertilizer, Exploration 3 the second scout drone a
 
 Gleba line scenarios read their line specifications from `tests/scenarios/gleba-lines.lua`.
 
+## Biology unlock coverage
+
+`check_biology_research.py` fails when a recipe unlocked by moved biology research, by research owning a moved recipe, or by Biochemistry 1-9 has no release contract that crafts it, or selects it for a target, with `--require-no-additional-technologies`.
+
+| Contract | Closes | At the preceding research |
+|---|---|---|
+| `nauvis-biochemistry-2.args` through `nauvis-biochemistry-9.args` | Every Biochemistry unlock, including the harvests, fuels, pyrolysis and fermentation recipes, from imported progenitors and, at Biochemistry 4, 6 and 9, imported wild culture | Requires its own Biochemistry research |
+| `gleba-biology-1.args` | Protocells, the bacteria genome and engineered bacteria on Gleba | Requires Biology 1 |
+| `nauvis-ecology-1.args` through `nauvis-ecology-6.args` | Each drone | Requires its Ecology research |
+| `antimatter-solar-panel-closure.args` | Solar panel 4 from imported antimatter | Requires Solar Power 4 |
+| `antimatter-stabilizer-closure.args` | Stabilizer 2 and chassis 6 from imported antimatter | Requires Cybernetics 7 |
+
 ## Bioreactors
 
 `bioreactor-modes`, Factorio 2.1.24 (71 assertions, tick 900):

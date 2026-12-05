@@ -1,0 +1,6 @@
+@tests/progression/antimatter-import-boundary.args
+--technology
+nullius-solar-power-4
+--require-no-additional-technologies
+--craft
+nullius-solar-panel-4

@@ -4,6 +4,9 @@ nullius-biology-1
 --require-no-additional-technologies
 --recipe
 nullius-sugar=nullius-culture-sugar
+--craft
 nullius-protocell
+--craft
 nullius-bacteria-genome
+--craft
 nullius-bacteria

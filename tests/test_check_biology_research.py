@@ -1,10 +1,11 @@
 """Regression tests for the move of Nauvis biology research onto Gleba lines."""
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from check_biology_research import (ARCHIVE_1, ARCHIVE_2, ECOLOGY, BIOCHEMISTRY_1, BIOCHEMISTRY_2, BIOCHEMISTRY_3, BIOCHEMISTRY_4, BIOCHEMISTRY_5,
+from check_biology_research import (BRANCH, contract_coverage, coverage_violations, ARCHIVE_1, ARCHIVE_2, ECOLOGY, BIOCHEMISTRY_1, BIOCHEMISTRY_2, BIOCHEMISTRY_3, BIOCHEMISTRY_4, BIOCHEMISTRY_5,
                                     BIOCHEMISTRY_6, BIOCHEMISTRY_8, ZOOLOGY_2, ZOOLOGY_3,
                                     BIOLOGY_1, BIOLOGY_2, BOTANY_1, BOTANY_2, FORMER_PREREQUISITES, NANOTECHNOLOGY_1,
                                     PACKS, PREREQUISITES, RECIPE_UNLOCKS, STRAIN_ISOLATION, STRAIN_SELECTION, ZOOLOGY_1,
@@ -163,6 +164,23 @@ class BiologyResearchTest(unittest.TestCase):
         technologies['nullius-solar-power-4']['prerequisites'].append('nullius-evolution-6')
         self.assertTrue(any(found.startswith('nullius-solar-power-4 prerequisites:')
                             for found in violations(technologies)))
+
+    def test_contract_closes_crafted_and_selected_target_recipes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            closing, open_ended = Path(directory) / 'closing.args', Path(directory) / 'open.args'
+            closing.write_text('\n'.join(['--technology', BIOCHEMISTRY_5, '--require-no-additional-technologies',
+                                           '--craft', 'nullius-latex', '--recipe', 'nullius-wood=nullius-wood',
+                                           '--recipe', 'nullius-sugar=nullius-culture-sugar', 'nullius-wood']) + '\n')
+            open_ended.write_text('\n'.join(['--technology', BIOCHEMISTRY_6, '--craft', 'nullius-biodiesel']) + '\n')
+            self.assertEqual(contract_coverage([closing, open_ended]),
+                             {BIOCHEMISTRY_5: {'nullius-latex', 'nullius-wood'}})
+
+    def test_unlock_without_closing_contract_is_rejected(self):
+        technologies = {name: {'effects': []} for name in BRANCH}
+        technologies[BIOCHEMISTRY_5]['effects'] = [{'type': 'unlock-recipe', 'recipe': recipe}
+                                                   for recipe in ('nullius-latex', 'nullius-wood-pulping')]
+        self.assertEqual(coverage_violations(technologies, {BIOCHEMISTRY_5: {'nullius-latex'}}),
+                         [f'{BIOCHEMISTRY_5} unlocks nullius-wood-pulping without a closing release contract'])
 
 if __name__ == '__main__':
     unittest.main()

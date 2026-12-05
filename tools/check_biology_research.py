@@ -3,12 +3,16 @@
 
 Each moved technology has its prerequisites, unlocks and biology pack bill from
 the Gleba design. Every other technology keeps the prerequisite closure it had
-before the move.
+before the move. A release contract closes every recipe that the moved research,
+the research owning a moved recipe, and Biochemistry 1-9 unlock.
 """
 import argparse
+import json
 import shutil
 from pathlib import Path
 import analyze_factorio_prereqs as prereqs
+
+CONTRACTS = Path(__file__).resolve().parents[1] / 'tests/progression'
 
 BIOCHEMISTRY_1 = 'nullius-biochemistry-1'
 BIOLOGY_1 = 'nullius-biology-1'
@@ -180,6 +184,35 @@ RECIPE_UNLOCKS = {
 }
 
 
+# Research whose every unlock a release contract must close: the moved research, the
+# research that owns a moved recipe, and the process research.
+BRANCH = frozenset({*PREREQUISITES, *RECIPE_UNLOCKS.values(), *(f'nullius-biochemistry-{tier}' for tier in range(1, 10))})
+
+
+def contract_coverage(contracts):
+    """Return the recipes each technology's release contracts close without further research.
+
+    A contract closes a recipe it crafts, or one it selects for a product it targets.
+    """
+    covered = {}
+    for path in contracts:
+        args = prereqs.parse_arguments([f'@{path}'])
+        if not args.require_no_additional_technologies:
+            continue
+        targets = {name for name, _ in args.targets}
+        recipes = set(args.craft) | {recipe for product, recipe in args.recipe if product in targets}
+        for technology in args.technology:
+            covered.setdefault(technology, set()).update(recipes)
+    return covered
+
+
+def coverage_violations(technologies, covered):
+    """Return branch unlocks that no release contract closes at their research."""
+    return [f'{name} unlocks {effect["recipe"]} without a closing release contract'
+            for name in sorted(BRANCH) for effect in technologies[name].get('effects') or []
+            if effect['type'] == 'unlock-recipe' and effect['recipe'] not in covered.get(name, set())]
+
+
 def violations(technologies):
     """Return moved research placement, unlock, pack and dependent closure violations."""
     errors = [f'{name} prerequisites: expected {sorted(expected)}, found {sorted(technologies[name]["prerequisites"])}'
@@ -214,7 +247,8 @@ def main():
     dump_args.data_raw = args.data_raw
     data, temporary = prereqs.dump_resolved_data(dump_args)
     try:
-        errors = violations(data['technology'])
+        contracts = [CONTRACTS / name for name in json.loads((CONTRACTS / 'release.json').read_text())['contracts']]
+        errors = violations(data['technology']) + coverage_violations(data['technology'], contract_coverage(contracts))
         if errors:
             raise prereqs.TestFailure('\n'.join(errors))
     finally:

@@ -3,6 +3,8 @@
 nullius-biochemistry-4
 --require-no-additional-technologies
 --available
+nullius-wild-culture
+--available
 nullius-worm-progenitor
 --available
 nullius-algae-progenitor
@@ -20,3 +22,15 @@ nullius-worm-2
 nullius-worm-disposal
 --craft
 nullius-worm-egg-disposal
+--craft
+nullius-worm-harvest
+--craft
+nullius-worm-egg-harvest
+--craft
+nullius-fermentation
+--craft
+nullius-boxed-fermentation
+--craft
+nullius-amino-acid-metabolism
+--craft
+nullius-protocell-2
