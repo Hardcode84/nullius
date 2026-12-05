@@ -26,9 +26,11 @@ function surface_config.configure(surface)
     settings.autoplace_settings = native.autoplace_settings
     settings.cliff_settings = native.cliff_settings
     settings.autoplace_controls.fulgora_islands.size = native.autoplace_controls.fulgora_islands.size
-    settings.autoplace_controls["nullius-hydrocarbon-vent"] =
-      settings.autoplace_controls["nullius-hydrocarbon-vent"] or
-      native.autoplace_controls["nullius-hydrocarbon-vent"]
+  end
+  -- A surface from an older save lacks controls its planet gained since; without one, its
+  -- resource never generates in new chunks.
+  for name, control in pairs(planet.prototype.map_gen_settings.autoplace_controls or {}) do
+    settings.autoplace_controls[name] = settings.autoplace_controls[name] or control
   end
   settings.no_enemies_mode = true
   settings.default_enable_all_autoplace_controls = false

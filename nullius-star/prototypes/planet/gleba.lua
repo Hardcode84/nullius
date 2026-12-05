@@ -34,12 +34,15 @@ for name in pairs(map.autoplace_settings.tile.settings) do
   end
 end
 
--- Each resource has a landing patch and separate fields in the surrounding terrain.
+-- Each resource has a landing patch and separate fields in the surrounding terrain. Its map
+-- control sets how often and how large the fields are and how much the whole resource
+-- yields; the landing patch always generates, since the landing needs it.
 local function add_patch(name, product, icon, color, offset, noise_seed, mat)
   local ore = table.deepcopy(data.raw.resource.stone)
   ore.name, ore.icon, ore.icon_size = name, icon, 64
   ore.icons, ore.factoriopedia_simulation = nil, nil
-  ore.infinite, ore.normal, ore.minimum, ore.infinite_depletion_amount = true, 100, 100, 0
+  -- The amount never depletes and sets the yield, so the floor lets poor richness lower it.
+  ore.infinite, ore.normal, ore.minimum, ore.infinite_depletion_amount = true, 100, 1, 0
   ore.minable = {mining_time = mat and 2 or 1, result = product}
   ore.map_color, ore.mining_visualisation_tint = color, color
   ore.highlight = true
@@ -64,16 +67,24 @@ local function add_patch(name, product, icon, color, offset, noise_seed, mat)
     ",input_scale=0.16,output_scale=1}"
   local radius = "sqrt((x - (" .. offset .. "))^2 + (y - 8)^2)"
   local landing = "4.75 - " .. radius .. " + gleba_cover_noise"
+  -- Hyphenated control names need var(); bare names would parse as subtraction.
+  local function control(setting) return "var('control:" .. name .. ":" .. setting .. "')" end
   -- Select widely spaced sites before applying the local patch shape.
-  local site = "gleba_simple_spot(" .. (noise_seed + 2) .. ", 24, 136, 1) > 0"
-  local remote = "min(distance - 70, (" .. field .. " - 0.80) * 6, (" .. clumps .. " - 0.30) * 3, " .. site .. ")"
+  local site = "gleba_simple_spot(" .. (noise_seed + 2) .. ", 24 * " .. control("size") .. " ^ 0.5, 136 / " ..
+    control("frequency") .. " ^ 0.5, 1) > 0"
+  local remote = "(" .. control("size") .. " > 0) * min(distance - 70, (" .. field .. " - 0.80) * 6, (" ..
+    clumps .. " - 0.30) * 3, " .. site .. ")"
   ore.autoplace = {
-    default_enabled = false, tile_restriction = dry_tiles,
+    control = name, default_enabled = false, tile_restriction = dry_tiles,
     probability_expression = "max(2 - " .. radius .. ", 0.48 * clamp(max(" .. landing .. ", " .. remote .. "), 0, 1))",
-    richness_expression = "100",
+    richness_expression = "100 * " .. control("richness"),
   }
-  data:extend({ore})
+  data:extend({ore, {
+    type = "autoplace-control", name = name, category = "resource", richness = true,
+    order = "nullius-gleba-" .. name, localised_name = {"entity-name." .. name},
+  }})
   map.autoplace_settings.entity.settings[name] = {}
+  map.autoplace_controls[name] = {}
 end
 
 add_patch("nullius-gleba-rock", "nullius-gleba-rock", "__space-age__/graphics/icons/iron-stromatolite.png",

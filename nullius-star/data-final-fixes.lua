@@ -170,6 +170,18 @@ for _, ename in pairs(strip_entity_names) do
   end
 end
 
+-- The map settings list every autoplace control. Hide the controls no visible planet uses;
+-- they stay defined, since shared noise expressions still read their variables.
+local used_controls = {}
+for _, planet in pairs(data.raw.planet) do
+  if not planet.hidden then
+    for control in pairs((planet.map_gen_settings or {}).autoplace_controls or {}) do used_controls[control] = true end
+  end
+end
+for name, control in pairs(data.raw["autoplace-control"]) do
+  control.hidden = not used_controls[name]
+end
+
 -- Override Vulcanus rock drops: stone, graphite, rutile (no vanilla ores).
 require("prototypes.vulcanus-rocks")
 

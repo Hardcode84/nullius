@@ -92,7 +92,7 @@ rock throughput.
 
 ## Resource model
 
-The wreck lies between a small ferric rock outcrop and a microbial mat. Farther from the landing, both resources occur in scattered clumps with bare ground between them.
+The wreck lies between a small ferric rock outcrop and a microbial mat. Farther from the landing, both resources occur in scattered clumps with bare ground between them. Each resource has its own map control: frequency and size shape the outer clumps, richness sets the yield of every patch, and the landing patches always generate.
 
 ### Rock
 

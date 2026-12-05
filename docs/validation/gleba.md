@@ -652,7 +652,7 @@ python tools/plan_factorio_factory.py --config tests/progression/planner/industr
 
 | Contract | Check |
 |---|---|
-| Surface | `surface-mapgen-contract` covers planet terrain. `gleba-activation` checks both resource patches and the absence of natural enemies |
+| Surface | `surface-mapgen-contract` covers planet terrain and shows in the map settings exactly the autoplace controls a visible planet uses. On Gleba, doubled rock richness doubles every rock amount and zero mat size keeps only the landing mat patch. `gleba-activation` checks both resource patches and the absence of natural enemies |
 | Surface conditions | Oxygen void, sulfur dioxide void, and electricity generators fail on Gleba; mat culture fails elsewhere; no biology recipe has a surface condition |
 | Electricity | Every ground production closure on Gleba rejects electricity-required executors, as `vulcanus-launch-closure.args` |
 | Seeds | On the Nauvis boundary without imports, no living product closes; with declared wild culture, the ordinary biology chain closes at its research |

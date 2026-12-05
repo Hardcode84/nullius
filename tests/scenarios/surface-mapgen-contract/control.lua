@@ -202,10 +202,65 @@ local function check_hidden_planets()
   end
 end
 
+-- The map settings show exactly the controls that visible planets use.
+local function check_controls()
+  local used = {}
+  for name, location in pairs(prototypes.space_location) do
+    local map_gen = location.type == "planet" and not location.hidden and location.map_gen_settings
+    for control in pairs(map_gen and map_gen.autoplace_controls or {}) do used[control] = name end
+  end
+  for name, control in pairs(prototypes.autoplace_control) do
+    check(control.hidden == not used[name], name .. " shown " .. tostring(not control.hidden) ..
+      " in map settings, used by " .. tostring(used[name]))
+  end
+  for _, name in pairs({"nullius-gleba-rock", "nullius-microbial-mat"}) do
+    local control = prototypes.autoplace_control[name]
+    check(control and control.category == "resource" and control.richness and used[name] == "nullius-gleba",
+      name .. " has no Gleba resource control with richness")
+  end
+end
+
+-- Counts a resource's entities by amount, at the landing site and beyond it.
+local function census(surface, name, area)
+  local result = {landing = 0, remote = 0, amounts = {}}
+  for _, resource in pairs(surface.find_entities_filtered{name = name, area = area}) do
+    local x, y = resource.position.x, resource.position.y
+    if x * x + y * y <= 40 * 40 then result.landing = result.landing + 1 else result.remote = result.remote + 1 end
+    result.amounts[resource.amount] = (result.amounts[resource.amount] or 0) + 1
+  end
+  return result
+end
+
+-- Gleba generates rock and mat through their controls; the landing patches ignore field size.
+local function check_gleba()
+  local planet = game.planets["nullius-gleba"]
+  local surface = planet.surface or planet.create_surface()
+  check_controlled_settings(surface, "Nullius Gleba")
+  local settings = surface.map_gen_settings
+  for _, name in pairs({"nullius-gleba-rock", "nullius-microbial-mat"}) do
+    check(settings.autoplace_controls[name] ~= nil, "Nullius Gleba is missing autoplace control " .. name)
+  end
+  settings.autoplace_controls["nullius-gleba-rock"] = {frequency = 1, size = 1, richness = 2}
+  settings.autoplace_controls["nullius-microbial-mat"] = {frequency = 1, size = 0, richness = 1}
+  surface.map_gen_settings = settings
+  generate(surface, {0, 0}, 8)
+  local area = {{-256, -256}, {256, 256}}
+  local rock = census(surface, "nullius-gleba-rock", area)
+  local mat = census(surface, "nullius-microbial-mat", area)
+  observations.gleba = {rock = rock, mat = mat}
+  check(rock.landing > 0 and rock.remote > 0, "rock fields missing at double richness")
+  check(table_size(rock.amounts) == 1 and rock.amounts[200], "rock amounts are not twice the yield at double richness")
+  check(mat.landing > 0, "mat landing patch missing at zero field size")
+  check(mat.remote == 0, "mat fields generated at zero size")
+  check(table_size(mat.amounts) == 1 and mat.amounts[100], "mat amounts changed at default richness")
+end
+
 local function run()
   script.on_nth_tick(1, nil)
+  check_controls()
   check_nauvis()
   check_vulcanus()
+  check_gleba()
   check_hidden_planets()
   finish()
 end
