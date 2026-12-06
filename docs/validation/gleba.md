@@ -266,6 +266,7 @@ Executors run on burner or void energy; a burner runs once a fuel it accepts is 
 | Contract | Result |
 |---|---|
 | `gleba-rocket-silo.args` | The silo, the cargo landing pad and one rocket, built from a rocket stage in the nutrient silo, close in 250 steps on the Gleba boundary at Rocket Science 2 without electricity; at Rocket Science 1 and Composites 2 the contract requires Rocket Science 2 and the rocket fuel checkpoint |
+| `gleba-orbital-equipment.args` | The space platform starter pack, foundations, cargo bay, thruster, hydrogen canisters, solar panel, boxer, chemical plant, inserter, pipe, silo, rocket, Gleba logistic robot, hangar and large storage chest, loose and boxed where boxed, close in 252 steps on the Gleba boundary at Orbital Construction, Gleba Robotics and Gleba Argon without electricity |
 
 ## Biochemistry 1
 

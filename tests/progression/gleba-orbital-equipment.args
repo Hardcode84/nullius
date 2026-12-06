@@ -1,5 +1,7 @@
 @tests/progression/gleba-industry-routes.args
 --technology
+nullius-gleba-argon
+--technology
 nullius-orbital-construction
 --technology
 nullius-gleba-robotics

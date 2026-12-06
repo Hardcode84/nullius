@@ -212,6 +212,7 @@
     "gleba-physics-production.args",
     "gleba-rocket-science.args",
     "gleba-rocket-silo.args",
+    "gleba-orbital-equipment.args",
     "oxygen-separation-closure.args",
     "fertilizer-closure.args",
     "gravel-leaching-closure.args",
