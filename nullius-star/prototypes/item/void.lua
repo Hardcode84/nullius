@@ -604,21 +604,12 @@ local function has_category(recipe, category)
 end
 
 -- Fix localised names and icons for voiding recipes
+local void_recipe = require("prototypes.void-recipe")
 for _, recipe in pairs(data.raw.recipe) do
   if has_category(recipe, "nullius-liquid-void") then
-    recipe.localised_name = {"recipe-name.nullius-liquid-void", {"fluid-name."..recipe.ingredients[1].name}}
-    if recipe.icons ~= nil then
-      local newIcons = table.deepcopy(recipe.icons)
-      table.insert(newIcons,{icon = ICONPATH.."red_cross.png", scale=0.6, icon_size=64, shift = {-10,10}, tint = {0.8,0.8,0.8,0.8}})
-      recipe.icons = newIcons
-    end
+    void_recipe(recipe, "nullius-liquid-void")
   elseif has_category(recipe, "nullius-gas-void") then
-    recipe.localised_name = {"recipe-name.nullius-gas-void", {"fluid-name."..recipe.ingredients[1].name}}
-    if recipe.icons ~= nil then
-      local newIcons = table.deepcopy(recipe.icons)
-      table.insert(newIcons,{icon = ICONPATH.."red_cross.png", scale=0.6, icon_size=64, shift = {-10,10}, tint = {0.8,0.8,0.8,0.8}})
-      recipe.icons = newIcons
-    end
+    void_recipe(recipe, "nullius-gas-void")
   elseif has_category(recipe, "turbine-open") then
     if recipe.icons ~= nil then
       local newIcons = table.deepcopy(recipe.icons)

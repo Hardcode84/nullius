@@ -354,13 +354,15 @@ unlock(nutrient, "nullius-digestate-dissolution")
 local air_icons = angelsLegacy.functions.create_gas_fluid_icon(nil,
   {element_tint["nitrogen"], element_tint["sulfur"], element_tint["nitrogen"]})
 local air_color = {r = 150, g = 170, b = 60}
--- Gleba vents its own air and hydrogen sulfide as other planets vent air.
+-- Gleba vents its own air and hydrogen sulfide as other planets vent air. The air void is
+-- already named and marked, so each copy is named and marked for its own fluid.
 local function gas_void(fluid)
   local void = table.deepcopy(assert(data.raw.recipe["nullius-void-air"]))
   local prototype = assert(data.raw.fluid[fluid])
   void.name, void.icons = "nullius-void-" .. fluid:gsub("^nullius%-", ""), table.deepcopy(prototype.icons)
   void.crafting_machine_tint = {primary = prototype.flow_color}
   void.ingredients = {{type = "fluid", name = fluid, amount = 200}}
+  require("prototypes.void-recipe")(void, "nullius-gas-void")
   return void
 end
 data:extend({

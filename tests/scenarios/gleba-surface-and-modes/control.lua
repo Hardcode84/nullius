@@ -131,6 +131,12 @@ function start_attempts(force)
   a.air_before = a.air_chimney.get_fluid_count("nullius-gleba-air")
   a.sulfide_before = a.sulfide_chimney.get_fluid_count(SULFIDE)
   a.residual_before = a.residual_chimney.get_fluid_count(RESIDUAL)
+  -- Each Gleba void is named after the gas it vents.
+  for _, fluid in ipairs({"nullius-gleba-air", SULFIDE}) do
+    local name = prototypes.recipe["nullius-void-" .. fluid:gsub("^nullius%-", "")].localised_name
+    check(name[1] == "recipe-name.nullius-gas-void" and name[2][1] == "fluid-name." .. fluid,
+      fluid .. " void is named " .. serpent.line(name))
+  end
   -- Without a barrel, hydrogen sulfide cannot leave Gleba.
   check(prototypes.item[SULFIDE .. "-barrel"] == nil, "hydrogen sulfide has a barrel")
   a.oxygen_before = a.oxygen_chimney.get_fluid_count("nullius-oxygen")
