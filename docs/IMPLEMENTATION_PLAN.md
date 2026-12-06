@@ -1,6 +1,6 @@
 # Nullius* implementation status
 
-Release `0.0.7`, reviewed 2026-11-17.
+Release `0.0.8`, reviewed 2026-12-06.
 
 ## Authority
 
@@ -43,6 +43,8 @@ Release `0.0.7`, reviewed 2026-11-17.
 | [Gleba physics](PLANET_GLEBA.md#from-local-labs-to-space-logistics) | From research before Physics, Gleba builds its industry in Gleba modes without electricity and makes physics packs by the ordinary machine experiment in a nutrient large assembler. Stirling engines, substations and drone launchers are made for it but not placed. Every industrial checkpoint between Nutrient Technology and Physics has a local action. A building counts toward a checkpoint in each operating mode; the Stirling engine checkpoint counts made engines on every planet, and hydrogen sulfide counts for subsurface fluid extraction. Rocket fuel and carbon composite use their ordinary recipes, and rocket fuel burned in locally built cars meets the fuel checkpoint before Rocket Science 2. At Rocket Science 2 the silo, rocket stage and cargo landing pad are made locally, and the silo builds and launches rockets in its nutrient mode | `gleba-physics`, `gleba-rocket-fuel`, `gleba-rocket-silo`, `checkpoint-multisurface`, `gleba-physics-production.args`, `gleba-rocket-science.args`, `gleba-rocket-silo.args`, `gleba-checkpoint-boundary.json` |
 | [Bioreactors](PLANET_GLEBA.md#machine-modes) | Chemical plants, hydro plants and flotation cells have goop-burning bioreactor modes with tier productivity on every surface; on Gleba the bioreactor replaces their nutrient mode. Nutrient Technology unlocks tier 1, single-cell protein on Nauvis and digestate dissolution; Hydrocarbon Protein unlocks goop on Fulgora; Bioreactor Engineering 2 and 3 unlock the higher tiers. Neither goop route yields more fuel value than its machines spend | `bioreactor-modes`, `gleba-surface-and-modes`, `gleba-cultivation`, `variant-upgrades`, `bioreactor-goop-nauvis.args`, `bioreactor-goop-fulgora.args`, `bioreactor-digestate.args` |
 | [Tailings bioleaching](PLANET_GLEBA.md#tailings-bioleaching) | Tailings Bioleaching, after Biochemistry 1 and Waste Reclamation, leaches iron and bauxite from sludge, iron and mineral dust from gravel, and aluminum hydroxide from mineral dust with goop and wild culture in flotation cell bioreactors on any planet. The recipes take productivity, and the infinite Bioleaching Productivity research after it sinks biochemistry packs into their yield | `tailings-bioleaching`, `bioleaching-productivity`, `tailings-bioleaching.args` |
+| [Gleba robots](PLANET_GLEBA.md#robots) | Gleba robots and hangars work without power; a working robot fails by chance and drops its cargo for construction robots to return | `gleba-robots`, `gleba-robot-platform-request` |
+| Planet tips | Vulcanus, Fulgora and Gleba each have a tip chain that opens with the research done before transfer | `planet-tips` |
 | [Harvest productivity](PLANET_GLEBA.md#infinite-research) | Each line pack sinks into infinite productivity research for its line's base, selected and evolved harvest on every planet: botany for grass, dendrology for trees, nematology for worms, ichthyology for fish and zoology for arthropods. The harvests take productivity, so the bioreactor tier bonus and modules apply to them too | `harvest-productivity`, `gleba-harvest-ceiling-loop.json` |
 | Automated validation | Scenario runner supports selection, parallel workers, per-test timing, wall time, and tick ceilings; prerequisite checker consumes resolved prototypes | Full automated suite |
 | Release lineage | Version `0.0.1` starts a new-game-only lineage; upstream Nullius saves are rejected before configuration mutation | Save-lineage scenario and packaged release gate |
@@ -53,9 +55,11 @@ Release `0.0.7`, reviewed 2026-11-17.
 |---|---|
 | Initial version | `0.0.1` |
 | Tagged release | `0.0.7` |
-| Local science coverage | Vulcanus and Fulgora production through physics science |
+| Maturity | Alpha |
+| Playable endpoint | Vulcanus and Fulgora through physics science; Gleba through Orbital Construction |
+| Local science coverage | Vulcanus, Fulgora and Gleba production through physics science |
 | Upstream Nullius saves | Unsupported; rejected on configuration change |
-| Save upgrades | The release includes migrations for upstream progression, radio astronomy, uranium enrichment, reactors, and antimatter traps. The [changelog](../nullius-star/changelog.txt) lists the effects on players. |
+| Save upgrades | The release includes migrations for upstream progression, radio astronomy, uranium enrichment, reactors, antimatter traps, alkali processing, beacon fields and planet research. The [changelog](../nullius-star/changelog.txt) lists the effects on players. |
 
 ## Active hardening work
 
@@ -77,7 +81,7 @@ Release `0.0.7`, reviewed 2026-11-17.
 | Area | Status | Design source |
 |---|---|---|
 | Vulcanus beyond tier-3 thermal industry | Design only | Vulcanus design |
-| Gleba | Implemented through Rocket Science 2, Strain Selection, Tailings Bioleaching, Bioleaching Productivity, harvest productivity, Biology 2, Botany 1, Zoology 1, Botany 2, Zoology 2, Zoology 3, Gleba Radio Astronomy, Genetic Archive 1 and 2, Ecology 1-6, Evolution 1-7 and the main-tree biology edges. Gleba robots, the Gleba hangar and robot attrition are implemented; Gleba robots fill a platform request through the nutrient silo. The rest of the Orbital Construction route is not implemented | [Gleba design](PLANET_GLEBA.md) |
+| Gleba | Implemented through Rocket Science 2, Strain Selection, Tailings Bioleaching, Bioleaching Productivity, harvest productivity, Biology 2, Botany 1, Zoology 1, Botany 2, Zoology 2, Zoology 3, Gleba Radio Astronomy, Genetic Archive 1 and 2, Ecology 1-6, Evolution 1-7 and the main-tree biology edges. Gleba robots, the Gleba hangar and robot attrition are implemented; Gleba robots fill a platform request through the nutrient silo, and the Gleba campaign completes through Orbital Construction. Bio-composites and Gleba uranium are design only | [Gleba design](PLANET_GLEBA.md) |
 | Aquilo | Design only | Space Age brainstorm |
 | Rogue, raids, and final objective | Design only | Space Age brainstorm |
 | Maintenance mechanic | Design only | Maintenance brainstorm |

@@ -54,7 +54,7 @@ The prerequisite analyzer credits a result with positive probability to a closur
 
 ## Surface conditions and nutrient modes
 
-`gleba-surface-and-modes`, Factorio 2.1.25 (205 assertions, tick 900):
+`gleba-surface-and-modes`, Factorio 2.1.25 (283 assertions, tick 900):
 
 | Check | Result |
 |---|---|
@@ -67,8 +67,8 @@ The prerequisite analyzer credits a result with positive probability to a closur
 | Hand crafts | A character on Gleba finishes `nullius-isolate-wild-culture` and `nullius-gleba-motor-1`; a character on Nauvis with the same ingredients makes neither |
 | Ordinary biology | `nullius-biochemistry-pack` and `nullius-algae` keep no surface conditions |
 | Locked blueprint downgrade | Placing a `-nutrient` ghost on Gleba before `Nutrient Technology` reverts to the ordinary entity |
-| Mode transitions | The `Ctrl+R` transition, called through the test-support hook, switches inserters, assemblers, hydro plants, pumps, boxers, labs, and biology labs into and out of `-nutrient` mode while preserving health, never creating electric energy, and spilling fuel on leave |
-| Mode recipes | `mode-switch-recipes`: blueprint ghosts of a bioreactor chemical plant and a nutrient crusher with Gleba-only recipes switch to ordinary ghosts without the recipe, an ordinary crusher ghost keeps its recipe in nutrient mode, and air filters switching between ordinary and nutrient mode keep only their fixed recipe and none of the other air. A nutrient crusher ghost with a Gleba-only recipe built on Nauvis reverts without it. With Pneumatic Technology a crusher on Gleba cycles ordinary, nutrient, thermal and back |
+| Mode transitions | The `Ctrl+R` transition, called through the test-support hook, switches inserters, assemblers, hydro plants, pumps, boxers, labs, and biology labs into and out of `-nutrient` mode while preserving health, never creating electric energy, and spilling fuel on leave onto the ground, never onto an adjacent belt; every `-nutrient` and `-bioreactor` entity is hidden in Factoriopedia |
+| Mode switching | `mode-switch`: blueprint ghosts of a bioreactor chemical plant and a nutrient crusher with Gleba-only recipes switch to ordinary ghosts without the recipe, an ordinary crusher ghost keeps its recipe in nutrient mode, and air filters switching between ordinary and nutrient mode keep only their fixed recipe and none of the other air. A nutrient crusher ghost with a Gleba-only recipe built on Nauvis reverts without it. With Pneumatic Technology a crusher on Gleba cycles ordinary, nutrient, thermal and back. A pump, a pump ghost, an inserter ghost and an inserter keep their wires and ghost tags; the pump keeps its filter and circuit settings and its build count moves to the nutrient pump; Grid Battery 3 in supercapacitor mode counts for its checkpoint |
 | Upgrade chains | `variant_upgrades.apply("-nutrient")` keeps `next_upgrade` in nutrient mode across inserters, assemblers, crushers, chemical plants, furnaces, foundries, labs, and pumps |
 
 `tests/progression/gleba-kit.args` closes every starter machine (Lab 1, small miner 1, crusher 1, flotation cell 1, chemical plant 1, small furnace 1, foundry 1, inserters, belts, iron chests and pipes) with Small Assembler 1, hydro plant 1, seawater intake 1, distillery 1, pump 1, motor 1 and decider combinators at Biogeochemistry on the Gleba boundary without electricity. Decider combinators and Lab 1 use their ordinary recipes: polysilicon from hydrogen chloride stripped from salt cake, and aluminum wire and sheet from bioleached aluminum hydroxide. In `gleba-kit` (141 assertions, tick 7,920) Gleba bioreactors make seven silica filters, six culture plastic and one culture rubber, nutrient crushers screen sand, and a nutrient assembler makes ordinary decider combinators from declared polysilicon and aluminum wire; the android hand-crafts the ordinary iron chest, Lab 1, chemical plant 1, two distilleries, two seawater intakes, hydro plant 1 and flotation cell 1 from them and declared local parts, and each machine enters its Gleba mode.
@@ -770,7 +770,7 @@ python tools/plan_factorio_factory.py --config tests/progression/planner/industr
 | Selected yield | Selected propagation returns more stock per feed than base propagation after drift |
 | Contaminant sink | Through the recipe filter API, sterilization is the only recipe that accepts a contaminant, and it has no product |
 | Contaminant growth | `gleba-strain-isolation`: overgrowth strain grows in a chest until it is full and on a belt with room at the back of a lane; it stays single in a character, a car, a machine and on the ground; it turns a culture in its chest or on its belt into overgrowth strain and leaves a non-living item unchanged |
-| Biology branch | The proposed `tools/check_biology_branch.py` checks the pack owners, shared research gates, and changes to dependent research in the release build. |
+| Biology branch | `check_research_changes.py` checks in the release build that each biology research changed since the last release still closes its unlocks |
 | Contained culture | Every biology pack closes on the Gleba boundary at the research that unlocks it |
 | Randomness | Only living stock and contaminants are probabilistic results; `gleba-strain-isolation` checks that bred amounts come only in whole product amounts |
 | Lineage age | `gleba-strain-isolation`: enrichment gives fresh strain from spoiled wild culture, propagation passes on its parent's age, and an unrenewed strain spoils into overgrowth strain |

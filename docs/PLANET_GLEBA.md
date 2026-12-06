@@ -28,7 +28,7 @@ local_progression: local science through Orbital Construction and a return cargo
 planet_pack: biochemistry pack; no new science pack
 research_branch: the whole biology tree, parallel to the main tree
 pre_cargo_global_reward: bioreactor chemical plants, hydro plants and flotation cells
-exports: wild culture, genomes and progenitors, uranium, sulfur compounds, iron
+exports: wild culture, genomes and progenitors, sulfur compounds, iron; uranium is design only
 imports: carbon-rich materials, copper, aluminum
 ```
 
@@ -62,7 +62,7 @@ imports: carbon-rich materials, copper, aluminum
 | No carbon dioxide | Carbon comes from carbonate rock through acid neutralization |
 | No usable surface water | No offshore pumps or water wells; water comes from rock sulfidation and biomass dewatering |
 | No seawater or breathable air | Nutrient air filters draw Gleba air, a separate fluid, instead of ordinary air. Distillery separation of Gleba air yields its components, as each planet separates its own air. A second separation, unlocked by Gleba Argon after Air Separation 2, also draws off residual gas, which the ordinary residual and trace separations turn into argon and helium. Cars and trucks take nitrogen, not air, so they are built locally. Biology recipes that take seawater, air, or bulk wastewater need contained variants on Gleba; see [Contained culture](#contained-culture) |
-| Thick haze | Low `solar-power`; light limits phototrophs |
+| Thick haze | Low `solar-power`, which weakens solar collectors |
 | No ore deposits | Metals come from leach liquors |
 | No copper | Gleba rock carries no copper; Fulgora stays the sole primary copper source |
 | No circuit network | Combinators need electricity, as on Vulcanus |
@@ -76,14 +76,14 @@ reduced atmosphere (H2S)  +  oxidized crust (ferric oxide, sulfate, carbonate, s
                      |
                      +-- energy:  chemosynthesis stores sulfide-ferric energy in goop biomass
                      +-- acid:    sulfur oxidation makes sulfuric acid liquor
-                     +-- metals:  acid liquor dissolves iron, aluminum, uranium
+                     +-- metals:  acid liquor dissolves iron, aluminum (uranium: design only)
                      +-- carbon:  acid neutralized on carbonate releases CO2 for fixation
                      +-- water:   ferric oxide + H2S -> iron sulfide + water
                      +-- hydrogen: H2S -> hydrogen + sulfur; sulfur oxidizes to acid
                      +-- waste:   gypsum, iron sulfide, silica residue, digestate
 
 rock + culture -> fixation -> goop -> machines -> digestate -> recycling -> goop
-dead culture -> culture sludge -> digestion -> digestate
+spoiled culture -> culture sludge -> digestion -> digestate
 ```
 
 Rock is the energy source, ore, carbon source, and water source at once. Goop
@@ -119,9 +119,9 @@ Wild culture keeps its bootstrap recipes; each strain runs its specialty better.
 
 | Strain | Real basis | Metabolism on Gleba | Industrial use | Lineage role |
 |---|---|---|---|---|
-| Sulfur oxidizer | *Acidithiobacillus* | Oxidizes sulfur and sulfide with ferric iron or oxygen; fixes CO2 | Chemosynthetic goop with more goop per rock than wild culture; acid liquor and rock leaching; aerobic sulfur oxidation, the unbounded oxygen sink; uranium leaching | Screened into the selected chemosynthetic strain |
-| Iron reducer | *Geobacter* | Reduces ferric iron and dissolved metals on goop | Iron oxide by magnetite biomineralization; iron liquor conditioning; the uranium-reducing culture for mission goal 11 | None |
-| Sulfate reducer | *Desulfovibrio* | Reduces sulfate to sulfide on goop | Turns gypsum into hydrogen sulfide, limestone, carbon dioxide and water; precipitates metals from liquor as sulfides | None |
+| Sulfur oxidizer | *Acidithiobacillus* | Oxidizes sulfur and sulfide with ferric iron or oxygen; fixes CO2 | Chemosynthetic goop with more goop per rock than wild culture; acid liquor and rock leaching; aerobic sulfur oxidation, the unbounded oxygen sink; uranium leaching (design only) | Screened into the selected chemosynthetic strain |
+| Iron reducer | *Geobacter* | Reduces ferric iron and dissolved metals on goop | Iron oxide by magnetite biomineralization; iron liquor conditioning; the uranium-reducing culture for mission goal 11 (design only) | None |
+| Sulfate reducer | *Desulfovibrio* | Reduces sulfate to sulfide on goop | Turns gypsum into hydrogen sulfide, limestone and water | None |
 | Purple phototroph | Purple bacteria | Fixes CO2 with light and H2S; makes sulfur, not oxygen | Light-limited goop from carbon dioxide without ferric rock | Mitochondrial symbiont; parent of cyanobacteria |
 | Methanogen | Methanogenic archaea | Makes methane from hydrogen and CO2 | Methane, Gleba's hydrocarbon feedstock | Eukaryotic host |
 
@@ -162,7 +162,7 @@ Wild culture keeps its bootstrap recipes; each strain runs its specialty better.
 | Aluminum | Bacteria leach aluminum hydroxide out of leach residue with organic acids made from goop; the ordinary alumina, smelting and casting recipes follow | Dear: the leaching and the smelting graphite both cost fixed carbon; post-cargo import replaces it |
 | Silicon | Silica residue | Cheap byproduct |
 | Calcium | Gypsum from neutralization | Byproduct |
-| Uranium | Uranyl sulfate liquor to yellowcake, as [Fission branch](SPACE_AGE_BRAINSTORM.md#fission-branch) | Trace; bulk needs scale |
+| Uranium | Design only: uranyl sulfate liquor to yellowcake, as [Fission branch](SPACE_AGE_BRAINSTORM.md#fission-branch) | Trace; bulk needs scale |
 | Copper, titanium | None | Import |
 
 No electrowinning or electrolysis: electrolyzers stay electric only.
@@ -196,7 +196,7 @@ The wash yields chlorine and sodium hydroxide feedstock in a fixed proportion.
 | Gypsum, iron sulfide | Solid waste; decomposition or disposal recipes |
 | Digestate | Recycled into goop on Gleba. Each recycling batch consumes more digestate than its goop later leaves, so enough recyclers always clear it. Dissolved into sludge only off Gleba, so sludge filtration cannot turn Gleba fuel waste into minerals |
 | Contaminants | Probabilistic product of enrichment and breeding, and spoiled strains; sterilized without a product; see [Contaminants](#contaminants) |
-| Dead culture | Spoils into culture sludge; a flotation cell digests the sludge into digestate |
+| Culture sludge | Left by spoiled culture and by breeding and screening; a flotation cell in bioreactor mode digests it into digestate |
 
 ## Nutrient goop
 
@@ -346,14 +346,14 @@ form or pack.
 
 | Role | Inputs | Outputs | Rule |
 |---|---|---|---|
-| Bred origin | Parent stock, feed and the transition's selection input | The line's stock by chance; part of the parent stock back; dead culture | Probabilistic; needs no nanofabricator, genome or protocell |
+| Bred origin | Parent stock, feed and the transition's selection input | The line's stock by chance; part of the parent stock back; culture sludge | Probabilistic; needs no nanofabricator, genome or protocell |
 | Genome | Parent genome, or sequenced wild culture for the bacteria genome; nucleotides | Genome | Deterministic, in a nutrient nanofabricator |
 | Progenitor | Genome, protocells, culture extracts and a living chassis | Progenitor | Deterministic, in a nutrient nanofabricator |
 | Founding | Progenitor and feed | Stock | Deterministic; the engineered origin is genome, progenitor and founding |
 | Propagation | Stock and feed | More stock by chance; waste; a contaminant by chance | Probabilistic; passes on the parent's age; the line's loop |
 | Dormancy | Stock | Dormant form | Deterministic; storage and export |
 | Germination | Dormant form and feed | Stock | Deterministic |
-| Screening | Stock and the transition's selection input | Selected stock by chance; dead culture; a contaminant by chance | Probabilistic |
+| Screening | Stock and the transition's selection input | Selected stock by chance; culture sludge; a contaminant by chance | Probabilistic |
 | Selected propagation | Selected stock and feed | More stock per feed than propagation; reverted base stock and a contaminant by chance | Probabilistic |
 | Harvest | Stock | Non-living products | Deterministic |
 | Pack | Stock and harvest products | The line's biology pack | Deterministic |
@@ -362,10 +362,10 @@ form or pack.
 |---|---|---|---|---|---|---|---|---|---|
 | Cyanobacteria | Biology 2 | Purple phototroph | Oxygen | Flotation cell | Carbon dioxide, water | Makes oxygen | None | None | None |
 | Protist | Biology 2 | Methanogen and purple phototroph | Goop to breed; digestate to screen | Flotation cell | Goop and water to found; digestate and water to propagate | None | None | None | None |
-| Algae | Biology 2 | Protist and cyanobacteria | Carbon dioxide | Hydro plant | Carbon dioxide, aqueous ammonia, leach residue | Makes oxygen | Oil, sugar | Algae spore | None |
-| Grass | Botany 1 | Algae | Sand | Hydro plant | Carbon dioxide, aqueous ammonia, sand | Makes oxygen | Cellulose | Grass seed | Botany |
+| Algae | Biology 2 | Protist and cyanobacteria | Carbon dioxide | Hydro plant | Carbon dioxide, ammonia, leach residue | Makes oxygen | Oil, sugar | Algae spore | None |
+| Grass | Botany 1 | Algae | Sand | Hydro plant | Carbon dioxide, ammonia, sand | Makes oxygen | Cellulose | Grass seed | Botany |
 | Worm | Zoology 1 | Protist | Domesticated culture to breed; digestate to screen | Flotation cell | Digestate, sand, oxygen | Burns oxygen | Amino acids | Worm egg | Nematology |
-| Tree | Botany 2 | Grass | Stone | Hydro plant | Carbon dioxide, aqueous ammonia, digestate | Makes oxygen | Wood, wood chips | Tree seed | Dendrology |
+| Tree | Botany 2 | Grass | Stone | Hydro plant | Carbon dioxide, ammonia, digestate | Makes oxygen | Wood, wood chips | Tree seed | Dendrology |
 | Fish | Zoology 2 | Worm | Limestone | Flotation cell | Water, oxygen, algae, worm | Burns oxygen; returns tank water | Oil, amino acids | Fish egg | Ichthyology |
 | Arthropod | Zoology 3 | Worm | Wood chips | Hydro plant | Oxygen, grass, wood chips | Burns oxygen | Amino acids | Arthropod egg | Zoology |
 
@@ -393,13 +393,6 @@ Purple phototroph propagation runs on the same light as algae without making oxy
 | Line failure | A line spoils within one stock lifetime of its last fresh stock, so its origin keeps running beside propagation. A strain spoils into overgrowth strain, so a strain line left without enrichment becomes a contaminant |
 | Selected chemosynthetic strain | Strain Selection screens the sulfur oxidizer. Its fixation returns more goop than a tier 2 or 3 bioreactor burns, even with the screening and propagation that supply its strain, so Gleba fixation scales past tier 1. Enriched fixation does not |
 | Rolls | The engine rolls each result independently; a craft can give several results or none. No scripted pity counter |
-
-| Roll for lines not yet implemented | Draft chance per craft |
-|---|---|
-| Bred origin succeeds | 5% |
-| Screening succeeds | 10% |
-| Selected propagation drifts | 10% |
-| Bred origin, screening or selected propagation is contaminated | 2% |
 
 ### Contaminants
 
@@ -438,10 +431,10 @@ spoil effect.
 
 ### Research
 
-Each row gives the biology prerequisites, the main-tree gate and the complete pack
-bill per research unit. A newly listed pack becomes available when its research completes.
+Each row gives the biology prerequisites, the main-tree gate and the packs of each
+research unit. A newly listed pack becomes available when its research completes.
 
-| Research | Biology prerequisites | Main-tree gate | Draft units and packs | Unlocks |
+| Research | Biology prerequisites | Main-tree gate | Packs | Unlocks |
 |---|---|---|---|---|
 | Strain Isolation | Biochemistry 1 | None | Biochemistry + microbiology | Enrichment and propagation of the five strains; sterilization of contaminants; enriched chemosynthesis; aerobic sulfur oxidation; iron oxide biomineralization; sulfate reduction; purple phototroph goop; methanogenesis; a microbiology pack from one of each strain, which uses less machine time per pack than the assay |
 | Strain Selection | Strain Isolation | None | Microbiology | Screening of the sulfur oxidizer; selected chemosynthesis and propagation |
@@ -468,9 +461,9 @@ The second part replaces the existing Nauvis biology research with this branch.
 | Industrial chemistry | Experimental Chemistry opens local chemical science. Nanotechnology 1 supplies the machine for Biology 1. Organic Chemistry 6, the first research with both that machine and glycerol, unlocks the industrial molecule syntheses and the industrial biochemistry pack. Biochemistry 1 supplies the early culture routes. A Nauvis factory can synthesize nonliving feedstocks; living lines require a Gleba seed |
 | Physics | Gates Botany 2 and Zoology 2 |
 | Methane | Methanogenesis feeds ordinary organic chemistry on Gleba |
-| Bio-composites | Botany 1 and Composites 2 open an alternative carbon-composite recipe from local plant fibre and resin, with a boxed bulk recipe. Use biochemistry and physics packs in one ordinary lab. A cultivated crop can supply rocket-stage and cargo-bay materials; the standard Composites 2 recipe remains on the ordinary route |
+| Bio-composites | Design only. Botany 1 and Composites 2 open an alternative carbon-composite recipe from local plant fibre and resin, with a boxed bulk recipe. Use biochemistry and physics packs in one ordinary lab. A cultivated crop can supply rocket-stage and cargo-bay materials; the standard Composites 2 recipe remains on the ordinary route |
 | Fission | Keep Biochemistry 4 after Biochemistry 3 and Zoology 1; it unlocks protein processing. Keep Seawater Uranium Adsorption after Biochemistry 4, with its biochemistry, microbiology and nematology cost. Uranium Processing also needs Fluorine Chemistry. Gleba research opens the Nauvis adsorbent route; Nauvis makes the material locally from industrial feedstocks. Gleba uranium comes from sulfur-oxidizer leaching and iron-reducer precipitation. This is a required biology link for fission and an optional detour on the way to cargo |
-| Mission goal 11 | The iron reducer is the parent of the uranium-reducing culture |
+| Mission goal 11 | Design only. The iron reducer is the parent of the uranium-reducing culture |
 | Genetic archives | Genetic Archive 1 requires Gleba Radio Astronomy and Zoology 3. Genetic Archive 2 follows Archive 1 and Evolution 2. Use normal and astronomy packs in an ordinary lab. Astronomy unlocks the fast archive genome recipes. Single-planet astronomy on Gleba enables improved genome recipes; multiple recordings improve output after ships connect the array |
 | Ecology and evolution | Ecology 1 requires Biology 2 and Orbital Construction and costs biochemistry and microbiology. The first cargo delivery supplies algae for the Nauvis drone. Later deployment needs its contained organism and the preceding Nauvis deployment. Keep 25%, 50% and 75% Nauvis oxygen at Ecology 3, 5 and 6; at 100%, keep Air Separation 5 for industrial oxygen separation. Evolution 1 follows Ecology 3 and Archive 1. Contained production can advance a culture-production checkpoint; only deployment and oxygen progress on Nauvis advance its terraforming mission |
 | Process research | Process research keeps the biology prerequisites and the pack bill its inputs require. Biochemistry 2 processes algae after Biology 2; it also opens cellulose synthesis, engineered bacteria propagation on cellulose, the algae microbiology pack that propagated bacteria feed, and spore harvesting and disposal, which need Organic Chemistry 4 solvent and the third crusher of Mineral Processing 3. Biochemistry 3 adds plant processing after Biochemistry 2 and Botany 1, including grass seed harvesting in the third crusher and seeded grass cultivation on fertilizer. Biochemistry 4 adds worm and egg disposal in the third crusher and seeded worm cultivation on grass. Biochemistry 5 adds wood milling and tree seed harvesting in the third crusher, composting with worms, seeded tree cultivation and tree propagation on worked soil. Biochemistry 6 adds fish and egg disposal in the third crusher. Biochemistry 8 adds arthropod and egg disposal in the third crusher. Biochemistry 5–9 add processing for the established lines. Evolution 2–7 add a second selected grade to established lines after Evolution 1. Deployment, archive research and oxygen milestones stay outside the prerequisites of the first seven packs. Operations that need a later machine or another surface move to their application research, including deployment drones |
@@ -487,7 +480,7 @@ The second part replaces the existing Nauvis biology research with this branch.
 | Self-replication | Propagation alone ages out. Founding, the engineered origin, needs no wild culture and keeps a line running anywhere; on Gleba, enrichment and bred origins are cheaper. Engineered bacteria are the exception: a fluid carries no age and no contaminant, so bacteria propagation keeps the chassis of every progenitor running indefinitely from one seed |
 | Surface | No biology recipe has a surface condition. The life root is the only gate |
 | Before cargo | Biology runs only on Gleba |
-| After cargo | Imported dormant forms, progenitors, wild culture or engineered bacteria start biology anywhere. Spoilage makes stock, progenitor and genome imports recurring. Engineered bacteria never spoil and propagate from Biochemistry 2, so one import keeps the chassis; genomes still need fresh wild culture until Genetic Archive 1 sequences the bacteria genome from engineered bacteria. From then on a nutrient nanofabricator founds every line locally, and a planet needs Gleba only for its first bacteria |
+| After cargo | Imported dormant forms, progenitors, wild culture or engineered bacteria start biology anywhere. Spoilage makes stock, progenitor and genome imports recurring. Engineered bacteria never spoil and propagate from Biochemistry 2, so one import keeps the chassis; genomes still need fresh wild culture until Genetic Archive 1 sequences the bacteria genome from engineered bacteria. From then on a nanofabricator founds every line locally, and a planet needs Gleba only for its first bacteria |
 | Nauvis | Seeding and industrial biology: open cultivation, harvesting, fermentation, drones |
 
 ### Contained culture
@@ -525,7 +518,7 @@ cultivation. Contained lines grow the same organisms in Gleba modes with Gleba i
 | Dormant forms | Culture sludge | Slow; storage and export |
 | Contaminants | Themselves, with a spoil effect | Disposal is mandatory; see [Contaminants](#contaminants) |
 | Re-cultured strain | Fresh | `always_fresh` with `percent_spoiled = 0`, as antimatter recharge |
-| Exported genomes, progenitors, and uranium-reducing culture | Dead culture | Recurring shipments |
+| Exported genomes and progenitors; the design-only uranium-reducing culture | Culture sludge | Recurring shipments |
 | Biology packs | Never | Labs off Gleba do not depend on transit time |
 | Stockpiles | Averaged timers | Stack merging, as recordings and antimatter |
 
@@ -587,7 +580,7 @@ and their construction recipes in the check at Physics.
 
 ### From local labs to space logistics
 
-Start the campaign with only the probe and its prerequisite research. After
+Start the campaign with the probe, Nutrient Technology and their prerequisite research. After
 transfer, all new research units and checkpoint actions for this route take
 place on Gleba. Use the normal technology graph. Local production may use
 biology for fuel and materials while Nauvis keeps its ordinary industrial route.
@@ -595,7 +588,7 @@ biology for fuel and materials while Nauvis keeps its ordinary industrial route.
 | Research or action | Player result |
 |---|---|
 | Experimental Chemistry → Physics | Supply the first four packs, then add chemical science. Meet the ordinary industrial checkpoints. For the Lab 2 checkpoint place ten locally built Lab 2s. Count nutrient variants as the same building. |
-| Physics → Rocket Science 1 and Composites 2 | Supply all six ordinary packs in one lab. Rocket fuel is vehicle fuel: burn locally made rocket fuel in locally built cars for the fuel checkpoint, as on other planets. Supply carbon composite from the standard process or from Bio-composites. |
+| Physics → Rocket Science 1 and Composites 2 | Supply all six ordinary packs in one lab. Rocket fuel is vehicle fuel: burn locally made rocket fuel in locally built cars for the fuel checkpoint, as on other planets. Supply carbon composite from the standard process; Bio-composites are design only. |
 | Fuel checkpoint and Composites 2 → Rocket Science 2 | Make the default stage, silo, rocket and cargo landing pad on Gleba. The silo builds and launches rockets in its nutrient mode and, like the pneumatic silo, switches mode only between rockets. |
 | Rocket Science 2 → Orbital Construction | Build the starter pack, foundation, cargo bay, thruster and flight equipment on Gleba. Have Gleba robots fill a platform request through the nutrient silo. Load local propellant for both legs. Fly to Nauvis, deliver a Gleba product, then return to Gleba. |
 
@@ -684,8 +677,8 @@ and correlates astronomy packs once it joins the array.
 | Flow | Content | Driver |
 |---|---|---|
 | Gleba to Nauvis | Wild culture, genomes, and progenitors | Starts Nauvis seeding and industrial biology; spoilage makes it recurring |
-| Gleba to Nauvis | Uranium-reducing culture | Mission goal 11, as [biomineralization](SPACE_AGE_BRAINSTORM.md#mission-goal-11-biomineralization) |
-| Gleba to Nauvis | Yellowcake | Bulk fission supply, as bacterial leaching |
+| Gleba to Nauvis | Uranium-reducing culture, design only | Mission goal 11, as [biomineralization](SPACE_AGE_BRAINSTORM.md#mission-goal-11-biomineralization) |
+| Gleba to Nauvis | Yellowcake, design only | Bulk fission supply, as bacterial leaching |
 | Gleba to Vulcanus | Demolisher feed | [Post-cargo demolisher concept](PLANET_VULCANUS.md#post-cargo-demolisher-concept) |
 | Fulgora to Gleba | Organics | Carbon for late biology packs: Fulgora is carbon-rich and metal-poor, Gleba the reverse |
 | Fulgora to Gleba | Copper | Sole primary source |
