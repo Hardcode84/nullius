@@ -1116,7 +1116,8 @@ extend_biology_prototypes({
 	  order = "nullius-bc",
     energy_required = 30,
     ingredients = {
-      {type="item", name="nullius-bacteria-genome", amount=1},
+      {type="item", name="nullius-protist-genome", amount=1},
+      {type="item", name="nullius-cyanobacteria-genome", amount=1},
       {type="fluid", name="nullius-nucleotides", amount=16, fluidbox_index=1},
       {type="item", name="nullius-climatology-pack", amount=15},
       {type="item", name="nullius-astronomy-pack", amount=1}
