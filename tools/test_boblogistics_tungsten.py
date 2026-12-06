@@ -5,8 +5,7 @@ import json
 from pathlib import Path
 
 from patch_boblogistics_tungsten import patch_archive
-from run_factorio_tests import find_archive
-from test_vulcanus_processing_compatibility import command
+from run_factorio_tests import find_archive, run_factorio_command
 import run_directories
 
 
@@ -64,7 +63,7 @@ for _, name in ipairs({"bob-robot-tool-logistic-4", "bob-repair-pack-5"}) do
   assert(found == (expected ~= nil), name .. ": tungsten ingredient")
 end
 ''')
-        command(run, engine, ["--dump-data"], "dump")
+        run_factorio_command(run, engine, ["--dump-data"], "dump")
         log = (run / "dump.log").read_text()
         assert "Prerequisite technology" not in log, log[-4000:]
         print(f"PASS {case}: both prerequisites and recipe ingredients; {run}", flush=True)

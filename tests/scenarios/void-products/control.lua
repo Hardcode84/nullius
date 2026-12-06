@@ -11,7 +11,6 @@
 --   fluid consumed, no output items, and no output slot on the shipped machines
 local cases = require("__nullius-star__/scenarios/void-products/fixture")
 local fluid_api = require("__nullius-star__/scenarios/fluid-api")
-local modern = require("__nullius-star__/factorio-version").is_2_1
 local SHIPPED = {
   {entity="nullius-chimney-1", recipe="nullius-void-air"},
   {entity="nullius-outfall-1", recipe="nullius-void-water"},
@@ -31,7 +30,7 @@ script.on_nth_tick(1, function()
   storage.rows = {}
   for i, case in ipairs(cases) do
     local recipe = prototypes.recipe[case.name]
-    local categories=modern and recipe.categories or {recipe.category}
+    local categories=recipe.categories
     check(#categories==1 and categories[1]==case.category,case.name .. " exact category")
     check(recipe.energy == case.seconds, case.name .. " craft time")
     check(#recipe.ingredients == 1 and recipe.ingredients[1].name == case.fluid

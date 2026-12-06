@@ -1,15 +1,8 @@
-local modern = require("factorio-version").is_2_1
-
 local function extend_mod_prototypes(prototypes)
   for _, prototype in ipairs(prototypes) do
     if prototype.type == "recipe" then
-      if modern then
-        prototype.show_amount_in_title = nil
-        prototype.always_show_products = nil
-      elseif prototype.categories then
-        prototype.category = prototype.categories[1]
-        prototype.categories = nil
-      end
+      prototype.show_amount_in_title = nil
+      prototype.always_show_products = nil
     end
   end
   data:extend(prototypes)
@@ -4529,12 +4522,6 @@ if mods["Mini_Trains"] then
       prerequisites = {"nullius-personal-transportation-1", "nullius-checkpoint-freight-transportation"}
     }
   })
-
-  -- 2.1 uses the native pump arm reach for both wagon sizes.
-  if not modern then
-    data.raw["pump"]["nullius-pump-1"].fluid_wagon_connector_alignment_tolerance = 20.0 / 32.0
-    data.raw["pump"]["nullius-pump-2"].fluid_wagon_connector_alignment_tolerance = 20.0 / 32.0
-  end
 end
 
 if mods["fcpu"] then

@@ -23,10 +23,8 @@ else:
 
 
 def check_upgrade(candidate: Path, factorio: Path, dependencies: Path, timeout: int,
-                  previous_version: str = "0.0.1", previous_factorio: Path | None = None,
-                  previous_dependencies: Path | None = None) -> dict:
+                  previous_version: str, previous_factorio: Path | None = None) -> dict:
     previous_factorio = (previous_factorio or factorio).expanduser().resolve()
-    previous_dependencies = (previous_dependencies or dependencies).expanduser().resolve()
     fixture = REPOSITORY / "tests/upgrades" / previous_version
     if not fixture.is_dir():
         raise ValueError(f"No upgrade fixture for {previous_version}")
@@ -51,7 +49,7 @@ def check_upgrade(candidate: Path, factorio: Path, dependencies: Path, timeout: 
         quality_required = any(dependency.split()[0] == "quality" for dependency in
                                previous_info["dependencies"] + space_age_info["dependencies"])
         mods = origin / "mods"
-        prepare_release_mods(mods, previous_dependencies, candidate, historical_quality=quality_required)
+        prepare_release_mods(mods, dependencies, candidate, historical_quality=quality_required)
         (mods / candidate.name).unlink()
         target_mods = target / "mods"
         prepare_release_mods(target_mods, dependencies, candidate)
@@ -119,11 +117,10 @@ if __name__ == "__main__":
     parser.add_argument("candidate", type=Path)
     parser.add_argument("--factorio", type=Path, default=default_factorio())
     parser.add_argument("--dependencies", type=Path, default=default_dependency_mods())
-    parser.add_argument("--from-version", default="0.0.1")
+    parser.add_argument("--from-version", required=True)
     parser.add_argument("--previous-factorio", type=Path)
-    parser.add_argument("--previous-dependencies", type=Path)
     parser.add_argument("--timeout", type=int, default=300)
     args = parser.parse_args()
     print(json.dumps(check_upgrade(args.candidate.resolve(), args.factorio.resolve(),
                                    args.dependencies.resolve(), args.timeout, args.from_version,
-                                   args.previous_factorio, args.previous_dependencies), indent=2))
+                                   args.previous_factorio), indent=2))

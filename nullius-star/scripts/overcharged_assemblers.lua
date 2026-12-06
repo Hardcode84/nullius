@@ -1,5 +1,4 @@
 local assemblers = {}
-local modern = require("factorio-version").is_2_1
 local specs = require("shared.overcharged-assemblers")
 local by_base, by_variant = {}, {}
 for _, spec in ipairs(specs) do
@@ -16,8 +15,7 @@ end
 
 local function accepts_recipe(prototype, recipe)
   if not recipe then return true end
-  if not modern and prototype.crafting_categories[recipe.category] then return true end
-  for _, category in pairs(modern and recipe.categories or recipe.additional_categories or {}) do
+  for _, category in pairs(recipe.categories) do
     if prototype.crafting_categories[category] then return true end
   end
   return false

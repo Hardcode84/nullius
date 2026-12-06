@@ -1,6 +1,5 @@
 -- Cold data-stage path: slurry separation and selective mineral recovery.
-local modern = require("factorio-version").is_2_1
-local probability = modern and "independent_probability" or "probability"
+local probability = "independent_probability"
 local unlocks = {}
 data:extend({{
   type="technology",name="nullius-primitive-filtration",
@@ -21,7 +20,7 @@ local function add(name, category, seconds, ingredients, results, icon, boxed)
     enabled=false, energy_required=seconds, ingredients=ingredients, results=results,
     allow_productivity=false, no_productivity=true,
   }
-  if modern then recipe.categories={category} else recipe.category=category end
+  recipe.categories={category}
   data:extend({recipe})
   if not boxed then
     unlocks[#unlocks+1]={type="unlock-recipe",recipe=recipe.name}

@@ -168,16 +168,14 @@ local fixtures = {
     },
   },
 }
-if string.match(mods.base, "^2%.1%.") then
-  for _, prototype in ipairs(fixtures) do
-    if prototype.type == "recipe" then
-      prototype.categories = {prototype.category}
-      for _, category_name in ipairs(prototype.additional_categories or {}) do
-        prototype.categories[#prototype.categories + 1] = category_name
-      end
-      prototype.category = nil
-      prototype.additional_categories = nil
+for _, prototype in ipairs(fixtures) do
+  if prototype.type == "recipe" then
+    prototype.categories = {prototype.category}
+    for _, category_name in ipairs(prototype.additional_categories or {}) do
+      prototype.categories[#prototype.categories + 1] = category_name
     end
+    prototype.category = nil
+    prototype.additional_categories = nil
   end
 end
 data:extend(fixtures)

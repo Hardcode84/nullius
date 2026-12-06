@@ -1,4 +1,4 @@
-local crafting_input = require("__nullius-star__/scenarios/inventory-api").crafting_input
+local crafting_input = defines.inventory.crafter_input
 local fluids = require("__nullius-star__/scenarios/fluid-api")
 return function(CASE, fixture)
 local failures = {}

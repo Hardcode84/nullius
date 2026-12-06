@@ -42,15 +42,6 @@ RecipeMap = dict[str, Recipe]
 
 AUDIT_CONTROL = r'''
 local RESULT = "recipe-ui-audit.json"
-local modern = string.match(script.active_mods.base, "^2%.1%.") ~= nil
-local function categories_of(recipe)
-  if modern then return recipe.categories end
-  local categories = {recipe.category}
-  for _, name in pairs(recipe.additional_categories or {}) do
-    categories[#categories + 1] = name
-  end
-  return categories
-end
 
 local function product_list(recipe)
   local result = {}
@@ -92,7 +83,7 @@ script.on_nth_tick(1, function()
       group = recipe.group.name,
       subgroup = recipe.subgroup.name,
       order = recipe.order,
-      categories = categories_of(recipe),
+      categories = recipe.categories,
       products = product_list(recipe),
       main_product = recipe.main_product and recipe.main_product.name or nil,
       enabled = recipe.enabled,
@@ -177,7 +168,7 @@ def read_mod_name(mod_directory: Path) -> str:
     return name
 
 
-def write_audit_support(mods: Path, subject_mod: str, factorio_version: str = "2.0") -> None:
+def write_audit_support(mods: Path, subject_mod: str, factorio_version: str) -> None:
     supported_factorio_version(factorio_version)
     support = mods / AUDIT_MOD_NAME
     scenario = support / "scenarios" / "audit"

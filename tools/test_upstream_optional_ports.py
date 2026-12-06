@@ -3,8 +3,7 @@
 import argparse
 from pathlib import Path
 
-from run_factorio_tests import default_dependency_mods, prepare_mods
-from test_vulcanus_processing_compatibility import ROOT, command
+from run_factorio_tests import REPOSITORY as ROOT, default_dependency_mods, prepare_mods, run_factorio_command
 import run_directories
 
 
@@ -27,7 +26,7 @@ def run(engine, dependencies):
     source = final.read_text()
     final.unlink()
     final.write_text(source + '\nrequire("optional-port-fixture")\n')
-    command(work, engine, ["--dump-data", "--check-unused-prototype-data"], "dump")
+    run_factorio_command(work, engine, ["--dump-data", "--check-unused-prototype-data"], "dump")
     print(f"PASS optional-port contracts; {work}", flush=True)
 
 

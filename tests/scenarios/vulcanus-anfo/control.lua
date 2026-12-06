@@ -1,4 +1,4 @@
-local crafting_input = require("__nullius-star__/scenarios/inventory-api").crafting_input
+local crafting_input = defines.inventory.crafter_input
 -- given: one batch of each recipe's ingredients and 5000 fuel gas per plant.
 -- place: two tier-1 pneumatic chemical plants on Vulcanus.
 -- connect: three input pipes and one wastewater pipe per plant; delay SO2 to tick 600.

@@ -28,7 +28,6 @@ from run_factorio_tests import (
 
 from factorio_schema import (recipe_categories, deterministic_product, expected_amount, possible_product,
                              product_amount_bounds, product_text)
-from factorio_package import workspace_target
 if __package__:
     from . import run_directories
 else:
@@ -149,8 +148,7 @@ def dump_resolved_data(args: argparse.Namespace) -> tuple[Prototype, Path | None
         subject = args.mod_under_test.expanduser().resolve()
         # Test-support machines run gameplay recipe categories without surface
         # conditions; resolved data must be the shipped prototypes only.
-        prepare_mods(run_mods, dependency_mods, subject, workspace_target(factorio, subject),
-                     test_support=False)
+        prepare_mods(run_mods, dependency_mods, subject, test_support=False)
         log_path = run_directory / "dump.log"
         completed = run_factorio(
             [

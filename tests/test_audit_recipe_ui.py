@@ -29,8 +29,7 @@ def recipe(
         "group": group,
         "subgroup": subgroup,
         "order": order,
-        "category": category,
-        "additional_categories": [],
+        "categories": [category],
         "products": [{"name": product, "type": "item"} for product in products],
         "main_product": products[0] if len(products) == 1 else None,
         "enabled": False,
@@ -41,12 +40,10 @@ def recipe(
 
 
 class AuditRecipeUiTest(unittest.TestCase):
-    def test_compare_and_render_old_and_new_category_schemas(self):
+    def test_compare_and_render_alternative_categories(self):
         old = recipe("nullius-old", products=("resin",))
-        old["additional_categories"] = ["advanced-chemistry"]
+        old["categories"] = ["chemistry", "advanced-chemistry"]
         new = recipe("nullius-new", products=("resin",))
-        del new["category"]
-        del new["additional_categories"]
         new["categories"] = ["chemistry", "advanced-chemistry"]
         report = compare_recipe_sets({"nullius-old": old}, {"nullius-old": old, "nullius-new": new})
         added = report["added_recipes"][0]

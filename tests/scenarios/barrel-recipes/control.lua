@@ -5,7 +5,6 @@
 -- expect: exact round-trip amounts, one returned barrel, unchanged restrictions
 local cases=require("__nullius-star__/scenarios/barrel-recipes/fixture")
 local fluid_api=require("__nullius-star__/scenarios/fluid-api")
-local modern=require("__nullius-star__/factorio-version").is_2_1
 local function check(ok,message)
   storage.assertions=storage.assertions+1
   assert(ok,message)
@@ -42,7 +41,7 @@ script.on_nth_tick(1,function()
     for _,kind in ipairs({"barrel","unbarrel"}) do
       local name=kind=="barrel" and barrel or "empty-"..barrel
       local recipe=prototypes.recipe[name]
-      local categories=modern and recipe.categories or {recipe.category}
+      local categories=recipe.categories
       check(#categories==1 and categories[1]=="nullius-"..kind,name.." exclusive category")
       check(recipe.energy==case.seconds,name.." duration")
       check(game.forces.player.recipes[name].enabled==case.enabled,name.." enabled")

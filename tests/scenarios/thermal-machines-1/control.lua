@@ -1,4 +1,4 @@
-local crafting_input = require("__nullius-star__/scenarios/inventory-api").crafting_input
+local crafting_input = defines.inventory.crafter_input
 local CASE = "thermal-machines-1"
 local RESULT = "factorio-tests/" .. CASE .. ".json"
 local TECHNOLOGY = "nullius-pneumatic-technology"

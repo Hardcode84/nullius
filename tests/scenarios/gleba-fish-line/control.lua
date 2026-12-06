@@ -16,7 +16,6 @@
 -- reached the sinks and crafts per machine; each machine records its sampled statuses.
 local research = require("__nullius-star__/scripts/research")
 local fluid_api = require("__nullius-star__/scenarios/fluid-api")
-local inventory_api = require("__nullius-star__/scenarios/inventory-api")
 
 local CASE = "gleba-fish-line"
 local GOOP, DIGESTATE = "nullius-nutrient-goop", "nullius-digestate"
@@ -140,7 +139,7 @@ local function build(kind, cx)
   for _, fluid in ipairs(kind.fluids.in_) do infinity_pipe(machine, fluid, "input") end
   for _, fluid in ipairs(kind.fluids.out) do infinity_pipe(machine, fluid, "output") end
   if kind.seed then
-    local input = machine.get_inventory(inventory_api.crafting_input)
+    local input = machine.get_inventory(defines.inventory.crafter_input)
     check(input.insert{name = kind.seed, count = SEED} == SEED, machine.name .. " refused seed " .. kind.seed)
   end
   return machine, east
@@ -221,7 +220,7 @@ local function census()
     elseif e.type == "inserter" then
       add(result, e.held_stack)
     elseif e.type == "assembling-machine" then
-      add_inventory(result, e.get_inventory(inventory_api.crafting_input))
+      add_inventory(result, e.get_inventory(defines.inventory.crafter_input))
       add_inventory(result, e.get_output_inventory())
     elseif e.type == "container" then
       add_inventory(result, e.get_inventory(defines.inventory.chest))

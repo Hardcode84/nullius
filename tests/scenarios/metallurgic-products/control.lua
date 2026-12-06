@@ -5,7 +5,7 @@
 -- act: select industrial metallurgic science and insert both batches
 -- run: 200 ticks
 -- expect: 20 science packs; two to four barrels; no remaining input
-local probability = require("__nullius-star__/factorio-version").is_2_1 and "independent_probability" or "probability"
+local probability = "independent_probability"
 local inputs = { ["nullius-molten-iron-bloom"]=2, ["nullius-molten-aluminum-bloom"]=2,
   ["nullius-crucible"]=1, ["nullius-chlorine-barrel"]=1, ["nullius-sulfur-dioxide-barrel"]=1 }
 local assertions = 0

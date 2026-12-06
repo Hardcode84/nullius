@@ -5,14 +5,13 @@
 -- run: 180 ticks
 -- expect: exact round trips, categories, amounts, durations, and box capacities
 local boundary_cases=require("__nullius-star__/scenarios/boxing-recipes/fixture")
-local modern=require("__nullius-star__/factorio-version").is_2_1
 local assertions=0
 local function check(ok,message)
   assertions=assertions+1
   assert(ok,message)
 end
 local function check_recipe(recipe,input,amount,output,count,seconds)
-  local categories=modern and recipe.categories or {recipe.category}
+  local categories=recipe.categories
   check(#categories==1 and categories[1]=="packaging",recipe.name.." category")
   check(math.abs(recipe.energy-seconds)<0.000001,recipe.name.." duration")
   check(#recipe.ingredients==1 and recipe.ingredients[1].name==input

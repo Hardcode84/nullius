@@ -31,23 +31,14 @@ end
 
 -- Cold path: preserve indexed fluid stores across entity replacement.
 local fluid_count, read_fluid, write_fluid, fluid_prototypes
-if require("factorio-version").is_2_1 then
-  fluid_count = function(entity) return entity.fluids_count end
-  read_fluid = function(entity, index) return entity.get_fluid(index) end
-  write_fluid = function(entity, index, fluid)
-    if fluid then entity.set_fluid(index, fluid) else entity.clear_fluid(index) end
-  end
-  fluid_prototypes = function(entity, index)
-    local prototype = entity.get_fluid_box_prototype(index)
-    return prototype.object_name and {prototype} or prototype
-  end
-else
-  fluid_count = function(entity) return #entity.fluidbox end
-  read_fluid = function(entity, index) return entity.fluidbox[index] end
-  write_fluid = function(entity, index, fluid) entity.fluidbox[index] = fluid end
-  fluid_prototypes = function(entity, index)
-    return {entity.fluidbox.get_prototype(index)}
-  end
+fluid_count = function(entity) return entity.fluids_count end
+read_fluid = function(entity, index) return entity.get_fluid(index) end
+write_fluid = function(entity, index, fluid)
+  if fluid then entity.set_fluid(index, fluid) else entity.clear_fluid(index) end
+end
+fluid_prototypes = function(entity, index)
+  local prototype = entity.get_fluid_box_prototype(index)
+  return prototype.object_name and {prototype} or prototype
 end
 
 function save_fluid_contents(entity)
@@ -103,7 +94,7 @@ function replace_fluid_entity(entity, newname, force, dir)
     local source_fuel = entity.prototype.fluid_energy_source_prototype ~= nil
     local target_fuel = prototypes.entity[newname].fluid_energy_source_prototype ~= nil
     if source_fuel ~= target_fuel then
-      -- Fuel occupies a separate runtime slot (first in 2.1). Recipe and fuel
+      -- Fuel occupies a separate runtime slot (the first). Recipe and fuel
       -- prototypes can both have index 1. Map recipe stores by their prototype,
       -- not their runtime slot. Removing the engine releases its residual fuel.
       recipe_fluids = {}

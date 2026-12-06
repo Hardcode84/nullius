@@ -4,7 +4,6 @@
 -- fluid box holds at least one batch; refill tops it up to what the unstarted batches still
 -- need. A breeding case also names its bred strain and the input it ages.
 local fluid_api = require("__nullius-star__/scenarios/fluid-api")
-local inventory_api = require("__nullius-star__/scenarios/inventory-api")
 
 local batches = {}
 local GOOP = "nullius-nutrient-goop"
@@ -76,7 +75,7 @@ function batches.refill(check, case, machine)
   local fuel_missing = fuel_need - fuel.get_item_count(GOOP)
   if fuel_missing > 0 then fuel.insert{name = GOOP, count = fuel_missing} end
   check(fuel.get_item_count(GOOP) >= math.min(fuel_need, batch_fuel(machine, 1)), machine.name .. " refused its goop")
-  local input = machine.get_inventory(inventory_api.crafting_input)
+  local input = machine.get_inventory(defines.inventory.crafter_input)
   for name, count in pairs(case.items) do
     local need = (crafts - started) * count
     local missing = need - input.get_item_count(name)
@@ -89,7 +88,7 @@ end
 
 -- Sets a breeding case's aged input to the declared spoilage.
 function batches.age_input(check, case, machine, spoiled)
-  local stack = machine.get_inventory(inventory_api.crafting_input).find_item_stack(case.breed.aged)
+  local stack = machine.get_inventory(defines.inventory.crafter_input).find_item_stack(case.breed.aged)
   check(stack ~= nil, case.recipe .. " has no " .. case.breed.aged .. " to age")
   if stack then stack.spoil_percent = spoiled end
 end

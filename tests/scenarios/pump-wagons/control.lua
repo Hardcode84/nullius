@@ -52,8 +52,7 @@ script.on_nth_tick(600,function(event)
     local contents=assert(fluid_api.segment_contents(row.pipe,1),"pipe segment exists")
     local water=contents.water or 0
     local wagon=row.wagon.get_fluid_count("water")
-    local flexible = script.active_mods.base:match("^2%.1%.") or script.active_mods.Mini_Trains
-    local connected = row.offset == 0 or (flexible and row.offset < 1)
+    local connected = row.offset < 1
     local expected_wagon = (connected and row.mode == 0 or not connected and row.mode == 1) and 100 or 0
     check(math.abs(wagon-expected_wagon)<0.0001,row.label.." wagon: "..wagon)
     local pump_water = row.pump.get_fluid_count("water")

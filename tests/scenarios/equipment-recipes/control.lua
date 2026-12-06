@@ -6,7 +6,6 @@
 -- expect: exact contracts, one complete recipe batch each, and no input left
 local cases=require("__nullius-star__/scenarios/equipment-recipes/fixture")
 local fluid_api=require("__nullius-star__/scenarios/fluid-api")
-local modern=require("__nullius-star__/factorio-version").is_2_1
 local renamed={
   ["nullius-repair-pack"]="repair-pack",
 }
@@ -38,7 +37,7 @@ script.on_nth_tick(1,function()
       name=renamed[name]
     end
     local recipe=prototypes.recipe[name]
-    local categories=modern and recipe.categories or {recipe.category}
+    local categories=recipe.categories
     check(#categories==1 and categories[1]==case.category,case.name.." category")
     check(recipe.energy==case.seconds,case.name.." duration")
     parts(recipe.ingredients,case.ingredients,case.name.." ingredients")

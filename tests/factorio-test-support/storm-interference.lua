@@ -14,7 +14,6 @@ local property = {
 local bolt = table.deepcopy(data.raw.lightning.lightning)
 bolt.name = "factorio-test-storm-lightning"
 bolt.localised_name = "Storm interference experiment strike"
--- 2.1 changed lightning damage from a number to DamagePrototype.
 bolt.damage = {amount = 0, type = "electric"}
 bolt.strike_effect = nil
 bolt.attractor_hit_effect = nil

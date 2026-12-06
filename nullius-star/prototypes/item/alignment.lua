@@ -1,5 +1,3 @@
-local modern = require("factorio-version").is_2_1
-
 local sounds = require ("__base__/prototypes/entity/sounds")
 
 if (settings.startup["nullius-alignment"].value) then
@@ -425,12 +423,6 @@ local recipes = {
 		}
   }
 }
-if not modern then
-  for _, recipe in ipairs(recipes) do
-    recipe.category = recipe.categories[1]
-    recipe.categories = nil
-  end
-end
 data:extend(recipes)
 
 

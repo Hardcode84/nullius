@@ -23,8 +23,8 @@
 
 - Target Factorio 2.1 only; the minimum version is the `base` dependency in
   `nullius-star/info.json`. Do not repeat exact engine versions in documents.
-- Build release packages and validate new changes on 2.1. Do not add 2.0 compatibility.
-- Retain older-engine fixtures only for historical comparisons and prior-release upgrades.
+- Build release packages and validate new changes on 2.1. Do not add support for
+  older engines.
 
 Save compatibility applies between releases. Compare changes with the last released
 version before adding a migration or an upgrade test.

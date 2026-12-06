@@ -1,5 +1,3 @@
-local modern = require("factorio-version").is_2_1
-
 local BASEENTITY = "__base__/graphics/entity/"
 
 data:extend({
@@ -20,8 +18,7 @@ data:extend({
     result_inventory_size = 0,
     crafting_speed = 1,
     source_inventory_size = 0,
-    forced_symmetry = not modern and "horizontal" or nil,
-    use_mirroring = modern or nil,
+    use_mirroring = true,
     resistances = {
       { type = "impact", decrease = 100, percent = 90 },
       { type = "fire", percent = 75 }
@@ -304,8 +301,7 @@ data:extend({
     result_inventory_size = 0,
     crafting_speed = 5,
     source_inventory_size = 0,
-    forced_symmetry = not modern and "horizontal" or nil,
-    use_mirroring = modern or nil,
+    use_mirroring = true,
     resistances = {
       { type = "impact", decrease = 100, percent = 90 },
       { type = "fire", percent = 75 }

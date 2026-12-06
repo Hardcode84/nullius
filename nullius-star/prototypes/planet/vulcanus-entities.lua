@@ -1,15 +1,6 @@
 local hide_connections = require("prototypes.entity.hide-fluid-connections")
-local modern = require("factorio-version").is_2_1
 
 local function extend_vulcanus_entities(prototypes)
-  if not modern then
-    for _, prototype in ipairs(prototypes) do
-      if prototype.type == "recipe" then
-        prototype.category = prototype.categories[1]
-        prototype.categories = nil
-      end
-    end
-  end
   data:extend(prototypes)
 end
 

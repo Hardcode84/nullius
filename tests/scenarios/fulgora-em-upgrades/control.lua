@@ -6,7 +6,7 @@
 -- run: 10000 ticks.
 -- expect: surface, tier and size gates; exact productivity yields; lossless packing.
 local specs=require("__nullius-star__/shared/overcharged-assemblers")
-local input=require("__nullius-star__/scenarios/inventory-api").crafting_input
+local input=defines.inventory.crafter_input
 local pack="nullius-electromagnetic-pack"
 local box="nullius-box-electromagnetic-pack"
 local recipes={"nullius-electromagnetic-pack-improved","nullius-boxed-electromagnetic-pack"}

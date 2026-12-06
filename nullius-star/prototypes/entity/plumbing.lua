@@ -3,9 +3,6 @@ local ICONPATH = "__nullius-star__/graphics/icons/"
 local ENTICONPATH = "__nullius-star__/graphics/icons/entity/"
 local ENTITYPATH = "__nullius-star__/graphics/entity/"
 local BASEENTITY = "__base__/graphics/entity/"
-local modern = require("factorio-version").is_2_1
-local wagon_connector_graphics = modern
-  and "wagon_connection_graphics" or "fluid_wagon_connector_graphics"
 
 require("pipe_graphics")
 collision_mask_util = require("collision-mask-util")
@@ -1070,24 +1067,22 @@ data:extend({
   }
 })
 
--- Correct the 2.1 shadow sheet before the legacy wells copy these graphics.
+-- Correct the base pumpjack shadow sheet before the legacy wells copy these graphics.
 local pumpjack_shadow = require("prototypes.entity.pumpjack-shadow")
-if require("factorio-version").is_2_1 then
-  for tier=1,2 do
-    local animation = data.raw["assembling-machine"]["nullius-well-" .. tier].graphics_set.animation
-    for i,direction in ipairs({"north", "east", "south", "west"}) do
-      local shadow = animation[direction].layers[2]
-      shadow.width = 261
-      shadow.height = 273
-      shadow.x = (i-1) * 261
-      shadow.shift = util.by_pixel(-2, -5)
-      local layers = animation[direction].layers
-      if direction == "east" or direction == "west" then
-        layers[1].filename = BASEENTITY .. "pumpjack/pumpjack-base-flipped.png"
-        shadow.filename = BASEENTITY .. "pumpjack/pumpjack-base-flipped-shadow.png"
-      end
-      layers[4] = pumpjack_shadow(layers[3], layers[4])
+for tier=1,2 do
+  local animation = data.raw["assembling-machine"]["nullius-well-" .. tier].graphics_set.animation
+  for i,direction in ipairs({"north", "east", "south", "west"}) do
+    local shadow = animation[direction].layers[2]
+    shadow.width = 261
+    shadow.height = 273
+    shadow.x = (i-1) * 261
+    shadow.shift = util.by_pixel(-2, -5)
+    local layers = animation[direction].layers
+    if direction == "east" or direction == "west" then
+      layers[1].filename = BASEENTITY .. "pumpjack/pumpjack-base-flipped.png"
+      shadow.filename = BASEENTITY .. "pumpjack/pumpjack-base-flipped-shadow.png"
     end
+    layers[4] = pumpjack_shadow(layers[3], layers[4])
   end
 end
 
@@ -3025,10 +3020,8 @@ data:extend({
     impact_category = data.raw.pump["pump"].impact_category,
     open_sound = data.raw.pump["pump"].open_sound,
     close_sound = data.raw.pump["pump"].close_sound,
-    fluid_wagon_connector_frame_count = not modern and 35 or nil,
-    fluid_wagon_connector_alignment_tolerance = not modern and 2.0 / 32.0 or nil,
-    fluid_wagon_tank_valve_max_distance = modern and data.raw.pump.pump.fluid_wagon_tank_valve_max_distance or nil,
-    [wagon_connector_graphics] = data.raw.pump["pump"][wagon_connector_graphics],
+    fluid_wagon_tank_valve_max_distance = data.raw.pump.pump.fluid_wagon_tank_valve_max_distance,
+    wagon_connection_graphics = data.raw.pump["pump"].wagon_connection_graphics,
     fluid_animation = data.raw.pump["pump"].fluid_animation,
     glass_pictures = data.raw.pump["pump"].glass_pictures,
     circuit_connector = circuit_connector_definitions["pump"],
@@ -3216,10 +3209,8 @@ data:extend({
     impact_category = data.raw.pump["pump"].impact_category,
     open_sound = data.raw.pump["pump"].open_sound,
     close_sound = data.raw.pump["pump"].close_sound,
-    fluid_wagon_connector_frame_count = not modern and 35 or nil,
-    fluid_wagon_connector_alignment_tolerance = not modern and 2.0 / 32.0 or nil,
-    fluid_wagon_tank_valve_max_distance = modern and data.raw.pump.pump.fluid_wagon_tank_valve_max_distance or nil,
-    [wagon_connector_graphics] = data.raw.pump["pump"][wagon_connector_graphics],
+    fluid_wagon_tank_valve_max_distance = data.raw.pump.pump.fluid_wagon_tank_valve_max_distance,
+    wagon_connection_graphics = data.raw.pump["pump"].wagon_connection_graphics,
     fluid_animation = data.raw.pump["pump"].fluid_animation,
     glass_pictures = data.raw.pump["pump"].glass_pictures,
     circuit_connector = circuit_connector_definitions["pump"],
@@ -3401,10 +3392,8 @@ data:extend({
     impact_category = data.raw.pump["pump"].impact_category,
     open_sound = data.raw.pump["pump"].open_sound,
     close_sound = data.raw.pump["pump"].close_sound,
-    fluid_wagon_connector_frame_count = not modern and 35 or nil,
-    fluid_wagon_connector_alignment_tolerance = not modern and 2.0 / 32.0 or nil,
-    fluid_wagon_tank_valve_max_distance = modern and data.raw.pump.pump.fluid_wagon_tank_valve_max_distance or nil,
-    [wagon_connector_graphics] = data.raw.pump["pump"][wagon_connector_graphics],
+    fluid_wagon_tank_valve_max_distance = data.raw.pump.pump.fluid_wagon_tank_valve_max_distance,
+    wagon_connection_graphics = data.raw.pump["pump"].wagon_connection_graphics,
     fluid_animation = data.raw.pump["pump"].fluid_animation,
     glass_pictures = data.raw.pump["pump"].glass_pictures,
     circuit_connector = circuit_connector_definitions["pump"],
@@ -3584,10 +3573,8 @@ data:extend({
     impact_category = data.raw.pump["pump"].impact_category,
     open_sound = data.raw.pump["pump"].open_sound,
     close_sound = data.raw.pump["pump"].close_sound,
-    fluid_wagon_connector_frame_count = not modern and 35 or nil,
-    fluid_wagon_connector_alignment_tolerance = not modern and 2.0 / 32.0 or nil,
-    fluid_wagon_tank_valve_max_distance = modern and data.raw.pump.pump.fluid_wagon_tank_valve_max_distance or nil,
-    [wagon_connector_graphics] = data.raw.pump["pump"][wagon_connector_graphics],
+    fluid_wagon_tank_valve_max_distance = data.raw.pump.pump.fluid_wagon_tank_valve_max_distance,
+    wagon_connection_graphics = data.raw.pump["pump"].wagon_connection_graphics,
     fluid_animation = data.raw.pump["pump"].fluid_animation,
     glass_pictures = data.raw.pump["pump"].glass_pictures,
     circuit_connector = circuit_connector_definitions["pump"],
@@ -3768,10 +3755,8 @@ data:extend({
     impact_category = data.raw.pump["pump"].impact_category,
     open_sound = data.raw.pump["pump"].open_sound,
     close_sound = data.raw.pump["pump"].close_sound,
-    fluid_wagon_connector_frame_count = not modern and 35 or nil,
-    fluid_wagon_connector_alignment_tolerance = not modern and 2.0 / 32.0 or nil,
-    fluid_wagon_tank_valve_max_distance = modern and data.raw.pump.pump.fluid_wagon_tank_valve_max_distance or nil,
-    [wagon_connector_graphics] = data.raw.pump["pump"][wagon_connector_graphics],
+    fluid_wagon_tank_valve_max_distance = data.raw.pump.pump.fluid_wagon_tank_valve_max_distance,
+    wagon_connection_graphics = data.raw.pump["pump"].wagon_connection_graphics,
     fluid_animation = data.raw.pump["pump"].fluid_animation,
     glass_pictures = data.raw.pump["pump"].glass_pictures,
     circuit_connector = circuit_connector_definitions["pump"],

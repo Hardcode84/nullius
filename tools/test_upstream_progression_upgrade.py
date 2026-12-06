@@ -11,7 +11,6 @@ import io
 import tarfile
 from run_factorio_tests import (MOD_UNDER_TEST, REPOSITORY, default_factorio,
     default_dependency_mods, prepare_config, prepare_mods, run_factorio, tail)
-from factorio_package import workspace_target
 import run_directories
 
 
@@ -24,8 +23,7 @@ def main():
     print('Artifacts:',work,flush=True)
     for name in ('saves','script-output','temp'): (work/name).mkdir()
     config=prepare_config(work,args.factorio)
-    prepare_mods(work/'mods',args.dependency_mod_directory,MOD_UNDER_TEST,
-                 workspace_target(args.factorio,MOD_UNDER_TEST))
+    prepare_mods(work/'mods',args.dependency_mod_directory,MOD_UNDER_TEST)
     mod=work/'mods'/'nullius-star'
     (mod/'scenarios').unlink()
     (mod/'scenarios').mkdir()

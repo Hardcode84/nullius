@@ -1,7 +1,7 @@
 local CASE = "overcharged-assemblers"
 local specs = require("__nullius-star__/shared/overcharged-assemblers")
 local productivity = require("__nullius-star__/thermal-machine-config").productivity
-local input_inventory = require("__nullius-star__/scenarios/inventory-api").crafting_input
+local input_inventory = defines.inventory.crafter_input
 local function check(ok, message)
   storage.assertions = storage.assertions + 1
   assert(ok, message)

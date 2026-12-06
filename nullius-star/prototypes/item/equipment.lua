@@ -1,5 +1,3 @@
-local modern = require("factorio-version").is_2_1
-
 -- Both rocket stages share their systems. The titanium stage replaces the
 -- aluminum and steel frame, needs less composite overwrap and insulation
 -- because titanium carries load and heat, and needs less fuel for its lower
@@ -24,14 +22,6 @@ local function rocket_stage_ingredients(fuel_boxes, structure)
 end
 
 local function extend_equipment_prototypes(prototypes)
-  if not modern then
-    for _, prototype in ipairs(prototypes) do
-      if prototype.type == "recipe" then
-        prototype.category = prototype.categories[1]
-        prototype.categories = nil
-      end
-    end
-  end
   data:extend(prototypes)
 end
 

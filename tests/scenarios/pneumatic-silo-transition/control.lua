@@ -25,7 +25,7 @@ local function verify(e)
   end
   check(e.bonus_progress==(storage.expected_bonus or 0.25),"productivity progress")
   check(e.get_inventory(defines.inventory.rocket_silo_trash).get_item_count("iron-plate")==3,"trash stock")
-  check(#e.get_output_inventory()==0,"silo has no result slots in 2.1")
+  check(#e.get_output_inventory()==0,"silo has no result slots")
   check(e.get_module_inventory().get_item_count("nullius-productivity-module-1")==1,"module")
   local section=e.get_logistic_sections().get_section(2)
   check(section.group=="silo fixture" and section.get_slot(1).min==5,"logistic section and request")

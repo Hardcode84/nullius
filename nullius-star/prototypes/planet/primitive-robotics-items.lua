@@ -1,5 +1,3 @@
-local modern = require("factorio-version").is_2_1
-
 local function item(name, template, subgroup, order, stack_size)
   return {
     type = "item",
@@ -26,10 +24,6 @@ local function recipe(name, category, energy_required, ingredients)
     ingredients = ingredients,
     results = {{type = "item", name = name, amount = 1}},
   }
-  if not modern then
-    prototype.category = category
-    prototype.categories = nil
-  end
   return prototype
 end
 

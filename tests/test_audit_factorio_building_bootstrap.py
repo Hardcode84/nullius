@@ -65,11 +65,11 @@ class BuildingBootstrapTest(unittest.TestCase):
 
     def test_random_minerals_require_explicit_policy(self):
         self.data['recipe']['ore'] = recipe('ore', [], ['ore'])
-        self.data['recipe']['ore']['results'][0]['probability'] = .25
+        self.data['recipe']['ore']['results'][0]['independent_probability'] = .25
         self.assertEqual(self.check_result(['ore'])['blocked_targets'], ['ore'])
         self.config['probabilistic_recipes'].append('ore')
         self.assertEqual(self.check_result(['ore'])['blocked_targets'], [])
-        self.data['recipe']['ore']['results'][0]['probability'] = 0
+        self.data['recipe']['ore']['results'][0]['independent_probability'] = 0
         self.data['recipe']['ore']['results'].append(dict(name='slag', amount=1))
         self.config['probabilistic_recipes'].clear()
         report = self.check_result(['ore', 'slag'])

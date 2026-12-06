@@ -124,8 +124,8 @@ def stage_mod_under_test(run_mods: Path, mod_under_test: Path = MOD_UNDER_TEST) 
 
 
 def supported_factorio_version(version: str) -> str:
-    if version not in {"2.0", "2.1"}:
-        raise TestFailure(f"unsupported Factorio version: {version!r}; expected 2.0 or 2.1")
+    if version != "2.1":
+        raise TestFailure(f"unsupported Factorio version: {version!r}; expected 2.1")
     return version
 
 
@@ -133,11 +133,8 @@ def prepare_mods(
     run_mods: Path,
     dependency_mods: Path,
     mod_under_test: Path = MOD_UNDER_TEST,
-    factorio_version: str | None = None,
     test_support: bool = True,
 ) -> None:
-    if factorio_version is not None and not mod_under_test.is_dir():
-        raise TestFailure("Only source directories can be retargeted; test release ZIPs unchanged")
     run_mods.mkdir(parents=True)
     enabled = [*BUILTIN_MODS]
     for mod_name in DEPENDENCY_MODS:
@@ -146,12 +143,6 @@ def prepare_mods(
         enabled.append(mod_name)
 
     stage_mod_under_test(run_mods, mod_under_test)
-    if factorio_version is not None:
-        if __package__:
-            from .factorio_package import retarget_manifest
-        else:
-            from factorio_package import retarget_manifest
-        retarget_manifest(run_mods / "nullius-star/info.json", factorio_version)
     enabled.append("nullius-star")
     subject = json.loads((run_mods / "nullius-star" / "info.json").read_text())
     version = supported_factorio_version(subject["factorio_version"])
@@ -239,6 +230,16 @@ def tail(path: Path, lines: int = 40) -> str:
         return "\n".join(stream.read().decode("utf-8", errors="replace").splitlines()[-lines:])
 
 
+def run_factorio_command(work: Path, engine: Path, options: list[str], label: str) -> None:
+    """Run the engine once on the mods staged in work and fail with its log tail."""
+    config = prepare_config(work, engine)
+    result = run_factorio([str(engine), "--config", str(config), "--mod-directory",
+                          str(work / "mods"), "--disable-audio", *options],
+                         work / (label + ".log"), 180)
+    if result.returncode:
+        raise TestFailure(f"{label} failed; artifacts: {work}\n{tail(work / (label + '.log'))}")
+
+
 def discover_cases() -> list[str]:
     scenarios = SCENARIOS
     return sorted(
@@ -324,12 +325,7 @@ def execute(
     config = prepare_config(run_directory, factorio)
     run_mods = run_directory / "mods"
     subject = args.mod_under_test.expanduser().resolve()
-    if __package__:
-        from .factorio_package import workspace_target
-    else:
-        from factorio_package import workspace_target
-    target = workspace_target(factorio, subject)
-    prepare_mods(run_mods, dependency_mods, subject, target)
+    prepare_mods(run_mods, dependency_mods, subject)
 
     metadata = metadata_for(case)
     until_tick = deadline_for(args, metadata)

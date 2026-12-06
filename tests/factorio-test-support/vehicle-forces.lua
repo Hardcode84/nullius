@@ -5,13 +5,7 @@ for _, case in ipairs(cases) do
   car.minable = nil
   car.braking_force = nil
   car.friction_force = nil
-  if string.match(mods.base,"^2%.0%.") then
-    -- Exercise the original engine conversion, independent of the port.
-    car.braking_power = case.power
-    car.friction = case.friction
-  else
-    car.braking_force = case.force
-    car.friction_force = case.friction
-  end
+  car.braking_force = case.force
+  car.friction_force = case.friction
   data:extend({car})
 end

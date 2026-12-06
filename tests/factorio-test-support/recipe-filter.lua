@@ -1,4 +1,3 @@
-local modern = string.match(mods.base, "^2%.1%.") ~= nil
 if not data.raw["recipe-category"]["ee-testing-tool"] then
   data:extend({{type="recipe-category", name="ee-testing-tool"}})
 end
@@ -22,11 +21,7 @@ for _, fixture in ipairs(fixtures) do
     enabled=true, ingredients={{type="item", name="iron-plate", amount=1}},
     results={{type="item", name=product, amount=1}}}
   local categories = fixture.categories or {"crafting"}
-  if modern then recipe.categories = categories
-  else
-    recipe.category = categories[1]
-    if categories[2] then recipe.additional_categories = {categories[2]} end
-  end
+  recipe.categories = categories
   data:extend({recipe})
 end
 

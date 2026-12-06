@@ -1,4 +1,4 @@
-"""Contracts shared by both Factorio prototype schemas."""
+"""Contracts of the Factorio 2.1 recipe and product schema readers."""
 import copy
 from pathlib import Path
 import sys
@@ -14,22 +14,18 @@ from plan_factorio_factory import amount, recipe_catalog
 class SchemaTests(unittest.TestCase):
     def test_category_forms(self):
         self.assertEqual(recipe_categories({}), ("crafting",))
-        for recipe in ({"category": "a", "additional_categories": ["b", "a"]},
-                       {"categories": ["a", "b", "a"]}):
-            self.assertEqual(recipe_categories(recipe), ("a", "b"))
-        for recipe in ({"categories": []}, {"categories": "a"},
-                       {"categories": ["a"], "category": "a"},
-                       {"additional_categories": None}):
+        self.assertEqual(recipe_categories({"categories": ["a", "b", "a"]}), ("a", "b"))
+        for recipe in ({"categories": []}, {"categories": "a"}, {"categories": [""]}):
             with self.assertRaises(TestFailure):
                 recipe_categories(recipe)
 
     def test_exact_and_guaranteed_probability(self):
-        for fields in ({}, {"probability": 1}, {"independent_probability": 1},
+        for fields in ({}, {"independent_probability": 1},
                        {"shared_probability": {"min": 0, "max": 1}}):
             product = dict(name="p", amount=2, **fields)
             self.assertTrue(deterministic_product(product))
             self.assertEqual(deterministic_amount(product), 2)
-        for fields in ({"probability": .5}, {"independent_probability": .5},
+        for fields in ({"independent_probability": .5},
                        {"shared_probability": {"min": .25, "max": .75}}):
             product = dict(name="p", amount=2, **fields)
             with self.assertRaises(TestFailure):
@@ -38,7 +34,6 @@ class SchemaTests(unittest.TestCase):
                 amount(product, "exact")
             self.assertEqual(amount(product, "guaranteed"), 0)
         for fields in ({"shared_probability": .5}, {"independent_probability": float("nan")},
-                       {"probability": 1, "independent_probability": 1},
                        {"shared_probability": {"min": .8, "max": .2}}):
             with self.assertRaises(TestFailure):
                 deterministic_product(fields)
@@ -93,10 +88,9 @@ class SchemaTests(unittest.TestCase):
         boundary = {"technologies": [], "surface": {}, "fuel": "gas", "machines": ["m"],
                     "forbid_categories": ["a"], "uncertain_outputs": "exact",
                     "heat_contract": {"MAX_HEAT": 500}, "extractors": {}}
-        for categories in ({"category": "a", "additional_categories": ["b"]},
-                           {"categories": ["a", "b"]}):
+        for categories in (["a", "b"], ["b", "a"]):
             fixture = copy.deepcopy(data)
-            fixture["recipe"]["make-p"].update(categories)
+            fixture["recipe"]["make-p"]["categories"] = categories
             report = analyze(fixture, args)
             self.assertEqual(report["unresolved"], [])
             self.assertEqual(report["selected_recipes"][0]["category"], "b")

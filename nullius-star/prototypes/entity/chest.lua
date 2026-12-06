@@ -1,7 +1,5 @@
-local modern = require("factorio-version").is_2_1
 local storage_chest = data.raw["logistic-container"]["storage-chest"]
-local storage_door = storage_chest
-if modern then storage_door = storage_chest.robot_door end
+local storage_door = storage_chest.robot_door
 
 local ICONPATH = "__nullius-star__/graphics/icons/"
 local ENTITYPATH = "__nullius-star__/graphics/entity/"
@@ -1159,18 +1157,16 @@ local chests = {
   }
 }
 
-if modern then
-  for _, chest in ipairs(chests) do
-    if chest.type == "logistic-container" then
-      chest.robot_door = {
-        animation = chest.animation,
-        animation_sound = chest.animation_sound,
-        opened_duration = chest.opened_duration
-      }
-      chest.animation = nil
-      chest.animation_sound = nil
-      chest.opened_duration = nil
-    end
+for _, chest in ipairs(chests) do
+  if chest.type == "logistic-container" then
+    chest.robot_door = {
+      animation = chest.animation,
+      animation_sound = chest.animation_sound,
+      opened_duration = chest.opened_duration
+    }
+    chest.animation = nil
+    chest.animation_sound = nil
+    chest.opened_duration = nil
   end
 end
 data:extend(chests)

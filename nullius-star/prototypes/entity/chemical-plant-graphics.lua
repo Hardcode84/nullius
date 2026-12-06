@@ -1,6 +1,5 @@
 -- Cold path: use native split body layers and retain the Nullius recipe effects.
 return function(entity)
-  if not require("factorio-version").is_2_1 then return end
   local previous = entity.graphics_set
   local graphics = table.deepcopy(data.raw["assembling-machine"]["chemical-plant"].graphics_set)
   for _, direction in ipairs({"north", "east", "south", "west"}) do

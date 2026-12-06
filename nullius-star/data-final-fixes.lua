@@ -21,8 +21,8 @@ end
 
 require("clutterpedia")
 
--- Alien Biomes 0.7.4 still writes fields removed from Factorio 2.0. They are
--- ignored by the engine; clear them so strict prototype validation is useful.
+-- Alien Biomes writes GUI style fields that the engine no longer reads. Clear
+-- them so strict prototype validation is useful.
 local styles = data.raw["gui-style"]["default"]
 local scroll = styles["alien-biomes-scroll-pane"]
 if scroll then scroll.vertical_scroll_bar_spacing = nil end
@@ -228,13 +228,11 @@ for _, technology in pairs(data.raw.technology) do
   end
 end
 
-local modern = require("factorio-version").is_2_1
 for _, recipe in pairs(data.raw.recipe) do
-  -- Cold compatibility path: 2.1 removed these recipe display settings.
-  if modern then
-    recipe.always_show_products = nil
-    recipe.show_amount_in_title = nil
-  end
+  -- Cold path: the engine no longer reads these recipe display settings, which
+  -- dependencies still write.
+  recipe.always_show_products = nil
+  recipe.show_amount_in_title = nil
 end
 
 local variant_upgrades = require("shared.variant-upgrades")

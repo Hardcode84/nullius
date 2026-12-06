@@ -1063,7 +1063,7 @@ The satellite stays undecided. This design only decouples it from astronomy.
 | Item and recipe | Kept, still unlocked by Astronomy |
 | Consumers | Unchanged: probe and concordance satellite |
 | Launch | No astronomy pack return; `send_to_orbit_mode` becomes `not-sendable`, so an automatic silo cannot burn one |
-| `silo-compat` scenario and `tools/test_silo_compatibility.py` | Drop the satellite science return; the probe in `launch-vehicle` covers the launch path |
+| `silo-compat` scenario | Drop the satellite science return; the probe in `launch-vehicle` covers the launch path |
 | Locale and mission text | Satellite description and the mission's "satellite contact" text describe recordings and correlation |
 
 #### Validation contracts
@@ -1626,13 +1626,13 @@ This is a massive undertaking:
 
 ---
 
-## 9. Technical Feasibility (Factorio 2.0 / Space Age API)
+## 9. Technical Feasibility (Factorio / Space Age API)
 
 Analysis based on the actual `prototype-api.json` and `runtime-api.json` from Factorio's latest API docs.
 
 ### 9.1 Spoilage System -- FEASIBLE (Base 2.0)
 
-**No Space Age dependency.** Spoilage is a base 2.0 engine feature.
+**No Space Age dependency.** Spoilage is a base engine feature.
 
 | Field | Type | Notes |
 |---|---|---|
@@ -1788,9 +1788,9 @@ The proposed EMP behavior and recovery checks are in
 
 | Mechanic | DLC Required? | Critical for Nullius SA? |
 |---|---|---|
-| Spoilage (spoil_ticks, spoil_result) | **No** (base 2.0) | Yes (Vulcanus cooldown, Gleba decay) |
-| Probabilistic recipes | **No** (base 2.0) | Yes (Gleba breeding) |
-| Entity active/energy manipulation | **No** (base 2.0) | Yes (Fulgora EMP) |
+| Spoilage (spoil_ticks, spoil_result) | **No** (base engine) | Yes (Vulcanus cooldown, Gleba decay) |
+| Probabilistic recipes | **No** (base engine) | Yes (Gleba breeding) |
+| Entity active/energy manipulation | **No** (base engine) | Yes (Fulgora EMP) |
 | Quality system | **Yes** (Space Age) | Optional |
 | Lightning | **Yes** (Space Age) | Yes (Fulgora) |
 | Planets/surfaces/connections | **Yes** (Space Age) | Yes (core multi-planet) |

@@ -1,4 +1,4 @@
-local crafting_input = require("__nullius-star__/scenarios/inventory-api").crafting_input
+local crafting_input = defines.inventory.crafter_input
 return function(config)
 local CASE = config.case
 local RESULT = "factorio-tests/" .. CASE .. ".json"

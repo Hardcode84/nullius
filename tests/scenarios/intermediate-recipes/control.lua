@@ -6,7 +6,6 @@
 -- expect: exact contracts, one complete batch per recipe, and no input left
 local cases=require("__nullius-star__/scenarios/intermediate-recipes/fixture")
 local fluid_api=require("__nullius-star__/scenarios/fluid-api")
-local modern=require("__nullius-star__/factorio-version").is_2_1
 local renamed={
 ["nullius-insulated-wire-1"]="copper-cable",
 ["nullius-concrete-1"]="concrete",
@@ -42,7 +41,7 @@ script.on_nth_tick(1,function()
       name=renamed[name]
     end
     local recipe=assert(prototypes.recipe[name],"missing "..name)
-    local categories=modern and recipe.categories or {recipe.category}
+    local categories=recipe.categories
     check(#categories==#case.categories,case.name.." category count")
     for index,category in ipairs(case.categories) do check(categories[index]==category,case.name.." category "..category) end
     check(recipe.energy==case.seconds,case.name.." duration")

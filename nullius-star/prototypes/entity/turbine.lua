@@ -111,18 +111,13 @@ end
 local function set_generator_animation(proto, overlay, tint)
   local horizontal = turbine_animation(false, overlay, tint)
   local vertical = turbine_animation(true, overlay, tint)
-  if require("factorio-version").is_2_1 then
-    proto.pictures = {
-      north = {animation = vertical},
-      east = {animation = horizontal},
-      south = {animation = vertical},
-      west = {animation = horizontal}
-    }
-    proto.two_direction_only = true
-  else
-    proto.horizontal_animation = horizontal
-    proto.vertical_animation = vertical
-  end
+  proto.pictures = {
+    north = {animation = vertical},
+    east = {animation = horizontal},
+    south = {animation = vertical},
+    west = {animation = horizontal}
+  }
+  proto.two_direction_only = true
 end
 
 local function finish_furnace(furnace, generator, overlay,

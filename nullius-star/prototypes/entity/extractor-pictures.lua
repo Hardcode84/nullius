@@ -1,6 +1,5 @@
--- Cold path: move the extractor foundation into the 2.1 graphics set.
+-- Cold path: move the extractor foundation into the base pumpjack graphics set.
 return function(extractor)
-  if not require("factorio-version").is_2_1 then return end
   local foundation = {always_draw=true, render_layer=extractor.base_render_layer,
     secondary_draw_order=-1}
   for i, direction in ipairs({"north_animation", "east_animation", "south_animation", "west_animation"}) do
@@ -10,7 +9,7 @@ return function(extractor)
       layers[2].filename = "__base__/graphics/entity/pumpjack/pumpjack-base-flipped-shadow.png"
     end
     local shadow = layers[2]
-    -- The 2.1 sheet has larger frames and a different origin. Apply the native
+    -- The base sheet has larger frames and a different origin. Apply the native
     -- origin change at the extractor scale; retain its custom placement.
     shadow.width = 261
     shadow.height = 273

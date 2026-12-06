@@ -7,7 +7,6 @@
 -- run: 12200 ticks.
 -- expect: the batch makes four boxes of sodium and 900 carbon monoxide.
 local research = require("__nullius-star__/scripts/research")
-local inventory_api = require("__nullius-star__/scenarios/inventory-api")
 local CASE = "vulcanus-boxed-carbothermic-sodium"
 local RADIATOR = "nullius-vulcanus-radiator-2"
 local RECIPE = "nullius-boxed-carbothermic-sodium"
@@ -58,7 +57,7 @@ local function place(surface)
   local interface = assert(surface.create_entity{name = "heat-interface", position = target, force = "player"})
   interface.set_heat_setting{temperature = 500, mode = "at-least"}
   check(radiator.set_recipe(RECIPE) ~= nil and radiator.get_recipe().name == RECIPE, RADIATOR .. " refused " .. RECIPE)
-  local input = radiator.get_inventory(inventory_api.crafting_input)
+  local input = radiator.get_inventory(defines.inventory.crafter_input)
   for name, count in pairs(INPUTS) do check(input.insert{name = name, count = count} == count, RADIATOR .. " refused " .. name) end
   return radiator
 end

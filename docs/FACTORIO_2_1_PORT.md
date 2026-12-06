@@ -3,10 +3,8 @@
 ## Support policy
 
 Nullius* supports Factorio 2.1 only. The minimum engine and dependency versions
-are the dependencies in `nullius-star/info.json`; `REQUIREMENTS` in
-`tools/factorio_package.py` must name the same minimums, since it rewrites them
-into development packages. Older-engine fixtures stay only for historical comparisons and upgrades
-from earlier releases.
+are the dependencies in `nullius-star/info.json`. Release upgrade fixtures start
+at 0.0.4, the first release on 2.1.
 
 ## Engine behaviour
 
@@ -16,7 +14,7 @@ Rules the 2.1 port established for mod and scenario code:
 |---|---|---|
 | Script disable | `LuaEntity.active` is read-only | Write `disabled_by_script` |
 | Fluid access | `LuaEntity.fluidbox` is gone; name-based removal uses `extract_fluid` | Use `get_fluid_filter`/`set_fluid_filter` and the scenario `fluid-api.lua` |
-| Crafter inventories | Assembler input inventory is `crafter_input` | Scenarios use `inventory-api.lua` |
+| Crafter inventories | Assembler input inventory is `crafter_input` | Use `defines.inventory.crafter_input` |
 | Recipe categories | Recipes carry a `categories` list | Read and write the list; planners treat categories as alternatives |
 | Statistics | Flow and build statistics read the change on the next tick | Assert one tick after the change |
 | Fluid buffers | Ingredient and product buffer multipliers default to 3 | Size pneumatic startup, starvation and throughput contracts with it |
@@ -38,8 +36,7 @@ python tools/test_boblogistics_tungsten.py --factorio /path/to/factorio --depend
 ```
 
 Configurable Valves is registered in `data.lua` and `scripts/turbine.lua`; check
-that contract against each new valves release. Its old keypad key bindings map
-to `KP_MINUS` and `KP_PLUS`.
+that contract against each new valves release.
 
 ## Upstream progression review
 

@@ -1,8 +1,6 @@
-local modern = require("factorio-version").is_2_1
-
 local function set_recipe_category(recipe, category)
-  recipe.category = not modern and category or nil
-  recipe.categories = modern and {category} or nil
+  recipe.category = nil
+  recipe.categories = {category}
 end
 
 local ICONPATH = "__nullius-star__/graphics/icons/"
@@ -1328,10 +1326,6 @@ data.raw.item["road"].order = "nullius-b"
 data.raw.item["road"].stack_size = 500
 data.raw.recipe["road"].order = "nullius-b"
 data.raw.recipe["road"].always_show_made_in = true
-if not modern then
-  data.raw.recipe["road"].show_amount_in_title = false
-  data.raw.recipe["road"].always_show_products = true
-end
 set_recipe_category(data.raw.recipe["road"], "hand-casting")
 data.raw.recipe["road"].energy_required = 3
 data.raw.recipe["road"].results[1].amount = 4
@@ -1344,10 +1338,6 @@ data.raw.item["transport-drone"].order = "nullius-c"
 data.raw.item["transport-drone"].stack_size = 20
 data.raw.recipe["transport-drone"].order = "nullius-c"
 data.raw.recipe["transport-drone"].always_show_made_in = true
-if not modern then
-  data.raw.recipe["transport-drone"].show_amount_in_title = false
-  data.raw.recipe["transport-drone"].always_show_products = true
-end
 set_recipe_category(data.raw.recipe["transport-drone"], "medium-crafting")
 data.raw.recipe["transport-drone"].energy_required = 10
 data.raw.recipe["transport-drone"].results[1].amount = 3
@@ -1458,10 +1448,6 @@ data.raw.recipe["fast-road"].icons = data.raw.item["fast-road"].icons
 data.raw.recipe["fast-road"].subgroup = "concrete"
 data.raw.recipe["fast-road"].order = "nullius-cr"
 data.raw.recipe["fast-road"].always_show_made_in = true
-if not modern then
-  data.raw.recipe["fast-road"].show_amount_in_title = false
-  data.raw.recipe["fast-road"].always_show_products = true
-end
 set_recipe_category(data.raw.recipe["fast-road"], "large-crafting")
 data.raw.recipe["fast-road"].energy_required = 30
 data.raw.recipe["fast-road"].results[1].amount = 8
@@ -1633,8 +1619,7 @@ if (mods["GCKI"] and (data.raw.item["car-key"] ~= nil)) then
       name = "nullius-car-key",
       enabled = false,
       always_show_made_in = true,
-      category = not modern and "small-crafting" or nil,
-      categories = modern and {"small-crafting"} or nil,
+      categories = {"small-crafting"},
       energy_required = 3,
       ingredients = {
         {type = "item", name = "programmable-speaker", amount = 1},

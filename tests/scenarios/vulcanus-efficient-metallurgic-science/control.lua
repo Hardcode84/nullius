@@ -1,6 +1,6 @@
 local fluid_api = require("__nullius-star__/scenarios/fluid-api")
-local crafting_input = require("__nullius-star__/scenarios/inventory-api").crafting_input
-local probability = require("__nullius-star__/factorio-version").is_2_1 and "independent_probability" or "probability"
+local crafting_input = defines.inventory.crafter_input
+local probability = "independent_probability"
 local CASE = "vulcanus-efficient-metallurgic-science"
 local RESULT = "factorio-tests/" .. CASE .. ".json"
 local TECHNOLOGY = "nullius-efficient-metallurgic-science"

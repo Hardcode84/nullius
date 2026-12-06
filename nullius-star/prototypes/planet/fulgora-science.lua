@@ -11,11 +11,7 @@ local recipe = {
   },
   results={{type="item",name=name,amount=1}},
 }
-if require("factorio-version").is_2_1 then
-  recipe.categories={category}
-else
-  recipe.category=category
-end
+recipe.categories={category}
 data:extend({
   {type="recipe-category",name=category},
   {
@@ -51,10 +47,6 @@ for _, spec in ipairs({
   if spec.tier==2 then
     advanced.localised_name={"recipe-name.nullius-electromagnetic-pack-improved"}
   end
-  if require("factorio-version").is_2_1 then
-    advanced.categories={"nullius-electromagnetism-" .. spec.tier}
-  else
-    advanced.category="nullius-electromagnetism-" .. spec.tier
-  end
+  advanced.categories={"nullius-electromagnetism-" .. spec.tier}
   data:extend({{type="recipe-category",name="nullius-electromagnetism-" .. spec.tier},advanced})
 end

@@ -32,13 +32,10 @@ script.on_nth_tick(1, function()
       check(product.type == "fluid" and product.name == case.fluid, case.resource .. " fluid identity")
       check((product.amount or product.amount_min) == 10 and
         (product.amount or product.amount_max) == 10, case.resource .. " fixed amount")
-      local modern = string.match(script.active_mods.base, "^2%.1%.") ~= nil
-      check((modern and product.independent_probability or product.probability) == 1,
+      check(product.independent_probability == 1,
         case.resource .. " guaranteed output")
-      if modern then
-        check(product.shared_probability.min == 0 and product.shared_probability.max == 1,
-          case.resource .. " unrestricted shared probability")
-      end
+      check(product.shared_probability.min == 0 and product.shared_probability.max == 1,
+        case.resource .. " unrestricted shared probability")
       local temperature = case.temperature or prototypes.fluid[case.fluid].default_temperature
       check((product.temperature or prototypes.fluid[case.fluid].default_temperature) == temperature,
         case.resource .. " resolved temperature")

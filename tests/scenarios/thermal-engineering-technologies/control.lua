@@ -1,6 +1,5 @@
-local modern = require("__nullius-star__/factorio-version").is_2_1
 local function has_category(recipe, expected)
-  local categories = modern and recipe.categories or {recipe.category}
+  local categories = recipe.categories
   return #categories == 1 and categories[1] == expected
 end
 

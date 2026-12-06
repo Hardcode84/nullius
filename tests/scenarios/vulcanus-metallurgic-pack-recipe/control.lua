@@ -1,5 +1,5 @@
 local fluid_api = require("__nullius-star__/scenarios/fluid-api")
-local crafting_input = require("__nullius-star__/scenarios/inventory-api").crafting_input
+local crafting_input = defines.inventory.crafter_input
 local CASE = "vulcanus-metallurgic-pack-recipe"
 local RESULT = "factorio-tests/" .. CASE .. ".json"
 local MACHINE = "nullius-small-assembler-1-pneumatic"

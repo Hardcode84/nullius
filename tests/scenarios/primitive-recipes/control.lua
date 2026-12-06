@@ -4,7 +4,6 @@
 -- run: 60 ticks
 -- expect: exact recipe contracts, one output each, and no remaining input
 local cases=require("__nullius-star__/scenarios/primitive-recipes/fixture")
-local modern=require("__nullius-star__/factorio-version").is_2_1
 local assertions=0
 local function check(ok,message) assertions=assertions+1; assert(ok,message) end
 script.on_nth_tick(1,function()
@@ -16,7 +15,7 @@ script.on_nth_tick(1,function()
   for _,entity in pairs(surface.find_entities()) do entity.destroy() end
   for i,case in ipairs(cases) do
     local recipe=prototypes.recipe[case.name]
-    local categories=modern and recipe.categories or {recipe.category}
+    local categories=recipe.categories
     check(#categories==1 and categories[1]==case.category,case.name.." category")
     check(recipe.energy==case.seconds,case.name.." duration")
     check(#recipe.ingredients==#case.ingredients,case.name.." ingredient count")

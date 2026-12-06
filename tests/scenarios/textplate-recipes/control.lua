@@ -4,7 +4,6 @@
 -- run: 420 ticks
 -- expect: all 18 contracts, exact consumption, category rejection, naming and guards
 local cases=require("__nullius-star__/scenarios/textplate-recipes/fixture")
-local modern=require("__nullius-star__/factorio-version").is_2_1
 local function check(ok,message)
   storage.assertions=storage.assertions+1
   assert(ok,message)
@@ -18,8 +17,8 @@ local function finish()
 end
 local function unchanged(name)
   local recipe=prototypes.recipe[name]
-  local categories=modern and recipe.categories or {recipe.category}
-  check(#categories==(modern and 2 or 1) and categories[1]=="crafting",name.." original categories")
+  local categories=recipe.categories
+  check(#categories==2 and categories[1]=="crafting",name.." original categories")
   check(recipe.energy==7 and recipe.order=="probe",name.." original duration/order")
   check(game.forces.player.recipes[name].enabled,name.." original enabled state")
   check(#recipe.ingredients==1 and recipe.ingredients[1].name=="iron-plate" and recipe.ingredients[1].amount==2,name.." original inputs")
@@ -62,7 +61,7 @@ script.on_nth_tick(1,function()
     for _,size in ipairs({"small","large"}) do
       local name="textplate-"..size.."-"..case.material
       local recipe=prototypes.recipe[name]
-      local categories=modern and recipe.categories or {recipe.category}
+      local categories=recipe.categories
       check(#categories==1 and categories[1]=="medium-crafting",name.." exclusive category")
       check(recipe.energy==1,name.." one-second craft")
       check(not game.forces.player.recipes[name].enabled,name.." disabled initially")

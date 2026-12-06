@@ -43,8 +43,7 @@ class GraphicalReleaseTests(unittest.TestCase):
             root = Path(temporary)
             candidate = root / "extracted"
             args = SimpleNamespace(factorio=Path(sys.executable), dependency_mod_directory=root,
-                                   timeout_seconds=30, workers=1, upgrade_factorio=None,
-                                   upgrade_dependency_mod_directory=None, upgrade_factorio_2_1=None)
+                                   timeout_seconds=30, workers=1, historical_factorio=None)
 
             baseline = root / "baseline.json"
             with (patch.object(build_release, "validate_factorio_archive"),
@@ -167,14 +166,15 @@ class ReleaseBuilderTests(unittest.TestCase):
             for published in ("nullius-star_0.0.8.zip", "nullius-star_0.0.8.json"):
                 with self.subTest(published=published):
                     (output / published).write_text("released")
-                    args = SimpleNamespace(dry_run=False, output_directory=output, factorio_version="2.1",
+                    args = SimpleNamespace(dry_run=False, output_directory=output,
                                            factorio=Path("factorio"), timeout_seconds=30)
                     with (patch.object(build_release, "parse_arguments", return_value=args),
                           patch.object(build_release, "require_clean_checkout", return_value="commit"),
                           patch.object(build_release, "read_metadata",
-                                       return_value={"version": "0.0.8", "dependencies": []}),
+                                       return_value={"version": "0.0.8", "dependencies": [],
+                                                     "factorio_version": "2.1"}),
                           patch.object(build_release, "require_unreleased"),
-                          patch("tools.factorio_package.engine_series", return_value="2.1"),
+                          patch.object(build_release, "engine_series", return_value="2.1"),
                           patch.object(build_release, "run_checked"),
                           patch.object(build_release, "build_archive") as build,
                           patch.object(build_release, "run_validation") as validate,
@@ -239,7 +239,7 @@ class ReleaseBuilderTests(unittest.TestCase):
             (mod / "changelog.txt").write_text("Version: 1.0.0\n")
             metadata = {"name": "nullius-star", "version": "1.0.0", "dependencies": ["! nullius"]}
             with patch("tools.build_release.MOD_DIRECTORY", mod):
-                for version in ("2.0", "2.1", "2.2"):
+                for version in ("2.1", "2.2"):
                     metadata["factorio_version"] = version
                     (mod / "info.json").write_text(json.dumps(metadata))
                     if version != "2.1":

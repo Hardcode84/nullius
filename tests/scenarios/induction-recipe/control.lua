@@ -3,7 +3,6 @@
 -- act: research induction technology 1 and craft once
 -- run: 360 ticks
 -- expect: native category replacement, unchanged output/unlock, exact research contracts
-local modern=require("__nullius-star__/factorio-version").is_2_1
 local contracts=require("__nullius-star__/scenarios/induction-recipe/fixture")
 local packs={"geology","climatology","mechanical","electrical","chemical","physics"}
 local function check(ok,message)
@@ -24,8 +23,8 @@ script.on_nth_tick(1,function()
   local recipe=prototypes.recipe["induction-coil"]
   if not storage.active then
     if recipe then
-      local categories=modern and recipe.categories or {recipe.category}
-      check(categories[1]=="crafting" and #categories==(modern and 2 or 1),"absent mod preserves categories")
+      local categories=recipe.categories
+      check(categories[1]=="crafting" and #categories==2,"absent mod preserves categories")
       check(recipe.energy==7,"absent mod preserves duration")
       check(#recipe.ingredients==1 and recipe.ingredients[1].name=="iron-plate" and recipe.ingredients[1].amount==2,"absent mod preserves inputs")
       check(prototypes.item["induction-coil"].stack_size==100,"absent mod preserves stack")
@@ -41,7 +40,7 @@ script.on_nth_tick(1,function()
     finish()
     return
   end
-  local categories=modern and recipe.categories or {recipe.category}
+  local categories=recipe.categories
   check(#categories==1 and categories[1]=="small-crafting","exclusive small-crafting category")
   check(recipe.energy==5,"five-second craft")
   check(not game.forces.player.recipes["induction-coil"].enabled,"preserved locked state")

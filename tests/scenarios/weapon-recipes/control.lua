@@ -6,7 +6,6 @@
 -- expect: exact contracts, one complete recipe batch each, and no input left
 local cases=require("__nullius-star__/scenarios/weapon-recipes/fixture")
 local fluid_api=require("__nullius-star__/scenarios/fluid-api")
-local modern=require("__nullius-star__/factorio-version").is_2_1
 local assertions=0
 local function check(ok,message)
   assertions=assertions+1
@@ -36,7 +35,7 @@ script.on_nth_tick(1,function()
   end
   for i,case in ipairs(cases) do
     local recipe=prototypes.recipe[case.name]
-    local categories=modern and recipe.categories or {recipe.category}
+    local categories=recipe.categories
     check(#categories==1 and categories[1]==case.category,case.name.." category")
     check(recipe.energy==case.seconds,case.name.." duration")
     parts(recipe.ingredients,case.ingredients,case.name.." ingredients")

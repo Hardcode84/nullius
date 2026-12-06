@@ -79,7 +79,7 @@ def expected_catalog(catalog, names, output_amount=None):
             if ('amount' not in product or product.get('extra_count_fraction', 0)
                     or product.get('shared_probability', {'min': 0, 'max': 1}) != {'min': 0, 'max': 1}):
                 raise TestFailure('expected output needs fixed amounts and independent probability')
-            probability = product.get('independent_probability', product.get('probability', 1))
+            probability = product.get('independent_probability', 1)
             # Guaranteed mode contributed zero for uncertain products.
             row['flows'][product['name']] += (product['amount'] if output_amount is None else output_amount) * probability
         row['expected_outputs'] = True

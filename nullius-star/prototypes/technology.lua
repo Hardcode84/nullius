@@ -30,12 +30,9 @@ data:extend({
       },
     },
     
-    research_trigger = require("factorio-version").is_2_1 and {
+    research_trigger = {
       type = "mine-entity",
       entities = {"nullius-landing-lab"}
-    } or {
-      type = "mine-entity",
-      entity = "nullius-landing-lab"
     },
     
     ignore_tech_cost_multiplier = true,
@@ -2762,8 +2759,7 @@ data:extend({
         type = "unlock-recipe",
         recipe = "nullius-robot-frame-1"
       },
-      require("factorio-version").is_2_1 and
-        {type = "unlock-logistic-network", modifier = true} or nil
+      {type = "unlock-logistic-network", modifier = true}
     },
     unit = {
       count = 80,

@@ -12,7 +12,6 @@
 --   correlation makes one astronomy pack and returns twenty blanks.
 local CASE = 'gleba-radio-astronomy'
 local spec = require('__nullius-star__/shared/astronomy')
-local inventory_api = require('__nullius-star__/scenarios/inventory-api')
 local RECORDING, BLANK = spec.recording('gleba'), 'nullius-blank-recording-module'
 local GOOP = 'nullius-nutrient-goop'
 local FIELDS = {spec.field_prefix .. 'horizontal', spec.field_prefix .. 'vertical'}
@@ -78,7 +77,7 @@ script.on_nth_tick(1500, function(event)
   local dish, correlator = storage.dish, storage.correlator
   check(dish.products_finished == 20, 'dish made ' .. dish.products_finished .. ' recordings')
   check(dish.get_output_inventory().get_item_count(RECORDING) == 20, 'recordings missing from the dish')
-  check(dish.get_inventory(inventory_api.crafting_input).get_item_count(BLANK) == 0, 'blanks left in the dish')
+  check(dish.get_inventory(defines.inventory.crafter_input).get_item_count(BLANK) == 0, 'blanks left in the dish')
   local hydrogen = storage.dish.get_fluid_count('nullius-hydrogen') + storage.pipe.get_fluid_count('nullius-hydrogen')
   check(hydrogen < 1e-6, hydrogen .. ' hydrogen left')
   check(correlator.products_finished == 1, 'correlator made ' .. correlator.products_finished .. ' batches')

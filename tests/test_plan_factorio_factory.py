@@ -264,7 +264,7 @@ class FactoryPlannerTest(unittest.TestCase):
                 "assembling-machine": {"m": {"name": "m", "type": "assembling-machine",
                     "crafting_speed": 1, "crafting_categories": ["casting"],
                     "energy_source": {"type": "void"}, "minable": {"result": "m"}}},
-                "recipe": {name: {"name": name, "category": "casting",
+                "recipe": {name: {"name": name, "categories": ["casting"],
                     "ingredients": [{"name": "ore", "amount": 1}],
                     "results": [{"name": "plate", "amount": count}]}
                     for name, count in (("dry", 1), ("wet", 2))}}
@@ -391,7 +391,7 @@ class FactoryPlannerTest(unittest.TestCase):
         self.assertEqual(solve_flow(rows, {"pack": 10}, ["ore"], [], {"ore": 9})["status"], "infeasible")
 
     def test_unknown_probability_is_not_averaged(self):
-        entry = {"name": "barrel", "amount": 1, "probability": .9}
+        entry = {"name": "barrel", "amount": 1, "independent_probability": .9}
         self.assertEqual(amount(entry, "guaranteed"), 0)
         with self.assertRaises(TestFailure):
             amount(entry, "exact")

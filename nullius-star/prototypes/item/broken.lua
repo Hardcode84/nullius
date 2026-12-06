@@ -1,5 +1,3 @@
-local modern = require("factorio-version").is_2_1
-
 local ICONPATH = "__nullius-star__/graphics/icons/"
 local ENTICONPATH = "__nullius-star__/graphics/icons/entity/"
 local ENTITYPATH = "__nullius-star__/graphics/entity/"
@@ -404,10 +402,4 @@ local recipes = {
   }
 }
 
-if not modern then
-  for _, recipe in ipairs(recipes) do
-    recipe.category = recipe.categories[1]
-    recipe.categories = nil
-  end
-end
 data:extend(recipes)

@@ -6,7 +6,6 @@
 -- expect: exact contracts, optional guards, and no input left
 local all_cases=require("__nullius-star__/scenarios/optional-override-recipes/fixture")
 local fluid_api=require("__nullius-star__/scenarios/fluid-api")
-local modern=require("__nullius-star__/factorio-version").is_2_1
 local cases={}
 local assertions=0
 local function check(ok,message)
@@ -32,8 +31,8 @@ script.on_nth_tick(1,function()
     else
       local recipe=prototypes.recipe[case.name]
       if recipe then
-        local categories=modern and recipe.categories or {recipe.category}
-        check(categories[1]=="crafting" and #categories==(modern and 2 or 1),case.name.." guarded categories")
+        local categories=recipe.categories
+        check(categories[1]=="crafting" and #categories==2,case.name.." guarded categories")
         check(recipe.energy==7,case.name.." guarded duration")
         check(#recipe.ingredients==1 and recipe.ingredients[1].name=="iron-plate" and recipe.ingredients[1].amount==2,case.name.." guarded inputs")
       else check(not storage.active,case.name.." absent optional recipe") end
@@ -63,7 +62,7 @@ script.on_nth_tick(1,function()
   for i,case in ipairs(cases) do
     local name=case.name
     local recipe=assert(prototypes.recipe[name],"missing "..name)
-    local categories=modern and recipe.categories or {recipe.category}
+    local categories=recipe.categories
     check(#categories==1 and categories[1]==case.category,case.name.." category")
     check(recipe.energy==case.seconds,case.name.." duration")
     parts(recipe.ingredients,case.ingredients,case.name.." ingredients")

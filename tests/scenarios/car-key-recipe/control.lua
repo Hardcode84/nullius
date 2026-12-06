@@ -3,7 +3,6 @@
 -- act: research broadcasting, select the recipe, and insert the input batch
 -- run: 240 ticks
 -- expect: one key, exact costs and time, native unlock, and optional-mod guards
-local modern=require("__nullius-star__/factorio-version").is_2_1
 local NAME="nullius-car-key"
 local function check(ok,message)
   storage.assertions=storage.assertions+1
@@ -35,7 +34,7 @@ script.on_nth_tick(1,function()
     finish()
     return
   end
-  local categories=modern and recipe.categories or {recipe.category}
+  local categories=recipe.categories
   check(#categories==1 and categories[1]=="small-crafting","exclusive small-crafting category")
   check(recipe.energy==3,"three-second craft")
   check(not game.forces.player.recipes[NAME].enabled,"recipe starts locked")

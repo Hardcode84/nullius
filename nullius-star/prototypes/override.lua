@@ -984,13 +984,9 @@ if settings.startup["nullius-hide-void-alt"].value then
   end
 end
 
-if require("factorio-version").is_2_1 then
-  local box = data.raw.pump["configurable-valve"].fluid_box
-  require("prototypes.entity.hide-fluid-connections")(box)
-  box.hide_connection_info = nil
-else
-  data.raw["utility-constants"]["default"].max_fluid_flow = 500
-end
+local box = data.raw.pump["configurable-valve"].fluid_box
+require("prototypes.entity.hide-fluid-connections")(box)
+box.hide_connection_info = nil
 
 data.raw["artillery-flare"]["artillery-flare"].shot_category = "artillery-shell" --regular remote will only fire artillery shells
 data.raw["custom-input"]["give-artillery-targeting-remote"].enabled = false

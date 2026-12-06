@@ -10,22 +10,19 @@ local function check(ok, message)
   assertions = assertions + 1
   assert(ok, message)
 end
-local modern = string.match(script.active_mods.base, "^2%.1%.") ~= nil
 local function check_products(name, actual, expected, loot)
   check(#actual == #expected, name .. " product count: " .. #actual .. " expected " .. #expected)
   for i, wanted in ipairs(expected) do
     local product = actual[i]
-    local item = loot and not modern and product.item or product.name
-    local lo = loot and not modern and product.count_min or (product.amount or product.amount_min)
-    local hi = loot and not modern and product.count_max or (product.amount or product.amount_max)
-    local p = modern and product.independent_probability or product.probability
+    local item = product.name
+    local lo = (product.amount or product.amount_min)
+    local hi = (product.amount or product.amount_max)
+    local p = product.independent_probability
     check(item == wanted[1], name .. " item " .. i .. ": " .. tostring(item))
     check(lo == wanted[2] and hi == wanted[3], name .. " bounds " .. i .. ": " .. tostring(lo) .. "," .. tostring(hi))
     check(p == wanted[4], name .. " probability " .. i .. ": " .. tostring(p))
-    if modern then
-      check(product.shared_probability.min == 0 and product.shared_probability.max == 1,
-        name .. " independent rolls")
-    end
+    check(product.shared_probability.min == 0 and product.shared_probability.max == 1,
+      name .. " independent rolls")
   end
 end
 local function check_drops(name, stacks, expected)

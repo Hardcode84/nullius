@@ -4,7 +4,7 @@
 -- act/run: fill initial storage once; run 601 ticks without further energy writes.
 -- expect: native charging/discharge, idle leakage; record surge and storage transfer behavior.
 local config=require("__nullius-star__/shared/supercapacitors")
-local input=require("__nullius-star__/scenarios/inventory-api").crafting_input
+local input=defines.inventory.crafter_input
 local function check(ok,message)
   storage.assertions=storage.assertions+1;assert(ok,message)
 end

@@ -53,10 +53,9 @@ python tools/build_release.py -n auto
 ```
 
 The only release target is Factorio 2.1, at the `base` minimum in `info.json`. Select matching
-`--factorio` and `--dependency-mod-directory` paths. Use `--upgrade-factorio`
-and `--upgrade-dependency-mod-directory` for historical 2.0 fixtures. Use
-`--upgrade-factorio-2-1` when the 0.0.4 fixture needs its original 2.1 engine.
-The prior payload stays unchanged.
+`--factorio` and `--dependency-mod-directory` paths. Use `--historical-factorio`
+when the 0.0.4 fixture needs its original engine. The prior payload stays
+unchanged.
 
 The command must pass every gate and produce a ZIP plus JSON manifest.
 

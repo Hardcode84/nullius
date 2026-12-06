@@ -1,17 +1,10 @@
 -- Vulcanus lava processing recipes and molten bloom items.
 
-local modern = require("factorio-version").is_2_1
-
 local function extend_vulcanus_prototypes(prototypes)
   for _, prototype in ipairs(prototypes) do
     if prototype.type == "recipe" then
-      if modern then
-        prototype.show_amount_in_title = nil
-        prototype.always_show_products = nil
-      elseif prototype.categories then
-        prototype.category = prototype.categories[1]
-        prototype.categories = nil
-      end
+      prototype.show_amount_in_title = nil
+      prototype.always_show_products = nil
     end
   end
   data:extend(prototypes)
@@ -21,7 +14,7 @@ local vulcanus_only = {
   {property = "nullius-ambient-temperature", min = 100},
 }
 
-local probability = require("factorio-version").is_2_1 and "independent_probability" or "probability"
+local probability = "independent_probability"
 local recipe_util = require("prototypes.recipe-util")
 
 local function vulcanus_substitute_recipe(source_name, name, substitutions,

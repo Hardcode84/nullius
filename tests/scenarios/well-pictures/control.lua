@@ -3,7 +3,6 @@
 -- connect: one 10000-unit collector pipe to each well; retain all water
 -- act: pump freshwater for 480 ticks
 -- expect: 800/3200 water for normal tiers, 1000/4000 for legacy tiers
-local modern = require("__nullius-star__/factorio-version").is_2_1
 local fluid_api = require("__nullius-star__/scenarios/fluid-api")
 local assertions = 0
 local function check(ok,message)
@@ -44,15 +43,7 @@ script.on_nth_tick(481,function(event)
   for _,row in ipairs(storage.rows) do
     local contents = assert(fluid_api.segment_contents(row.collector,1),"collector segment exists")
     local water = contents["nullius-freshwater"] or 0
-    -- 2.0 stores the producer buffer outside the pipe segment. In 2.1 the
-    -- segment total already includes the well, so do not count it twice.
-    if not modern then
-      local buffer = fluid_api.get(row.well,1)
-      if buffer then
-        check(buffer.name=="nullius-freshwater","freshwater in output buffer")
-        water=water+buffer.amount
-      end
-    end
+    -- The segment total already includes the well, so do not count it twice.
     for name in pairs(contents) do check(name=="nullius-freshwater","freshwater output") end
     check(math.abs(water-800*row.speed)<0.0001,"water throughput: " .. water)
   end

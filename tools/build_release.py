@@ -80,14 +80,9 @@ def parse_arguments() -> argparse.Namespace:
         description="Build and validate a Nullius Star release archive."
     )
     parser.add_argument("--factorio", type=Path, default=default_factorio())
-    parser.add_argument("--factorio-version", choices=("2.1",), default="2.1")
-    parser.add_argument("--upgrade-factorio", type=Path,
-                        help="engine used to create prior-release saves")
-    parser.add_argument("--upgrade-factorio-2-1", type=Path,
-                        help="historical 2.1 engine for the 0.0.4 upgrade fixture: its binary, or the "
-                             "official Linux .tar.xz, unpacked once into ~/.cache/nullius/engines")
-    parser.add_argument("--upgrade-dependency-mod-directory", type=Path,
-                        help="dependencies used to create prior-release saves")
+    parser.add_argument("--historical-factorio", type=Path,
+                        help="engine for the 0.0.4 upgrade fixture: its binary, or the official "
+                             "Linux .tar.xz, unpacked once into ~/.cache/nullius/engines")
     parser.add_argument(
         "--dependency-mod-directory", type=Path, default=default_dependency_mods()
     )
@@ -455,6 +450,12 @@ def extract_release(release_archive: Path, destination: Path) -> Path:
 ENGINE_ARCHIVE_SUFFIX = ".tar.xz"
 
 
+def engine_series(factorio: Path) -> str:
+    """Return the major.minor series of the engine that owns this binary."""
+    info = json.loads((factorio.resolve().parents[2] / "data/base/info.json").read_text())
+    return ".".join(info["version"].split(".")[:2])
+
+
 def engine_cache() -> Path:
     return Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "nullius" / "engines"
 
@@ -516,14 +517,11 @@ def run_validation(args: argparse.Namespace, archive: Path) -> dict[str, object]
             return [sys.executable, str(REPOSITORY / "tools" / name), *arguments]
 
         # Every job below reads only the archive, the dump, or its own files.
-        upgrades = {"0.0.1": (args.upgrade_factorio, args.upgrade_dependency_mod_directory),
-                    "0.0.2": (args.upgrade_factorio, args.upgrade_dependency_mod_directory),
-                    "0.0.3": (args.upgrade_factorio, args.upgrade_dependency_mod_directory),
-                    "0.0.4": (args.upgrade_factorio_2_1 and historical_engine(args.upgrade_factorio_2_1,
-                                                                               engine_cache()), dependencies),
-                    "0.0.5": (None, None),
-                    "0.0.6": (None, None),
-                    "0.0.7": (None, None)}
+        upgrades = {"0.0.4": args.historical_factorio and historical_engine(args.historical_factorio,
+                                                                             engine_cache()),
+                    "0.0.5": None,
+                    "0.0.6": None,
+                    "0.0.7": None}
         # Research changed since the newest release must close its unlocks again.
         last_release = max(upgrades, key=lambda version: tuple(map(int, version.split("."))))
         baseline_data_raw = dump_release_data(factorio, dependencies, last_release, timeout, root / "baseline")
@@ -558,9 +556,9 @@ def run_validation(args: argparse.Namespace, archive: Path) -> dict[str, object]
                 "--dependency-mod-directory", str(dependencies), "--timeout-seconds", str(timeout)),
                 "prototype locale audit", timeout * 2),
         }
-        for version, (engine, mods) in upgrades.items():
+        for version, engine in upgrades.items():
             jobs[f"{version} upgrade"] = functools.partial(
-                check_upgrade, archive, factorio, dependencies, timeout, version, engine, mods)
+                check_upgrade, archive, factorio, dependencies, timeout, version, engine)
         # Reserve slots for the full-dump checks and historical engines while
         # the scenario runner uses the remainder. One worker runs both in order.
         workers, check_workers, scenario_workers = validation_workers(args.workers)
@@ -628,12 +626,8 @@ def main() -> int:
     try:
         print("[1/5] RUN  checkout and metadata")
         commit = require_clean_checkout()
-        if __package__:
-            from .factorio_package import engine_series, package_metadata
-        else:
-            from factorio_package import engine_series, package_metadata
-        metadata = package_metadata(read_metadata(), args.factorio_version)
-        if engine_series(args.factorio.expanduser()) != args.factorio_version:
+        metadata = read_metadata()
+        if engine_series(args.factorio.expanduser()) != metadata["factorio_version"]:
             raise TestFailure("release target does not match the selected Factorio engine")
         require_unreleased(metadata["version"], commit)
         print("[1/5] PASS checkout and metadata")

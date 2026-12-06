@@ -103,8 +103,8 @@ rendering and a clean multiplayer join. Fresh profiles contain no account
 credentials.
 
 This runs real clients in a headless environment. It still uses Factorio's
-graphics code. The dedicated headless executable rejected `--mp-connect` on the 2.0
-engine, so it cannot replace these clients.
+graphics code. The dedicated headless executable has no renderer, so it cannot
+pass the llvmpipe check and cannot replace these clients.
 
 ```bash
 python tools/run_factorio_tests.py -n auto

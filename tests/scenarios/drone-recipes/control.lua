@@ -10,7 +10,6 @@ for _,case in ipairs(require("__nullius-star__/scenarios/terrain-drone-recipes/f
   case.products={{name=case.name,amount=1}}
   cases[#cases+1]=case
 end
-local modern=require("__nullius-star__/factorio-version").is_2_1
 local assertions=0
 local function check(ok,message)
   assertions=assertions+1
@@ -41,7 +40,7 @@ script.on_nth_tick(1,function()
   for i,case in ipairs(cases) do
     local recipe=prototypes.recipe[case.name]
     check(recipe~=nil,case.name.." recipe exists")
-    local categories=modern and recipe.categories or {recipe.category}
+    local categories=recipe.categories
     check(#categories==1 and categories[1]==case.category,case.name.." category")
     check(recipe.energy==case.seconds,case.name.." duration")
     parts(recipe.ingredients,case.ingredients,case.name.." ingredients")

@@ -83,7 +83,7 @@ local lightning = table.deepcopy(data.raw.lightning.lightning)
 lightning.name = "nullius-fulgora-lightning"
 lightning.localised_name = {"entity-name.lightning"}
 lightning.factoriopedia_simulation = nil
-lightning.damage = require("factorio-version").is_2_1 and {amount=0,type="electric"} or 0
+lightning.damage = {amount=0,type="electric"}
 data:extend({lightning})
 planet.lightning_properties.lightning_types = {lightning.name}
 planet.lightning_properties.lightning_multiplier_at_day = 1

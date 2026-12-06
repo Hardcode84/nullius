@@ -1,10 +1,9 @@
-local modern = require("__nullius-star__/factorio-version").is_2_1
 local function has_category(recipe, expected)
-  local categories = modern and recipe.categories or {recipe.category}
+  local categories = recipe.categories
   return #categories == 1 and categories[1] == expected
 end
 
-local crafting_input = require("__nullius-star__/scenarios/inventory-api").crafting_input
+local crafting_input = defines.inventory.crafter_input
 local CASE = "vulcanus-hot-casting"
 local RESULT = "factorio-tests/" .. CASE .. ".json"
 local TECHNOLOGY = "nullius-hot-metalworking"

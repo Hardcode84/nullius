@@ -1,16 +1,8 @@
 local recipe_filter = {}
-local category_lists = require("factorio-version").is_2_1
 
 -- Cold path: force initialization and configuration changes.
 local function is_testing_tool(recipe)
-  local categories
-  if category_lists then
-    categories = recipe.categories
-  else
-    if recipe.category == "ee-testing-tool" then return true end
-    categories = recipe.additional_categories or {}
-  end
-  for _, category in pairs(categories) do
+  for _, category in pairs(recipe.categories) do
     if category == "ee-testing-tool" then return true end
   end
   return false

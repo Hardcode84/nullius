@@ -873,7 +873,7 @@ data:extend({
         --   apply_tint = "status",
         --   light = {intensity = 0.2, size = 2, color={1, 1, 1}, minimum_darkness = 0.1}
         -- })
-        --TODO: Below are the original lights in nullius code, above is a new one from the base game code in 2.0, if those two below don't work well, use the one above
+        --TODO: Below are the original lights in nullius code, above is a new one from the base game code, if those two below don't work well, use the one above
         electric_mining_drill_add_light_offsets(
           {
             light = {intensity = 1, size = 3, color={r=1, g=1, b=1}, minimum_darkness = 0.1},
@@ -2785,19 +2785,17 @@ data.raw["mining-drill"]["nullius-large-miner-2"].graphics_set = large_miner
 end
 
 -- Apply after reskins replace the graphics sets. Keep base connectors unchanged.
-if require("factorio-version").is_2_1 then
-  for _, name in ipairs({
-    "nullius-small-miner-2", "nullius-small-miner-3",
-    "nullius-medium-miner-2", "nullius-medium-miner-3",
-    "nullius-large-miner-1", "nullius-large-miner-2"
-  }) do
-    local miner = data.raw["mining-drill"][name]
-    miner.circuit_connector = table.deepcopy(miner.circuit_connector)
-    for i, connector in ipairs(miner.circuit_connector) do
-      connector.sprites.render_layer = "object"
-      connector.sprites.secondary_draw_order = (i == 1) and 14 or 30
-    end
-    miner.graphics_set.circuit_connector_layer = nil
-    miner.graphics_set.circuit_connector_secondary_draw_order = nil
+for _, name in ipairs({
+  "nullius-small-miner-2", "nullius-small-miner-3",
+  "nullius-medium-miner-2", "nullius-medium-miner-3",
+  "nullius-large-miner-1", "nullius-large-miner-2"
+}) do
+  local miner = data.raw["mining-drill"][name]
+  miner.circuit_connector = table.deepcopy(miner.circuit_connector)
+  for i, connector in ipairs(miner.circuit_connector) do
+    connector.sprites.render_layer = "object"
+    connector.sprites.secondary_draw_order = (i == 1) and 14 or 30
   end
+  miner.graphics_set.circuit_connector_layer = nil
+  miner.graphics_set.circuit_connector_secondary_draw_order = nil
 end

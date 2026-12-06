@@ -1,16 +1,11 @@
 local products = {}
-local modern = require("factorio-version").is_2_1
-products.probability = modern and "independent_probability" or "probability"
+products.probability = "independent_probability"
 
--- Use explicit integer bounds on both engines. The old loot schema samples
--- fractional bounds differently from item products.
+-- Use explicit integer bounds, so loot samples the same amounts as item products.
 function products.loot(name, minimum, maximum, probability)
   minimum, maximum = math.floor(minimum), math.floor(maximum)
-  if modern then
-    return {type="item", name=name, amount_min=minimum, amount_max=maximum,
-      independent_probability=probability or 1}
-  end
-  return {item=name, count_min=minimum, count_max=maximum, probability=probability or 1}
+  return {type="item", name=name, amount_min=minimum, amount_max=maximum,
+    independent_probability=probability or 1}
 end
 
 products.crystal = {

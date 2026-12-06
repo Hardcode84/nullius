@@ -7,7 +7,7 @@
 local name = "nullius-electromagnetic-pack"
 local category = "nullius-electromagnetism-1"
 local specs = require("__nullius-star__/shared/overcharged-assemblers")
-local input = require("__nullius-star__/scenarios/inventory-api").crafting_input
+local input = defines.inventory.crafter_input
 local function check(ok, message)
   storage.assertions = storage.assertions + 1
   assert(ok, message)

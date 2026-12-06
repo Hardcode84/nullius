@@ -87,13 +87,12 @@ class BootstrapPlannerTest(unittest.TestCase):
         r = batch_bound(catalog, {'plate': 10}, ['ore'], {'assembler': 1}, {}, set())
         self.assertEqual(r['status'], 'infeasible')
 
-    def test_independent_probability_is_opt_in_and_version_neutral(self):
-        for key in ('probability', 'independent_probability'):
-            row = recipe('random', 'filter', 2, {'ore': 0})
-            row['uncertain_outputs'] = [{'name': 'ore', 'amount': 1, key: .25}]
-            self.assertEqual(expected_catalog([row], ['random'])[0]['flows']['ore'], .25)
-            self.assertEqual(row['flows']['ore'], 0)
-            self.assertEqual(expected_catalog([row], [])[0]['flows']['ore'], 0)
+    def test_independent_probability_is_opt_in(self):
+        row = recipe('random', 'filter', 2, {'ore': 0})
+        row['uncertain_outputs'] = [{'name': 'ore', 'amount': 1, 'independent_probability': .25}]
+        self.assertEqual(expected_catalog([row], ['random'])[0]['flows']['ore'], .25)
+        self.assertEqual(row['flows']['ore'], 0)
+        self.assertEqual(expected_catalog([row], [])[0]['flows']['ore'], 0)
 
     def test_recovery_experiment_scales_outputs_without_scaling_sludge_or_time(self):
         rows = []
@@ -108,7 +107,7 @@ class BootstrapPlannerTest(unittest.TestCase):
             self.assertEqual(row['seconds'], 2 * scale)
         # Increasing mineral yield must retain downstream processing work.
         mineral = recipe('random', 'filter', 1, {'sludge': -1, 'ore': 0})
-        mineral['uncertain_outputs'] = [{'name': 'ore', 'amount': 1, 'probability': .25}]
+        mineral['uncertain_outputs'] = [{'name': 'ore', 'amount': 1, 'independent_probability': .25}]
         smelt = recipe('smelt', 'filter', 2, {'ore': -1, 'plate': 1})
         args = ({'plate': 10}, ['sludge'], {'filter': 1}, {}, set())
         original = batch_bound(expected_catalog([mineral, smelt], ['random']), *args)
@@ -122,7 +121,7 @@ class BootstrapPlannerTest(unittest.TestCase):
 
     def test_absolute_recovery_amount_survives_shipping_a_new_baseline(self):
         row = recipe('random', 'filter', 2, {'ore': 0})
-        row['uncertain_outputs'] = [{'name': 'ore', 'amount': 3, 'probability': .25}]
+        row['uncertain_outputs'] = [{'name': 'ore', 'amount': 3, 'independent_probability': .25}]
         self.assertEqual(expected_catalog([row], ['random'])[0]['flows']['ore'], .75)
         self.assertEqual(expected_catalog([row], ['random'], 1)[0]['flows']['ore'], .25)
         self.assertEqual(expected_catalog([row], ['random'], 3)[0]['flows']['ore'], .75)
@@ -130,10 +129,10 @@ class BootstrapPlannerTest(unittest.TestCase):
     def test_handcrafting_uses_android_categories_and_rejects_fluids(self):
         data = {'character': {'android': {'crafting_categories': ['large-crafting'], 'crafting_speed': 2}},
                 'technology': {}, 'fluid': {'gas': {'fuel_value': '1kJ'}},
-                'recipe': {'machine': {'name': 'machine', 'category': 'large-crafting',
+                'recipe': {'machine': {'name': 'machine', "categories": ['large-crafting'],
                            'ingredients': [{'name': 'plate', 'amount': 1}],
                            'results': [{'name': 'machine', 'amount': 1}], 'energy_required': 6},
-                           'fluid': {'name': 'fluid', 'category': 'large-crafting', 'ingredients': {},
+                           'fluid': {'name': 'fluid', "categories": ['large-crafting'], 'ingredients': {},
                            'results': [{'type': 'fluid', 'name': 'gas', 'amount': 1}]}}}
         boundary = {'technologies': [], 'surface': {}, 'fuel': 'gas',
                     'forbid_categories': [], 'uncertain_outputs': 'guaranteed',

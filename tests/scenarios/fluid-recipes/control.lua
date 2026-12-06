@@ -4,10 +4,9 @@
 -- act: reject the other category, select the recipe, and insert its ingredients
 -- run: 960 ticks
 -- expect: exact contracts and no input left; ingredient-free recipes fill their outputs
--- Output backpressure permits two batches on 2.0 and three on 2.1.
+-- Output backpressure permits three batches.
 local cases=require("__nullius-star__/scenarios/fluid-recipes/fixture")
 local fluid_api=require("__nullius-star__/scenarios/fluid-api")
-local modern=require("__nullius-star__/factorio-version").is_2_1
 local renamed={
 ["nullius-rocket-fuel"]="rocket-fuel",
 ["nullius-stone-recovery"]="stone",
@@ -47,7 +46,7 @@ script.on_nth_tick(1,function()
       name=renamed[name]
     end
     local recipe=assert(prototypes.recipe[name],"missing "..name)
-    local categories=modern and recipe.categories or {recipe.category}
+    local categories=recipe.categories
     check(#categories==1 and categories[1]==case.category,case.name.." category")
     check(recipe.energy==case.seconds,case.name.." duration")
     parts(recipe.ingredients,case.ingredients,case.name.." ingredients")
@@ -94,7 +93,7 @@ script.on_nth_tick(960,function(event)
   assertions=storage.assertions
   for i,case in ipairs(cases) do
     local machine=storage.machines[i]
-    local batches=#case.ingredients==0 and (modern and 3 or 2) or 1
+    local batches=#case.ingredients==0 and (3) or 1
     check(machine.products_finished==batches,case.name.." one craft: "..machine.products_finished.." status "..machine.status.." fluids "..helpers.table_to_json(machine.get_fluid_contents()))
     for _,part in ipairs(case.products) do
       local amount=part.type=="item" and machine.get_output_inventory().get_item_count(part.name) or machine.get_fluid_count(part.name)
@@ -124,6 +123,6 @@ script.on_nth_tick(960,function(event)
   end
   helpers.write_file("factorio-tests/fluid-recipes.json",helpers.table_to_json({
     schema=1,case="fluid-recipes",status="pass",factorio_version=script.active_mods.base,
-    tick=game.tick,assertions=assertions,recipes=#cases,crafts=#cases+(modern and 6 or 3),failure_count=0,failures={}
+    tick=game.tick,assertions=assertions,recipes=#cases,crafts=#cases+6,failure_count=0,failures={}
   }),false)
 end)

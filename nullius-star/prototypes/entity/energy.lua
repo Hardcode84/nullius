@@ -3579,13 +3579,10 @@ circuit_connector_definitions["nullius-solar-collector"] = circuit_connector_def
 )
 
 
-local reactor_neighbours
-if require("factorio-version").is_2_1 then
-  reactor_neighbours = table.deepcopy(data.raw.reactor["nuclear-reactor"].neighbour_connectable)
-  for _, connection in ipairs(reactor_neighbours.connections) do
-    connection.category = "nullius-reactor"
-    connection.neighbour_category = {"nullius-reactor"}
-  end
+local reactor_neighbours = table.deepcopy(data.raw.reactor["nuclear-reactor"].neighbour_connectable)
+for _, connection in ipairs(reactor_neighbours.connections) do
+  connection.category = "nullius-reactor"
+  connection.neighbour_category = {"nullius-reactor"}
 end
 
 data:extend({

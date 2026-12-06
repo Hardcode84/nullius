@@ -1,4 +1,4 @@
-local crafting_input = require("__nullius-star__/scenarios/inventory-api").crafting_input
+local crafting_input = defines.inventory.crafter_input
 -- given: each plant has 120 powder, one canister, two explosives, and 50000 fuel gas.
 -- place: two tier-1 pneumatic chemical plants on Vulcanus.
 -- connect: one CO2 tank per plant through a pipe at tick 90.

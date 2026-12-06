@@ -5,7 +5,7 @@
 -- run: native construction jobs and recipes; check spacing after each replacement.
 -- expect: research unlocks, full sink demand, no boxed variants, exactly four spacing fields.
 local names=require('__nullius-star__/shared/grounding-coils')
-local input=require('__nullius-star__/scenarios/inventory-api').crafting_input
+local input=defines.inventory.crafter_input
 local function check(ok,msg) storage.assertions=storage.assertions+1;assert(ok,msg) end
 local function place(name,x,y,raised)
   return assert(storage.surface.create_entity{name=name,position={x,y},force='player',raise_built=raised})

@@ -1,5 +1,3 @@
-local modern = require("factorio-version").is_2_1
-
 local ICONPATH = "__nullius-star__/graphics/icons/"
 local ENTITYPATH = "__nullius-star__/graphics/entity/"
 local EQUIPPATH = "__nullius-star__/graphics/equipment/"
@@ -1217,12 +1215,4 @@ local prototypes = {
   }
 }
 
-if not modern then
-  for _, prototype in ipairs(prototypes) do
-    if prototype.type == "recipe" then
-      prototype.category = prototype.categories[1]
-      prototype.categories = nil
-    end
-  end
-end
 data:extend(prototypes)

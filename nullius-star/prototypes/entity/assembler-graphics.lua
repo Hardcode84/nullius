@@ -2,7 +2,6 @@
 -- Each machine draws a base-game assembler scaled about its centre, so every
 -- native offset scales with the sprite.
 return function(entity, tier)
-  if not require("factorio-version").is_2_1 then return end
   local old = entity.graphics_set.animation.layers
   local graphics = table.deepcopy(data.raw["assembling-machine"]["assembling-machine-" .. tier].graphics_set)
   local ratio = old[1].scale / 0.5

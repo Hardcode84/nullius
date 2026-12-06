@@ -73,7 +73,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
         data = {
             "surface-property": {"pressure": {"default_value": 1000}},
             "item": {"collector": {"name": "collector", "place_result": "collector"}},
-            "recipe": {"collect": {"name": "collect", "enabled": True, "category": "capture",
+            "recipe": {"collect": {"name": "collect", "enabled": True, "categories": ["capture"],
                                    "ingredients": [], "results": [{"type": "item", "name": "trap", "amount": 1}]}},
             "assembling-machine": {"collector": {
                 "name": "collector", "crafting_categories": ["capture"], "minable": {"result": "collector"},
@@ -93,7 +93,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
             "item": {"a-plant": {"name": "a-plant", "place_result": "a-plant"},
                      "z-cell": {"name": "z-cell", "place_result": "z-cell"}},
             "character": {"character": {"crafting_categories": ["culture"]}},
-            "recipe": {"grow": {"name": "grow", "enabled": True, "category": "culture",
+            "recipe": {"grow": {"name": "grow", "enabled": True, "categories": ["culture"],
                                 "ingredients": [], "results": [{"type": "item", "name": "pack", "amount": 1}]}},
             "assembling-machine": {"a-plant": {"name": "a-plant", "crafting_categories": []},
                                    "z-cell": {"name": "z-cell", "crafting_categories": []},
@@ -726,7 +726,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
             "recipe": {
                 "bad-science": {
                     "enabled": False,
-                    "category": "research-crafting",
+                    "categories": ["research-crafting"],
                     "energy_required": 120,
                     "ingredients": [{"name": "unreachable", "amount": 50}],
                     "results": [{"name": "science", "amount": 1}],
@@ -797,7 +797,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                 "make-precursor": {
                     "name": "make-precursor",
                     "enabled": True,
-                    "category": "chemistry",
+                    "categories": ["chemistry"],
                     "energy_required": 1,
                     "ingredients": [{"name": "salt", "amount": 3}],
                     "results": [{"name": "precursor", "amount": 1}],
@@ -805,7 +805,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                 "make-product": {
                     "name": "make-product",
                     "enabled": True,
-                    "category": "chemistry",
+                    "categories": ["chemistry"],
                     "energy_required": 1,
                     "ingredients": [{"name": "precursor", "amount": 1}],
                     "results": [
@@ -862,7 +862,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                 "repair-target": {
                     "name": "repair-target",
                     "enabled": True,
-                    "category": "crafting",
+                    "categories": ["crafting"],
                     "ingredients": [
                         {"type": "item", "name": "broken-machine", "amount": 1}
                     ],
@@ -871,7 +871,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                 "make-target": {
                     "name": "make-target",
                     "enabled": False,
-                    "category": "crafting",
+                    "categories": ["crafting"],
                     "ingredients": [{"type": "item", "name": "ore", "amount": 2}],
                     "results": [{"type": "item", "name": "target", "amount": 1}],
                 },
@@ -940,7 +940,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
         # Ore reaches every part, but the pins route each part through two
         # others, so no acyclic route exists and the report follows the cycle.
         def make(inputs, product):
-            return {"enabled": True, "category": "crafting",
+            return {"enabled": True, "categories": ["crafting"],
                     "ingredients": [{"type": "item", "name": name, "amount": 1} for name in inputs],
                     "results": [{"type": "item", "name": product, "amount": 1}]}
         names = [f"part-{index}" for index in range(12)]
@@ -960,7 +960,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
         self.assertEqual(set(report["cyclic_producers"]), set(names) | {"target"})
 
     def test_hidden_technology_never_supplies_a_recipe_unlock(self) -> None:
-        recipe = {"enabled": False, "category": "crafting",
+        recipe = {"enabled": False, "categories": ["crafting"],
                   "ingredients": [{"type": "item", "name": "ore", "amount": 1}],
                   "results": [{"type": "item", "name": "target", "amount": 1}]}
         unlock = [{"type": "unlock-recipe", "recipe": "make-target"}]
@@ -1034,9 +1034,9 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                 "assembling-machine": {"filter": {"crafting_categories": ["filtration"],
                                                   "minable": {"result": "filter"}, "fixed_recipe": "gleba-air"}},
                 "recipe": {
-                    "gleba-air": {"name": "gleba-air", "category": "filtration", "ingredients": [],
+                    "gleba-air": {"name": "gleba-air", "categories": ["filtration"], "ingredients": [],
                                   "results": [{"name": "gleba-air", "amount": 1}]},
-                    "air": {"name": "air", "category": "filtration", "ingredients": [],
+                    "air": {"name": "air", "categories": ["filtration"], "ingredients": [],
                             "results": [{"name": "air", "amount": 1}]}}}
         args = SimpleNamespace(targets=["air"], technology=[], surface_property=[], available=[],
                                available_machine=["filter"], raw=[])
@@ -1054,7 +1054,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                 "assembling-machine": {"filter": {"crafting_categories": ["filtration"],
                                                   "minable": {"result": "filter"}}},
                 "recipe": {
-                    "collect": {"name": "collect", "enabled": True, "category": "filtration", "ingredients": [],
+                    "collect": {"name": "collect", "enabled": True, "categories": ["filtration"], "ingredients": [],
                                 "results": [{"name": "air", "amount": 1}]},
                     "separate": {"name": "separate", "enabled": True, "ingredients": [{"name": "air", "amount": 1}],
                                  "results": [{"name": "co2", "amount": 1}]},
@@ -1083,7 +1083,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                 "make-fluid": {
                     "name": "make-fluid",
                     "enabled": True,
-                    "category": "chemistry",
+                    "categories": ["chemistry"],
                     "ingredients": [],
                     "results": [{"type": "fluid", "name": "fluid", "amount": 1}],
                 }
@@ -1117,7 +1117,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
         )
 
     def test_fluid_ports_choose_among_repeated_executors(self) -> None:
-        recipe = {"enabled": True, "category": "roasting"}
+        recipe = {"enabled": True, "categories": ["roasting"]}
         data = {
             "item": {
                 "small": {"name": "small", "place_result": "small-mode"},
@@ -1172,7 +1172,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                 "make-product": {
                     "name": "make-product",
                     "enabled": True,
-                    "category": "chemistry",
+                    "categories": ["chemistry"],
                     "energy_required": 2,
                     "ingredients": [
                         {"type": "item", "name": "ore", "amount": 2},
@@ -1245,7 +1245,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                 "extract-gas": {
                     "name": "extract-gas",
                     "enabled": True,
-                    "category": "treatment",
+                    "categories": ["treatment"],
                     "energy_required": 2,
                     "ingredients": [
                         {"type": "item", "name": "lava", "amount": 50}
@@ -1324,7 +1324,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                 "make-a": {
                     "name": "make-a",
                     "enabled": True,
-                    "category": "chemistry",
+                    "categories": ["chemistry"],
                     "energy_required": 2,
                     "ingredients": [{"name": "ore", "amount": 1}],
                     "results": [{"name": "a", "amount": 1}],
@@ -1332,7 +1332,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                 "make-b": {
                     "name": "make-b",
                     "enabled": True,
-                    "category": "chemistry",
+                    "categories": ["chemistry"],
                     "energy_required": 2,
                     "ingredients": [{"name": "ore", "amount": 1}],
                     "results": [{"name": "b", "amount": 1}],
@@ -1340,7 +1340,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                 "make-fuel": {
                     "name": "make-fuel",
                     "enabled": True,
-                    "category": "pumping",
+                    "categories": ["pumping"],
                     "ingredients": [],
                     "results": [
                         {"type": "fluid", "name": "fuel", "amount": 100}
@@ -1454,7 +1454,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                     "make-fuel": {
                         "name": "make-fuel",
                         "enabled": True,
-                        "category": "assembly",
+                        "categories": ["assembly"],
                         "energy_required": 10,
                         "ingredients": [{"name": "ore", "amount": 1}],
                         "results": [{"name": "fuel", "amount": 2}],
@@ -1494,7 +1494,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                      "goop": {"name": "goop", "fuel_value": "1MJ", "fuel_categories": ["bio"],
                               "burnt_result": "ash"},
                      "coal": {"name": "coal", "fuel_value": "1MJ", "fuel_categories": ["chemical"]}},
-            "recipe": {"plate": {"name": "plate", "enabled": True, "category": "pressing", "energy_required": 1,
+            "recipe": {"plate": {"name": "plate", "enabled": True, "categories": ["pressing"], "energy_required": 1,
                                  "ingredients": [{"name": "ore", "amount": 1}],
                                  "results": [{"name": "plate", "amount": 1}]}},
             "assembling-machine": {"press": {"name": "press", "crafting_categories": ["pressing"],
@@ -1524,7 +1524,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                      "press": {"name": "press", "place_result": "press"},
                      "goop": {"name": "goop", "fuel_value": "1MJ", "fuel_categories": ["bio"]},
                      "coal": {"name": "coal", "fuel_value": "1MJ", "fuel_categories": ["chemical"]}},
-            "recipe": {name: {"name": name, "enabled": True, "category": "pressing", "energy_required": 1,
+            "recipe": {name: {"name": name, "enabled": True, "categories": ["pressing"], "energy_required": 1,
                               "ingredients": [{"name": "ore", "amount": 1}],
                               "results": [{"name": name, "amount": 1}]} for name in ("plate", "goop")},
             "assembling-machine": {"press": {"name": "press", "crafting_categories": ["pressing"],
@@ -1547,7 +1547,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
         data = {
             "item": {"vent": {"name": "vent", "place_result": "vent"}},
             "fluid": {"gas": {"name": "gas"}},
-            "recipe": {"venting": {"name": "venting", "enabled": True, "hidden": True, "category": "venting",
+            "recipe": {"venting": {"name": "venting", "enabled": True, "hidden": True, "categories": ["venting"],
                                    "energy_required": 1, "ingredients": [],
                                    "results": [{"type": "fluid", "name": "gas", "amount": 10}]}},
             "assembling-machine": {"vent": {"name": "vent", "crafting_categories": ["venting"], "crafting_speed": 1,
@@ -1567,7 +1567,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                     "energy_source": {"type": "burner", "fuel_categories": ["bio"], "effectivity": 0.5}}
 
         def recipe(name: str, ingredients: list, results: list) -> dict:
-            return {"name": name, "enabled": True, "category": "culture", "energy_required": 10,
+            return {"name": name, "enabled": True, "categories": ["culture"], "energy_required": 10,
                     "ingredients": [{"name": item, "amount": amount} for item, amount in ingredients],
                     "results": results}
 
@@ -1639,7 +1639,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                 "make-target": {
                     "name": "make-target",
                     "enabled": True,
-                    "category": "assembly",
+                    "categories": ["assembly"],
                     "ingredients": [{"name": "ore", "amount": 2}],
                     "results": [{"name": "target", "amount": 1}],
                 },
@@ -1761,14 +1761,14 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                 "seawater": {
                     "name": "seawater",
                     "enabled": True,
-                    "category": "seawater-pumping",
+                    "categories": ["seawater-pumping"],
                     "ingredients": [],
                     "results": [{"name": "seawater", "amount": 1}],
                 },
                 "lava": {
                     "name": "lava",
                     "enabled": True,
-                    "category": "lava-pumping",
+                    "categories": ["lava-pumping"],
                     "ingredients": [],
                     "results": [{"name": "lava", "amount": 1}],
                 },
@@ -1851,7 +1851,7 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
             "item": {name: {"stack_size": 10} for name in ("science", "titanium")},
             "character": {"character": {"crafting_categories": ["crafting"], "crafting_speed": 1}},
             "recipe": {"science": {
-                "name": "science", "enabled": True, "category": "crafting",
+                "name": "science", "enabled": True, "categories": ["crafting"],
                 "ingredients": [{"type": "item", "name": "titanium", "amount": 1}],
                 "results": [{"type": "item", "name": "science", "amount": 1}],
             }},
