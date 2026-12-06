@@ -887,8 +887,9 @@ data:extend({
     localised_description = {"",
 	    {"technology-description.nullius-produce", {"technology-description.nullius-item",
 		    tostring(1),"nullius-hangar-1", {"equipment-name.nullius-hangar-1"}}}, "\n",
-	    {"technology-description.nullius-produce", {"technology-description.nullius-item",
-		    tostring(6),"nullius-robot-frame-1", {"item-name.nullius-robot-frame-1"}}}},
+	    {"technology-description.nullius-produce", {"technology-description.nullius-or-gleba",
+		    {"technology-description.nullius-item", tostring(6), "nullius-robot-frame-1", {"item-name.nullius-robot-frame-1"}},
+		    {"technology-description.nullius-item", tostring(6), "nullius-gleba-robot-frame", {"item-name.nullius-gleba-robot-frame"}}}}},
     order = "nullius-yd",
     icons = {
       {

@@ -3,18 +3,20 @@
 -- place: test entities on cleared Gleba ground and on Nauvis; one character on each surface.
 -- act: check forbidden entity placement, locked nutrient blueprint downgrade, mode switching,
 --   fuel release and upgrade chains; then vent gases, filter air and hand-craft Gleba recipes
---   on both surfaces.
+--   on both surfaces, and assemble one Gleba robot frame in a nutrient small assembler.
 -- run: 900 ticks.
 -- expect: Gleba blocks electricity generators, water intakes, normal logistic bots, chargers,
 --   relays, pneumatic machines, oxygen venting and ordinary air, but not hangars; its filters
 --   make Gleba air, which separates into nitrogen and hydrogen sulfide, and in the second
 --   separation also residual gas; Gleba air, hydrogen sulfide and residual gas vent, and
 --   hydrogen sulfide has no barrel; both Gleba air separations, Gleba robot recipes, Gleba
---   hand crafts and nutrient machines fail on Nauvis, and digestate dissolution fails on Gleba.
+--   hand crafts, the biochemistry pack from biomolecules and nutrient machines fail on Nauvis,
+--   and digestate dissolution fails on Gleba; the robotics checkpoint counts the Gleba frame.
 local research = require("__nullius-star__/scripts/research")
 local CASE = "gleba-surface-and-modes"
 local SULFIDE = "nullius-hydrogen-sulfide"
 local DISSOLUTION = "nullius-digestate-dissolution"
+local PACK = "nullius-biochemistry-pack-2"
 local RESIDUAL = "nullius-residual-gas"
 local SEPARATIONS = {"nullius-gleba-air-separation", "nullius-gleba-air-separation-2"}
 
@@ -169,6 +171,13 @@ function start_attempts(force)
   check(nauvis_dissolver.get_recipe() and nauvis_dissolver.get_recipe().name == DISSOLUTION,
     "blueprinted Nauvis hydro plant lost digestate dissolution")
 
+  -- The cheap biochemistry pack runs only on Gleba, where its biomolecules come from culture.
+  force.recipes[PACK].enabled = true
+  local packer = blueprinted(gleba, "nullius-chemical-plant-1-bioreactor", {140, 95}, force, PACK)
+  check(packer.get_recipe() and packer.get_recipe().name == PACK, "blueprinted Gleba chemical plant lost " .. PACK)
+  local nauvis_packer = blueprinted(nauvis, "nullius-chemical-plant-1", {66, 92}, force, PACK)
+  check(nauvis_packer.get_recipe() == nil, "blueprinted Nauvis chemical plant kept " .. PACK)
+
   -- Gleba hand crafts complete on Gleba and fail on Nauvis.
   a.gleba_hands = character(gleba, {150, 95}, force, HAND_INPUTS)
   a.nauvis_hands = character(nauvis, {80, 90}, force, HAND_INPUTS)
@@ -176,6 +185,13 @@ function start_attempts(force)
   for recipe in pairs(HAND_CRAFTS) do
     check(hand_craft(a.gleba_hands, recipe) == 1, "Gleba character could not hand-craft " .. recipe)
     hand_craft(a.nauvis_hands, recipe)
+  end
+  -- Hand crafts by a character without a player stay out of production statistics, so the
+  -- frame the robotics checkpoint counts comes from a machine.
+  a.framer = nutrient(gleba, "nullius-small-assembler-1", {130, 95}, force)
+  a.framer.set_recipe("nullius-gleba-robot-frame")
+  for _, item in ipairs({"nullius-gas-bladder", "nullius-capacitor", "constant-combinator"}) do
+    a.framer.insert{name = item, count = 1}
   end
 end
 
@@ -200,6 +216,10 @@ function check_attempts()
     check(a.gleba_hands.get_item_count(product) > 0, "Gleba hand craft made no " .. product)
     check(a.nauvis_hands.get_item_count(product) == 0, "Nauvis hand craft made " .. product)
   end
+  -- The robotics checkpoint counts Gleba robot frames as it counts ordinary ones.
+  check(a.framer.products_finished == 1, "Gleba assembler made " .. a.framer.products_finished .. " robot frames")
+  local robotics = remote.call("nullius-test-checkpoints", "progress", "player", "robotics", 2)
+  check(math.abs(robotics - 1 / 6) < 1e-9, "robotics checkpoint progress " .. robotics .. " from one Gleba frame")
 end
 
 script.on_init(function() storage.assertions, storage.failures = 0, {} end)

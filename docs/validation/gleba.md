@@ -54,7 +54,7 @@ The prerequisite analyzer credits a result with positive probability to a closur
 
 ## Surface conditions and nutrient modes
 
-`gleba-surface-and-modes`, Factorio 2.1.25 (155 assertions, tick 900):
+`gleba-surface-and-modes`, Factorio 2.1.25 (205 assertions, tick 900):
 
 | Check | Result |
 |---|---|
@@ -62,6 +62,8 @@ The prerequisite analyzer credits a result with positive probability to a closur
 | Forbidden Gleba voids | `nullius-void-oxygen`, `nullius-void-compressed-oxygen`, and `nullius-void-sulfur-dioxide` fail on `nullius-gleba` and pass on `nauvis`. Nutrient chimneys on Gleba vent `nullius-gleba-air` and `nullius-hydrogen-sulfide` and leave the same amount of oxygen untouched |
 | Gleba air | A nutrient air filter runs `nullius-gleba-air` and makes no `nullius-air`; nutrient air filters cannot be placed on Nauvis. Blueprinted nutrient distilleries on Gleba keep `nullius-gleba-air-separation` and `nullius-gleba-air-separation-2` and make nitrogen and hydrogen sulfide; only the second makes residual gas, which nutrient chimneys vent, and it stays locked until Gleba Argon. The same blueprints built on Nauvis have no recipe. `nullius-hydrogen-sulfide` has no barrel |
 | Digestate dissolution | A blueprinted hydro plant bioreactor on Gleba has no `nullius-digestate-dissolution`; the same blueprint as an ordinary hydro plant on Nauvis keeps it. Without the condition the Gleba ghost keeps the recipe and the scenario fails |
+| Biochemistry pack from biomolecules | A blueprinted bioreactor chemical plant on Gleba keeps `nullius-biochemistry-pack-2`; the same blueprint as an ordinary chemical plant on Nauvis drops it. Without the condition the Nauvis ghost keeps the recipe and the scenario fails |
+| Robotics checkpoint | A nutrient small assembler on Gleba makes one `nullius-gleba-robot-frame`; the robotics checkpoint's frame requirement reads one sixth. Without the Gleba frame it reads zero and the scenario fails |
 | Hand crafts | A character on Gleba finishes `nullius-isolate-wild-culture` and `nullius-gleba-motor-1`; a character on Nauvis with the same ingredients makes neither |
 | Ordinary biology | `nullius-biochemistry-pack` and `nullius-algae` keep no surface conditions |
 | Locked blueprint downgrade | Placing a `-nutrient` ghost on Gleba before `Nutrient Technology` reverts to the ordinary entity |

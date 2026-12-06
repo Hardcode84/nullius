@@ -228,10 +228,11 @@ recipe(biochemistry, "culture-fatty-acids", "gleba-culture", 4,
   {{"domesticated-culture", 1}, {"nutrient-goop", 1}}, {{"fatty-acids", 20}})
 recipe(biochemistry, "culture-nucleotides", "gleba-culture", 6,
   {{"domesticated-culture", 1}, {"water", 10}}, {{"nucleotides", 10}})
--- The higher-yield pack takes three fluids, so it runs in a chemical plant.
+-- The higher-yield pack takes three fluids, so it runs in a chemical plant. It runs only on
+-- Gleba, so industrial biomolecules elsewhere still go through the industrial pack.
 recipe(biochemistry, "biochemistry-pack-2", "basic-chemistry", 15,
   {{"sugar", 1}, {"amino-acids", 10}, {"fatty-acids", 10}, {"nucleotides", 5}},
-  {{"biochemistry-pack", 2}})
+  {{"biochemistry-pack", 2}}, gleba_only)
 
 -- Diazotrophs fix nitrogen from Gleba air into ammonia on goop; no hydrogen or
 -- compressor is involved.

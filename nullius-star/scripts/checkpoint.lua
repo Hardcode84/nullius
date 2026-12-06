@@ -89,7 +89,7 @@ local checkpoint_data = {
 			{ CHK_ITEM, STT_PRODUCE, 5, {{"nullius-efficiency-module-1"}} }},
   ["compressed-nitrogen"] = {{ CHK_FLUID, STT_CONSUME, 1000, {{"nullius-compressed-nitrogen"}} }},
   ["robotics"] = {{ CHK_ITEM, STT_PRODUCE, 1, {{"nullius-hangar-1"}} },
-			{ CHK_ITEM, STT_PRODUCE, 6, {{"nullius-robot-frame-1"}} }},
+			{ CHK_ITEM, STT_PRODUCE, 6, {{"nullius-robot-frame-1"}, {"nullius-gleba-robot-frame"}} }},
   ["logistic-robot"] = {{ CHK_ITEM, STT_PRODUCE, 8, {{"nullius-logistic-bot-1"}, {"nullius-gleba-logistic-robot"}} },
 			{ CHK_BUILD, STT_NET, 2, {{"nullius-small-supply-chest-1"}} }},
   ["logistics"] = {{ CHK_BUILD, STT_NET, 10, {{"bob-turbo-inserter"}} },
