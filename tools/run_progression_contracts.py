@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 """Check all release progression contracts against one resolved prototype dump."""
 import argparse
+from concurrent.futures import ProcessPoolExecutor
 import contextlib
 import io
+import itertools
 import json
+import multiprocessing
 from pathlib import Path
 import shutil
 import signal
 import sys
 
 import analyze_factorio_prereqs as prereqs
-from run_factorio_tests import REPOSITORY, TestFailure
+from run_factorio_tests import REPOSITORY, TestFailure, auto_worker_budget
 
 PROGRESSION_CONTRACTS = REPOSITORY / "tests/progression"
 
@@ -19,31 +22,47 @@ class ContractTimeout(Exception):
     pass
 
 
-def check_contracts(data, contracts, timeout):
+def expired(signum, frame):
+    raise ContractTimeout
+
+
+# Resolved prototypes of a worker process.
+worker_data = {}
+
+
+def load_prototypes(data_raw):
+    worker_data["prototypes"] = json.loads(data_raw.read_text(encoding="utf-8"))
+
+
+def check_contract(contract, timeout):
+    """Return the failure report of one contract, or None when it passes."""
+    output = io.StringIO()
+    previous_handler = signal.signal(signal.SIGALRM, expired)
+    try:
+        signal.alarm(timeout)
+        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+            status = prereqs.main([f"@{contract}", "--json"], resolved_data=worker_data["prototypes"])
+    except ContractTimeout:
+        return f"{contract.name}: exceeded {timeout} seconds"
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, previous_handler)
+    return f"{contract.name}:\n{output.getvalue()}" if status else None
+
+
+def check_contracts(data_raw, contracts, timeout):
+    """Check contracts in parallel worker processes and report failures in contract order.
+
+    Contracts are independent CPU-bound analyses of read-only prototypes. Each spawned
+    worker parses the dump once; forking the caller could copy a lock another thread holds.
+    """
     if not contracts:
         raise TestFailure("no progression contracts found")
-
-    def expired(signum, frame):
-        raise ContractTimeout
-
-    previous_handler = signal.signal(signal.SIGALRM, expired)
-    failures = []
-    try:
-        for contract in contracts:
-            output = io.StringIO()
-            try:
-                signal.alarm(timeout)
-                with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
-                    status = prereqs.main([f"@{contract}", "--json"], resolved_data=data)
-            except ContractTimeout:
-                failures.append(f"{contract.name}: exceeded {timeout} seconds")
-            else:
-                if status:
-                    failures.append(f"{contract.name}:\n{output.getvalue()}")
-            finally:
-                signal.alarm(0)
-    finally:
-        signal.signal(signal.SIGALRM, previous_handler)
+    workers = min(auto_worker_budget(), len(contracts))
+    with ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn"),
+                             initializer=load_prototypes, initargs=(data_raw,)) as pool:
+        failures = [failure for failure in pool.map(check_contract, contracts, itertools.repeat(timeout))
+                    if failure]
     if failures:
         raise TestFailure("\n\n".join(failures))
     return len(contracts)
@@ -58,10 +77,11 @@ def main() -> int:
         parser.error("--timeout-seconds must be positive")
     args = prereqs.parse_arguments([])
     args.data_raw = options.data_raw
-    data, directory = prereqs.dump_resolved_data(args)
+    _, directory = prereqs.dump_resolved_data(args)
+    data_raw = options.data_raw if directory is None else directory / "script-output/data-raw-dump.json"
     try:
         names = json.loads((PROGRESSION_CONTRACTS / "release.json").read_text())["contracts"]
-        count = check_contracts(data, [PROGRESSION_CONTRACTS / name for name in names], options.timeout_seconds)
+        count = check_contracts(data_raw, [PROGRESSION_CONTRACTS / name for name in names], options.timeout_seconds)
     except TestFailure as error:
         print(error, file=sys.stderr)
         return 1

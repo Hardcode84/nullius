@@ -129,11 +129,12 @@ class ReleaseBuilderTests(unittest.TestCase):
                     run_progression_contracts(root / "dump.json", 10)
 
     def test_batch_isolates_each_contract_overlay(self):
-        with patch.object(sys, "path", [str(build_release.REPOSITORY / "tools"), *sys.path]):
+        # Spawned workers import the batch module from the caller's path, as the script's own
+        # directory provides it when run from the command line.
+        with patch.object(sys, "path", [str(build_release.REPOSITORY / "tools"), *sys.path]), \
+                tempfile.TemporaryDirectory() as temporary:
             import run_progression_contracts as batch
-        with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            base = {"technology": {}}
             contracts = []
             for name in ("first", "second"):
                 overlay = root / (name + ".json")
@@ -141,20 +142,24 @@ class ReleaseBuilderTests(unittest.TestCase):
                 contract = root / (name + ".args")
                 contract.write_text(f"--prototype-overlay\n{overlay}\n--describe-technology\nnew-tech\n")
                 contracts.append(contract)
-            self.assertEqual(batch.check_contracts(base, contracts, 5), 2)
-            self.assertEqual(base, {"technology": {}})
+            data_raw = root / "dump.json"
+            data_raw.write_text(json.dumps({"technology": {}}))
+            self.assertEqual(batch.check_contracts(data_raw, contracts, 5), 2)
+            # A worker keeps its prototypes for the next contract it checks.
+            with patch.dict(batch.worker_data):
+                batch.load_prototypes(data_raw)
+                self.assertIsNone(batch.check_contract(contracts[0], 5))
+                self.assertEqual(batch.worker_data["prototypes"], {"technology": {}})
 
-    def test_batch_deadline_still_runs_the_next_contract(self):
+    def test_contract_deadline_reports_the_contract(self):
         with patch.object(sys, "path", [str(build_release.REPOSITORY / "tools"), *sys.path]):
             import run_progression_contracts as batch
         def analyze(args, *, resolved_data):
-            if args[0] == "@slow":
-                time.sleep(20)
+            time.sleep(20)
             return 0
-        with patch.object(batch.prereqs, "main", side_effect=analyze) as analyzer:
-            with self.assertRaisesRegex(batch.TestFailure, "slow: exceeded 1 seconds"):
-                batch.check_contracts({}, [Path("slow"), Path("next")], 1)
-            self.assertEqual(analyzer.call_count, 2)
+        with patch.object(batch.prereqs, "main", side_effect=analyze), \
+                patch.dict(batch.worker_data, {"prototypes": {}}):
+            self.assertEqual(batch.check_contract(Path("slow"), 1), "slow: exceeded 1 seconds")
 
     def test_validation_failure_keeps_published_pair(self):
         with tempfile.TemporaryDirectory() as temporary:
