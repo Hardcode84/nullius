@@ -23,7 +23,6 @@ Date: 06.12.2026
     - Fixed grid batteries in supercapacitor mode not counting toward their checkpoint.
   Compatibility:
     - Organisms, cultures, seeds, eggs and genomes now spoil, and biology now starts on Gleba; existing biology factories on Nauvis need stock and research from Gleba.
-    - Removed the SafeFill and Train Upgrader integrations.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.7
 Date: 10.11.2026
