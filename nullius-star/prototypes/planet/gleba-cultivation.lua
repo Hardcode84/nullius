@@ -394,6 +394,17 @@ data:extend({
 })
 data:extend({gas_void("nullius-gleba-air"), gas_void("nullius-hydrogen-sulfide")})
 
+-- Radiogenic argon and helium collect in Gleba air from the decay of potassium and the
+-- rock's trace uranium. A second separation, open as the first, draws them off as residual
+-- gas for the ordinary residual and trace separation, so physics on Gleba needs no research
+-- beyond the ordinary graph; the plain separation spares early distilleries a third output.
+local separation_2 = table.deepcopy(data.raw.recipe["nullius-gleba-air-separation"])
+separation_2.name = "nullius-gleba-air-separation-2"
+separation_2.localised_name = {"recipe-name.nullius-gleba-air-separation-2"}
+separation_2.order = "nullius-bi"
+table.insert(separation_2.results, {type = "fluid", name = "nullius-residual-gas", amount = 3})
+data:extend({separation_2})
+
 -- Silica replaces plastic, as on Vulcanus, in the first motors and in the filters for the
 -- air filter and distillery that precede Gleba plastic. Every other machine and
 -- intermediate uses its ordinary recipe with local aluminum, plastic and silicon.

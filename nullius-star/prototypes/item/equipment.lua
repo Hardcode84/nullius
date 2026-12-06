@@ -3331,7 +3331,8 @@ extend_equipment_prototypes({
       {type="item", name="small-lamp", amount=2},
       {type="item", name="nullius-rubber", amount=4},
       {type="item", name="nullius-steel-rod", amount=4},
-      {type="fluid", name="nullius-air", amount=20, fluidbox_index=1}
+      -- Nitrogen-filled tyres work on planets without breathable air.
+      {type="fluid", name="nullius-nitrogen", amount=20, fluidbox_index=1}
     },
     results = {
       {type = "item", name = "nullius-car-1", amount = 1}
@@ -3404,7 +3405,7 @@ extend_equipment_prototypes({
       {type="item", name="nullius-steel-plate", amount=25},
       {type="item", name="nullius-missile-launcher", amount=3},
       {type="item", name="nullius-rubber", amount=8},
-      {type="fluid", name="nullius-compressed-air", amount=40, fluidbox_index=1}
+      {type="fluid", name="nullius-compressed-nitrogen", amount=40, fluidbox_index=1}
     },
     results = {
       {type = "item", name = "nullius-truck-1", amount = 1}

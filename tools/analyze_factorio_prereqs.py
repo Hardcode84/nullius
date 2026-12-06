@@ -200,6 +200,11 @@ def recipe_results(recipe: Prototype) -> list[Prototype]:
 
 # A machine runs a recipe only when each fluid ingredient and result has its own
 # port in the right direction, honoring the recipe's fluid box indexes.
+def runs_recipe(machine, recipe):
+    """A machine with a fixed recipe runs only that recipe."""
+    return machine.get("fixed_recipe") in (None, recipe["name"])
+
+
 def fluid_ports_fit(recipe, machine):
     inputs = [i for i in recipe.get("ingredients", []) if i.get("type") == "fluid"]
     outputs = [i for i in recipe_results(recipe) if i.get("type") == "fluid"]
@@ -1079,6 +1084,7 @@ def analyze(data: Prototype, args: argparse.Namespace) -> Prototype:
             (prototype_type, name)
             for prototype_type, name in category_machine_entities.get(category, {}).get(item_name, [])
             if (override is None or name in override)
+            and runs_recipe(data[prototype_type][name], recipe)
             and fluid_ports_fit(recipe, data[prototype_type][name])
         ]
 

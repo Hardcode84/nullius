@@ -60,7 +60,7 @@ The prerequisite analyzer credits a result with positive probability to a closur
 |---|---|
 | Forbidden Gleba entities | Solar panels, wind turbines, grid batteries, supercapacitors, Stirling engines, steam turbines, seawater intakes, water wells, and normal logistic robots fail `nullius-hydrogen-sulfide <= 0`; they and pneumatic machines, which require `nullius-ambient-temperature >= 100`, fail placement on `nullius-gleba` |
 | Forbidden Gleba voids | `nullius-void-oxygen`, `nullius-void-compressed-oxygen`, and `nullius-void-sulfur-dioxide` fail on `nullius-gleba` and pass on `nauvis`. Nutrient chimneys on Gleba vent `nullius-gleba-air` and `nullius-hydrogen-sulfide` and leave the same amount of oxygen untouched |
-| Gleba air | A nutrient air filter runs `nullius-gleba-air` and makes no `nullius-air`; nutrient air filters cannot be placed on Nauvis. A blueprinted nutrient distillery on Gleba keeps `nullius-gleba-air-separation` and makes nitrogen and hydrogen sulfide; the same blueprint built on Nauvis has no recipe. `nullius-hydrogen-sulfide` has no barrel |
+| Gleba air | A nutrient air filter runs `nullius-gleba-air` and makes no `nullius-air`; nutrient air filters cannot be placed on Nauvis. Blueprinted nutrient distilleries on Gleba keep `nullius-gleba-air-separation` and `nullius-gleba-air-separation-2` and make nitrogen and hydrogen sulfide; only the second makes residual gas, which nutrient chimneys vent. The same blueprints built on Nauvis have no recipe. `nullius-hydrogen-sulfide` has no barrel |
 | Digestate dissolution | A blueprinted hydro plant bioreactor on Gleba has no `nullius-digestate-dissolution`; the same blueprint as an ordinary hydro plant on Nauvis keeps it. Without the condition the Gleba ghost keeps the recipe and the scenario fails |
 | Hand crafts | A character on Gleba finishes `nullius-isolate-wild-culture` and `nullius-gleba-motor-1`; a character on Nauvis with the same ingredients makes neither |
 | Ordinary biology | `nullius-biochemistry-pack` and `nullius-algae` keep no surface conditions |
@@ -242,11 +242,11 @@ python tools/audit_factorio_checkpoints.py --config tests/progression/gleba-chec
 | Result | Count |
 |---|---|
 | Checkpoints researched before landing, through Nutrient Technology | 25 |
-| Checkpoints reachable on Gleba before Physics | 36 |
+| Checkpoints reachable on Gleba through Orbital Construction | 37 |
 | Blocked checkpoints | 0 |
-| Physics research | Reachable |
+| Orbital Construction research | Reachable |
 
-Executors run on burner or void energy; a burner runs once a fuel it accepts is made. Mat samples are hand-mined; Gleba rock is mined by the nutrient Small Miner 1 once goop exists. Lab 2 and Chemical Plant 2 count by placement, Stirling engines by production, subsurface fluid extraction by Gleba air separation, and robot checkpoints by made Gleba robots and placed Gleba hangars, since chargers and relays cannot stand on Gleba. The audit proves an action route for each checkpoint; it does not measure quantities, goop supply or elapsed time.
+Executors run on burner or void energy; a burner runs once a fuel it accepts is made. Mat samples are hand-mined; Gleba rock is mined by the nutrient Small Miner 1 once goop exists. Lab 2 and Chemical Plant 2 count by placement, Stirling engines by production, subsurface fluid extraction by Gleba air separation, and robot checkpoints by made Gleba robots and placed Gleba hangars, since chargers and relays cannot stand on Gleba. A machine with a fixed recipe runs only that recipe, so nutrient air filters make no ordinary air: argon comes from residual gas of the second Gleba air separation, Car 1 and Truck 1 take nitrogen, and the rocket fuel burns in cars. The audit proves an action route for each checkpoint; it does not measure quantities, goop supply or elapsed time.
 
 ## Rocket fuel
 

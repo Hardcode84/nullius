@@ -113,8 +113,9 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
         args = SimpleNamespace(targets=["waste"], technology=[], surface_property=[], available=[],
                                available_machine=["factory"], raw=[])
         data = {"item": {"factory": {"place_result": "factory"}, "fresh": {"spoil_result": "waste"}},
-                "recipe": {"make": {"categories": ["machine-work"], "result": "fresh"},
-                           "locked": {"categories": ["machine-work"], "result": "waste", "enabled": False}},
+                "recipe": {"make": {"name": "make", "categories": ["machine-work"], "result": "fresh"},
+                           "locked": {"name": "locked", "categories": ["machine-work"], "result": "waste",
+                                      "enabled": False}},
                 "assembling-machine": {"factory": {"crafting_categories": ["machine-work"],
                                                    "energy_source": {"type": "electric"}}}}
         report = analyze(data, args)
@@ -1027,6 +1028,22 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
         self.assertEqual({step["product"]: step["producer"] for step in report["selected_recipes"]},
                          {"<recipe:dehydrate>": "dehydrate", "sludge": "dispose", "dust": "crush"})
 
+    def test_fixed_recipe_machine_runs_only_its_recipe(self) -> None:
+        # A Gleba air filter is fixed to Gleba air; it cannot make ordinary air.
+        data = {"item": {"filter": {"place_result": "filter"}},
+                "assembling-machine": {"filter": {"crafting_categories": ["filtration"],
+                                                  "minable": {"result": "filter"}, "fixed_recipe": "gleba-air"}},
+                "recipe": {
+                    "gleba-air": {"name": "gleba-air", "category": "filtration", "ingredients": [],
+                                  "results": [{"name": "gleba-air", "amount": 1}]},
+                    "air": {"name": "air", "category": "filtration", "ingredients": [],
+                            "results": [{"name": "air", "amount": 1}]}}}
+        args = SimpleNamespace(targets=["air"], technology=[], surface_property=[], available=[],
+                               available_machine=["filter"], raw=[])
+        self.assertEqual(analyze(data, args)["unresolved"], ["air"])
+        args.targets = ["gleba-air"]
+        self.assertEqual(analyze(data, args)["unresolved"], [])
+
     def test_marginal_route_does_not_build_its_machines(self) -> None:
         # The first filter needs carbon dioxide burned from ore; carbon dioxide
         # separated from air needs a standing filter, which needs its research.
@@ -1037,13 +1054,13 @@ class AnalyzePrerequisitesTest(unittest.TestCase):
                 "assembling-machine": {"filter": {"crafting_categories": ["filtration"],
                                                   "minable": {"result": "filter"}}},
                 "recipe": {
-                    "collect": {"enabled": True, "category": "filtration", "ingredients": [],
+                    "collect": {"name": "collect", "enabled": True, "category": "filtration", "ingredients": [],
                                 "results": [{"name": "air", "amount": 1}]},
-                    "separate": {"enabled": True, "ingredients": [{"name": "air", "amount": 1}],
+                    "separate": {"name": "separate", "enabled": True, "ingredients": [{"name": "air", "amount": 1}],
                                  "results": [{"name": "co2", "amount": 1}]},
-                    "burn": {"enabled": True, "ingredients": [{"name": "ore", "amount": 1}],
+                    "burn": {"name": "burn", "enabled": True, "ingredients": [{"name": "ore", "amount": 1}],
                              "results": [{"name": "co2", "amount": 1}]},
-                    "filter": {"enabled": False, "ingredients": [{"name": "co2", "amount": 1}],
+                    "filter": {"name": "filter", "enabled": False, "ingredients": [{"name": "co2", "amount": 1}],
                                "results": [{"name": "filter", "amount": 1}]}}}
         args = SimpleNamespace(targets=["co2"], technology=[], surface_property=[], available=[],
                                raw=["ore"], recipe=[("co2", "separate")])

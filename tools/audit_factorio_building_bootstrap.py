@@ -143,6 +143,7 @@ def audit(data, config, targets, research_roots, checkpoint_check=None):
             else:
                 executor = next((n for n, m in active.items()
                                  if categories.intersection(m.get('crafting_categories', []))
+                                 and prereqs.runs_recipe(m, recipe)
                                  and prereqs.fluid_ports_fit(recipe, m)), None)
             if executor is None:
                 continue

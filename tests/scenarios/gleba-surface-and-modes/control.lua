@@ -7,14 +7,16 @@
 -- run: 900 ticks.
 -- expect: Gleba blocks electricity generators, water intakes, normal logistic bots, chargers,
 --   relays, pneumatic machines, oxygen venting and ordinary air, but not hangars; its filters
---   make Gleba air, which separates into nitrogen and hydrogen sulfide; both Gleba air and
---   hydrogen sulfide vent, and hydrogen sulfide has no barrel; Gleba air separation, Gleba
---   robot recipes, Gleba hand crafts and nutrient machines fail on Nauvis, and digestate
---   dissolution fails on Gleba.
+--   make Gleba air, which separates into nitrogen and hydrogen sulfide, and in the second
+--   separation also residual gas; Gleba air, hydrogen sulfide and residual gas vent, and
+--   hydrogen sulfide has no barrel; both Gleba air separations, Gleba robot recipes, Gleba
+--   hand crafts and nutrient machines fail on Nauvis, and digestate dissolution fails on Gleba.
 local research = require("__nullius-star__/scripts/research")
 local CASE = "gleba-surface-and-modes"
 local SULFIDE = "nullius-hydrogen-sulfide"
 local DISSOLUTION = "nullius-digestate-dissolution"
+local RESIDUAL = "nullius-residual-gas"
+local SEPARATIONS = {"nullius-gleba-air-separation", "nullius-gleba-air-separation-2"}
 
 local function check(ok, message)
   storage.assertions = storage.assertions + 1
@@ -120,12 +122,15 @@ function start_attempts(force)
   -- Gleba air and hydrogen sulfide vent on Gleba; oxygen stays in the same kind of chimney.
   a.air_chimney = nutrient(gleba, "nullius-chimney-3", {140, 70}, force)
   a.sulfide_chimney = nutrient(gleba, "nullius-chimney-3", {130, 70}, force)
+  a.residual_chimney = nutrient(gleba, "nullius-chimney-3", {160, 65}, force)
   a.oxygen_chimney = nutrient(gleba, "nullius-chimney-3", {150, 70}, force)
   check(a.air_chimney.insert_fluid{name = "nullius-gleba-air", amount = 400} > 0, "chimney refused Gleba air")
   check(a.sulfide_chimney.insert_fluid{name = SULFIDE, amount = 400} > 0, "chimney refused hydrogen sulfide")
+  check(a.residual_chimney.insert_fluid{name = RESIDUAL, amount = 400} > 0, "chimney refused residual gas")
   check(a.oxygen_chimney.insert_fluid{name = "nullius-oxygen", amount = 400} > 0, "chimney refused oxygen")
   a.air_before = a.air_chimney.get_fluid_count("nullius-gleba-air")
   a.sulfide_before = a.sulfide_chimney.get_fluid_count(SULFIDE)
+  a.residual_before = a.residual_chimney.get_fluid_count(RESIDUAL)
   -- Without a barrel, hydrogen sulfide cannot leave Gleba.
   check(prototypes.item[SULFIDE .. "-barrel"] == nil, "hydrogen sulfide has a barrel")
   a.oxygen_before = a.oxygen_chimney.get_fluid_count("nullius-oxygen")
@@ -135,18 +140,19 @@ function start_attempts(force)
   local recipe = a.gleba_filter.get_recipe()
   check(recipe and recipe.name == "nullius-gleba-air", "nutrient filter does not draw Gleba air")
 
-  -- A blueprinted nutrient distillery keeps Gleba air separation on Gleba and separates
-  -- declared Gleba air into nitrogen and hydrogen sulfide. Script set_recipe skips surface conditions, so the
-  -- recipe arrives through the blueprint ghost a player would build.
-  a.separator = blueprinted(gleba, "nullius-distillery-1-nutrient", {150, 85}, force)
-  a.separator.get_fuel_inventory().insert{name = GOOP, count = 5}
-  check(a.separator.get_recipe() and a.separator.get_recipe().name == "nullius-gleba-air-separation",
-    "blueprinted Gleba distillery lost Gleba air separation")
-  check(a.separator.insert_fluid{name = "nullius-gleba-air", amount = 300} > 0, "distillery refused Gleba air")
-
-  -- The same blueprint built on Nauvis drops the recipe.
-  local still = blueprinted(nauvis, "nullius-distillery-1", {90, 75}, force)
-  check(still.get_recipe() == nil, "blueprinted Nauvis distillery kept Gleba air separation")
+  -- Blueprinted nutrient distilleries keep both Gleba air separations on Gleba and separate
+  -- declared Gleba air. Script set_recipe skips surface conditions, so the recipe arrives
+  -- through the blueprint ghost a player would build. The same blueprints built on Nauvis
+  -- drop the recipe.
+  a.separators = {}
+  for i, recipe in ipairs(SEPARATIONS) do
+    local separator = blueprinted(gleba, "nullius-distillery-1-nutrient", {140 + 10 * i, 85}, force, recipe)
+    separator.get_fuel_inventory().insert{name = GOOP, count = 5}
+    check(separator.insert_fluid{name = "nullius-gleba-air", amount = 300} > 0, "distillery refused Gleba air")
+    a.separators[recipe] = separator
+    local still = blueprinted(nauvis, "nullius-distillery-1", {90, 85 - 10 * i}, force, recipe)
+    check(still.get_recipe() == nil, "blueprinted Nauvis distillery kept " .. recipe)
+  end
   check(not nauvis.can_place_entity{name = "nullius-air-filter-1-nutrient", position = {80, 75}, force = force},
     "nutrient air filter placeable on Nauvis")
 
@@ -174,8 +180,16 @@ function check_attempts()
   check(a.oxygen_chimney.get_fluid_count("nullius-oxygen") == a.oxygen_before, "nutrient chimney vented oxygen on Gleba")
   check(a.gleba_filter.get_fluid_count("nullius-gleba-air") > 0, "Gleba filter made no Gleba air")
   check(a.gleba_filter.get_fluid_count("nullius-air") == 0, "Gleba filter made ordinary air")
-  check(a.separator.get_fluid_count("nullius-nitrogen") > 0, "Gleba air separation made no nitrogen")
-  check(a.separator.get_fluid_count(SULFIDE) > 0, "Gleba air separation made no hydrogen sulfide")
+  check(a.residual_chimney.get_fluid_count(RESIDUAL) < a.residual_before, "nutrient chimney did not vent residual gas")
+  for recipe, separator in pairs(a.separators) do
+    check(separator.get_recipe() and separator.get_recipe().name == recipe, "Gleba distillery lost " .. recipe)
+    check(separator.get_fluid_count("nullius-nitrogen") > 0, recipe .. " made no nitrogen")
+    check(separator.get_fluid_count(SULFIDE) > 0, recipe .. " made no hydrogen sulfide")
+  end
+  local residual = a.separators["nullius-gleba-air-separation-2"].get_fluid_count(RESIDUAL)
+  check(residual > 0, "Gleba air separation 2 made no residual gas")
+  check(a.separators["nullius-gleba-air-separation"].get_fluid_count(RESIDUAL) == 0,
+    "plain Gleba air separation made residual gas")
   for _, product in pairs(HAND_CRAFTS) do
     check(a.gleba_hands.get_item_count(product) > 0, "Gleba hand craft made no " .. product)
     check(a.nauvis_hands.get_item_count(product) == 0, "Nauvis hand craft made " .. product)

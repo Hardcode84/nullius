@@ -61,7 +61,7 @@ imports: carbon-rich materials, copper, aluminum
 | Oxidants poison the mats | Gleba cannot vent oxygen or sulfur dioxide; void recipes for both require `nullius-hydrogen-sulfide` at 0. Gleba itself is never terraformed: removing the hydrogen sulfide or adding oxygen would kill the mats its economy runs on |
 | No carbon dioxide | Carbon comes from carbonate rock through acid neutralization |
 | No usable surface water | No offshore pumps or water wells; water comes from rock sulfidation and biomass dewatering |
-| No seawater or breathable air | Nutrient air filters draw Gleba air, a separate fluid, instead of ordinary air. Distillery separation of Gleba air yields its components, as each planet separates its own air. Biology recipes that take seawater, air, or bulk wastewater need contained variants on Gleba; see [Contained culture](#contained-culture) |
+| No seawater or breathable air | Nutrient air filters draw Gleba air, a separate fluid, instead of ordinary air. Distillery separation of Gleba air yields its components, as each planet separates its own air. A second separation also draws off residual gas, which the ordinary residual and trace separations turn into argon and helium. Cars and trucks take nitrogen, not air, so they are built locally. Biology recipes that take seawater, air, or bulk wastewater need contained variants on Gleba; see [Contained culture](#contained-culture) |
 | Thick haze | Low `solar-power`; light limits phototrophs |
 | No ore deposits | Metals come from leach liquors |
 | No copper | Gleba rock carries no copper; Fulgora stays the sole primary copper source |
@@ -149,6 +149,7 @@ Wild culture keeps its bootstrap recipes; each strain runs its specialty better.
 |---|---|---|
 | Water | Sulfiding ferric oxide; sulfate reduction of gypsum; biomass dewatering | Low and tied to rock and gypsum throughput |
 | Hydrogen sulfide | Gleba air separation in a nutrient distillery | No barrel; never leaves Gleba. Vents like Gleba air |
+| Residual gas | The second Gleba air separation | The only local argon and helium; vents like Gleba air |
 | Hydrogen | H2S splitting in chemical plant bioreactors | Abundant and the only hydrogen without electricity; it feeds the ordinary hydrogen chemistry. Sulfur coproduct |
 | Ammonia | Nitrogen fixation on goop in flotation cell bioreactors | No hydrogen or compressor; feeds the chemical pack and the ordinary nitrogen chemistry |
 | Oxygen | Gypsum decomposition; phototroph lines | Chemistry and contained-culture input only; cannot be vented. Aerobic sulfur oxidation is the unbounded sink |

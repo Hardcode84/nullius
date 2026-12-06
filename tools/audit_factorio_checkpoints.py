@@ -16,6 +16,29 @@ from audit_vulcanus_progression import pre_physics_technologies
 from plan_factorio_factory import place_item
 
 
+def fuel_burner(data, surface, entities, fuel, products, supplied):
+    """Return an available burner, vehicles included, that burns the fuel on the surface.
+
+    Burning counts as consumption whether or not the fuel leaves a burnt result.
+    """
+    item = data.get('item', {}).get(fuel, {})
+    if not item.get('fuel_value'):
+        return None
+    categories = set(item.get('fuel_categories') or [item.get('fuel_category', 'chemical')])
+    for name, entity in sorted(entities.items()):
+        source = entity.get('burner') or entity.get('energy_source') or {}
+        if source.get('type') != 'burner' and not entity.get('burner'):
+            continue
+        if not categories & set(source.get('fuel_categories', ['chemical'])):
+            continue
+        if not prereqs.allowed_on_surface(entity, surface):
+            continue
+        placed = place_item(data, entity)
+        if placed in products or placed in supplied:
+            return name
+    return None
+
+
 def action_rows(data, surface, requirements, products, executed, supplied):
     rows = []
     entities = {n: p for entries in data.values() if isinstance(entries, dict)
@@ -58,10 +81,9 @@ def action_rows(data, surface, requirements, products, executed, supplied):
                         witness = dict(action='consume', recipe=recipe_name)
                         break
                 if witness is None:
-                    for product in products.values():
-                        if product['source'] == 'burn:' + name:
-                            witness = dict(action='burn', executor=product['executor'])
-                            break
+                    burner = fuel_burner(data, surface, entities, name, products, supplied)
+                    if burner:
+                        witness = dict(action='burn', executor=burner)
                 if witness is None and name in data.get('ammo', {}):
                     category = data['ammo'][name]['ammo_category']
                     for entity_name, turret in data.get('artillery-turret', {}).items():
@@ -136,7 +158,7 @@ def main():
             counts[row['status']] = counts.get(row['status'], 0) + 1
             if args.list:
                 actions = [r['witnesses'][0] for r in row.get('requirements', []) if r['witnesses']]
-                print(name, row['status'], json.dumps(actions))
+                print(name, row['status'], 'required' if row['required_for_roots'] else 'optional', json.dumps(actions))
             if row['status'].startswith('blocked'):
                 print(name, json.dumps(row))
         print(json.dumps(counts, indent=2))

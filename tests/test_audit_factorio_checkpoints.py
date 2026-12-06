@@ -45,6 +45,16 @@ class CheckpointActionsTest(unittest.TestCase):
                           {'hidden', 'visible'}, set())[0]
         self.assertFalse(row['witnesses'])
 
+    def test_vehicle_burns_fuel_without_burnt_result(self):
+        car = dict(minable={'result': 'car'}, energy_source={'type': 'burner', 'fuel_categories': ['chemical']})
+        data = {'recipe': {}, 'item': {'fuel': {'fuel_value': '1MJ', 'fuel_category': 'chemical'}},
+                'car': {'car': car}}
+        req = [[1, 2, 5, [['fuel']]]]
+        without_car = action_rows(data, {}, req, {'fuel': {'source': 'make'}}, set(), set())[0]
+        self.assertFalse(without_car['witnesses'])
+        row = action_rows(data, {}, req, {'fuel': {'source': 'make'}, 'car': {'source': 'make'}}, set(), set())[0]
+        self.assertEqual(row['witnesses'][0], dict(action='burn', executor='car', material='fuel', count=5))
+
 
 if __name__ == '__main__':
     unittest.main()
