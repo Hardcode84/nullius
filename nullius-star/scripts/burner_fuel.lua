@@ -8,7 +8,7 @@ function burner_fuel.release(entity)
       local stack = inventory[i]
       if stack.valid_for_read then
         entity.surface.spill_item_stack{position = entity.position, stack = stack, force = entity.force,
-          enable_looted = true, use_start_position_on_failure = true}
+          enable_looted = true, allow_belts = false, use_start_position_on_failure = true}
         stack.clear()
       end
     end

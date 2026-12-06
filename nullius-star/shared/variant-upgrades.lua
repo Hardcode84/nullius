@@ -9,6 +9,7 @@ local ENTITY_TYPES = {
   "mining-drill",
   "lab",
   "roboport",
+  "rocket-silo",
 }
 
 local function ends_with(value, suffix)

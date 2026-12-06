@@ -47,12 +47,14 @@ script.on_nth_tick(gleba_robots.PERIOD, function(event)
   gleba_robots.update()
 end)
 
-script.on_nth_tick(30,function()
+script.on_nth_tick(30,function(event)
+  if event.tick == 0 then return end
   autocraft.check_all()
   fulgora_overload.update()
 end)
 
-script.on_nth_tick(60,function()
+script.on_nth_tick(60,function(event)
+  if event.tick == 0 then return end
   supercapacitors.update()
   astronomy.update_storms()
   antiproton.expire_sites()

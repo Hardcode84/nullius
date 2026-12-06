@@ -5,13 +5,21 @@ local overcharged_assemblers = require("scripts.overcharged_assemblers")
 local gleba_transitions = require("scripts.gleba_transitions")
 local bioreactors = require("scripts.bioreactors")
 
+local VARIANT_CHECKS = {reinjection.built, overcharged_assemblers.built, supercapacitors.built,
+  gleba_transitions.built, bioreactors.built}
+
+-- A mode variant built where it is locked or invalid reverts; returns what remains.
+function settle_variant(entity)
+  for _, built in ipairs(VARIANT_CHECKS) do
+    local result = built(entity)
+    if result ~= entity then return result end
+  end
+  return entity
+end
+
 function entity_added(entity, handbuilt, tags)
   meter.built(entity,tags)
-  if reinjection.built(entity) ~= entity then return end
-  if overcharged_assemblers.built(entity) ~= entity then return end
-  if supercapacitors.built(entity) ~= entity then return end
-  if gleba_transitions.built(entity) ~= entity then return end
-  if bioreactors.built(entity) ~= entity then return end
+  if settle_variant(entity) ~= entity then return end
   fulgora_collectors.add(entity)
   grounding_coils.built(entity)
   astronomy.built(entity)

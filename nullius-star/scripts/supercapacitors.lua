@@ -55,24 +55,9 @@ function capacitors.replace(entity, name, force)
   end
   local energy = not ghost and entity.energy
   local health = not ghost and entity.health
-  local tags = ghost and entity.tags
-  local wires = {}
-  if ghost then
-    for id, connector in pairs(entity.get_wire_connectors(false)) do
-      for _, connection in pairs(connector.connections) do
-        wires[#wires + 1] = {id=id, target=connection.target, origin=connection.origin}
-      end
-    end
-  end
   local replacement = assert(replace_fluid_entity(entity, name, force, nil),
     "Cannot switch battery to " .. name)
-  if ghost then
-    replacement.tags = tags
-    for _, wire in ipairs(wires) do
-      assert(replacement.get_wire_connector(wire.id, true).connect_to(
-        wire.target, false, wire.origin), "Cannot restore battery ghost wire")
-    end
-  else
+  if not ghost then
     replacement.energy = math.min(energy, replacement.electric_buffer_size)
     replacement.health = health
   end

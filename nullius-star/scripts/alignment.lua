@@ -13,6 +13,8 @@ local ALIGN_ABSORB_ENTITY = 12
 local ALIGN_ABSORB_TECH = 13
 local ALIGN_ABSORB_CONVERT = 14
 local ALIGN_ABSORB_UNSHARE = 15
+local ABSORB_STATES = {[ALIGN_ABSORB_CHART] = true, [ALIGN_ABSORB_ENTITY] = true, [ALIGN_ABSORB_TECH] = true,
+  [ALIGN_ABSORB_CONVERT] = true, [ALIGN_ABSORB_UNSHARE] = true}
 
 
 local function lookup_force(force)
@@ -986,6 +988,9 @@ function update_align()
     ret = align_update_companion(head)
   elseif (head.state == ALIGN_TRANSPONDER) then
     ret = align_update_transponder(head)
+  elseif ABSORB_STATES[head.state] and not (head.oldforce.valid and head.newforce.valid) then
+    -- Absorption runs over several ticks; a force merged away meanwhile ends its steps.
+    ret = true
   elseif (head.state == ALIGN_ABSORB_CHART) then
     ret = align_update_absorb_chart(head)
   elseif (head.state == ALIGN_ABSORB_ENTITY) then

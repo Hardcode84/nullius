@@ -22,26 +22,15 @@ function reinjection.replace(entity,name,force)
   local ghost=entity.type=="entity-ghost"
   local health=not ghost and entity.health
   local energy=not ghost and entity.energy
-  local tags=ghost and entity.tags
   local modules={}
   if not ghost then
     local inventory=entity.get_module_inventory()
     if inventory then modules=inventory.get_contents() end
   end
-  local wires={}
-  for id,connector in pairs(entity.get_wire_connectors(false)) do
-    for _,connection in pairs(connector.connections) do
-      wires[#wires+1]={id=id,target=connection.target,origin=connection.origin}
-    end
-  end
   local replacement=assert(replace_pump_valve(entity,name,force),"Cannot switch extractor mode")
-  if ghost then replacement.tags=tags else
+  if not ghost then
     replacement.health=health
     replacement.energy=math.min(energy,replacement.electric_buffer_size)
-  end
-  for _,wire in ipairs(wires) do
-    assert(replacement.get_wire_connector(wire.id,true).connect_to(wire.target,false,wire.origin),
-      "Cannot restore extractor circuit wire")
   end
   for _,stack in ipairs(modules) do
     replacement.surface.spill_item_stack{position=replacement.position,stack=stack,

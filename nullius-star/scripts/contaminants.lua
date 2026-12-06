@@ -1,7 +1,8 @@
 -- Runs once per spoiled overgrowth strain, from its spoil trigger; no per-tick work.
 -- In a chest or on a belt the strain adds one copy of itself and turns one infectable
 -- living item in the same holder into overgrowth strain. Anywhere else it spoils into
--- itself unchanged. A holder without room for the new strain stops both.
+-- itself unchanged. A holder without room grows no copy, and converts an item only
+-- where it is alone in its stack, since that needs no room.
 local gleba_strains = require("shared.gleba-strains")
 
 local OVERGROWTH = gleba_strains.overgrowth
@@ -14,9 +15,12 @@ for _, name in ipairs(gleba_strains.infectable) do INFECTABLE[name] = true end
 local function chest(holder)
   local inventory = holder.get_inventory(defines.inventory.chest)
   inventory.insert(NEW_STRAIN)
+  -- One pass over the chest, then the first present kind in infection order.
+  local present = {}
+  for _, item in ipairs(inventory.get_contents()) do present[item.name] = true end
   for _, name in ipairs(gleba_strains.infectable) do
-    local stack = inventory.find_item_stack(name)
-    if stack then
+    if present[name] then
+      local stack = assert(inventory.find_item_stack(name))
       if stack.count == 1 then
         stack.set_stack(NEW_STRAIN)
       elseif inventory.insert(NEW_STRAIN) == 1 then
@@ -41,10 +45,12 @@ local function belt(holder)
     for position = 1, #line do
       local stack = line[position]
       if INFECTABLE[stack.name] then
+        -- Settle the held stack before the line changes under it.
         if stack.count == 1 then
           stack.set_stack(NEW_STRAIN)
-        elseif insert_on_belt(holder) then
+        else
           stack.count = stack.count - 1
+          if not insert_on_belt(holder) then stack.count = stack.count + 1 end
         end
         return
       end

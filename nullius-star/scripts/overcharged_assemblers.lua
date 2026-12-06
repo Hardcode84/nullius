@@ -26,22 +26,7 @@ end
 -- Switching preserves compatible work, settings and contents. An incompatible
 -- recipe is cancelled; its removed items are returned on the ground.
 function assemblers.replace(entity, name, force)
-  if entity.type == "entity-ghost" then
-    local tags = entity.tags
-    local wires = {}
-    for id, connector in pairs(entity.get_wire_connectors(false)) do
-      for _, connection in pairs(connector.connections) do
-        wires[#wires + 1] = {id=id, target=connection.target, origin=connection.origin}
-      end
-    end
-    local replacement = assert(replace_fluid_entity(entity, name, force, nil))
-    replacement.tags = tags
-    for _, wire in ipairs(wires) do
-      assert(replacement.get_wire_connector(wire.id, true).connect_to(
-        wire.target, false, wire.origin), "Cannot restore assembler ghost wire")
-    end
-    return replacement
-  end
+  if entity.type == "entity-ghost" then return assert(replace_fluid_entity(entity, name, force, nil)) end
   local refunded
   if not accepts_recipe(prototypes.entity[name], entity.get_recipe()) then
     refunded = entity.set_recipe(nil)

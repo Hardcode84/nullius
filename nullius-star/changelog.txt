@@ -19,8 +19,10 @@ Date: 06.12.2026
     - Late industrial research no longer requires wildlife or locomotion research.
   Bugfixes:
     - Fixed probe bodies after aligning with another force.
+    - Fixed pumps and planned buildings losing their circuit wires and settings when switching modes.
+    - Fixed grid batteries in supercapacitor mode not counting toward their checkpoint.
   Compatibility:
-    - Organisms, cultures, seeds, eggs and genomes now spoil, and biology now starts on Gleba; existing biology factories on Nauvis need stock grown on Gleba.
+    - Organisms, cultures, seeds, eggs and genomes now spoil, and biology now starts on Gleba; existing biology factories on Nauvis need stock and research from Gleba.
     - Removed the SafeFill and Train Upgrader integrations.
 ---------------------------------------------------------------------------------------------------
 Version: 0.0.7

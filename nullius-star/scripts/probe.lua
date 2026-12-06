@@ -259,6 +259,8 @@ function probe.migrate_landings()
     local target = landings[index] or {}
     for planet, records in pairs(planets) do append_landings(target, planet, records) end
     landings[index] = target
+    -- A single-player load raises no join event, so the owner's players take the bodies now.
+    for _, player in pairs(game.forces[index].players) do probe.attach_player(player) end
   end
 end
 

@@ -334,6 +334,34 @@ script.on_nth_tick(1, function(event)
       end
     end
 
+    -- Released fuel lands on the ground, never on an adjacent belt.
+    local ringed = assert(gleba.create_entity{name = "nullius-small-assembler-1", position = {92, 92}, force = force})
+    local box, ring = ringed.bounding_box, {}
+    for x = math.floor(box.left_top.x) - 1, math.ceil(box.right_bottom.x) do
+      for y = math.floor(box.left_top.y) - 1, math.ceil(box.right_bottom.y) do
+        if x < box.left_top.x or x > box.right_bottom.x or y < box.left_top.y or y > box.right_bottom.y then
+          ring[#ring + 1] = assert(gleba.create_entity{name = "transport-belt", position = {x + 0.5, y + 0.5}, force = force})
+        end
+      end
+    end
+    check(remote.call("nullius-test-transitions", "execute", ringed), "failed to enter Gleba mode beside belts")
+    local ringed_nutrient = assert(gleba.find_entity(gleba_mode("nullius-small-assembler-1"), {92, 92}))
+    ringed_nutrient.get_fuel_inventory().insert{name = "nullius-nutrient-goop", count = 2}
+    check(remote.call("nullius-test-transitions", "execute", ringed_nutrient), "failed to leave Gleba mode beside belts")
+    local on_belts, on_ground = 0, 0
+    for _, belt in ipairs(ring) do
+      for line = 1, belt.get_max_transport_line_index() do
+        on_belts = on_belts + belt.get_transport_line(line).get_item_count("nullius-nutrient-goop")
+      end
+      belt.destroy()
+    end
+    for _, drop in pairs(gleba.find_entities_filtered{name = "item-on-ground", position = {92, 92}, radius = 8}) do
+      if drop.stack.name == "nullius-nutrient-goop" then on_ground = on_ground + drop.stack.count end
+      drop.destroy()
+    end
+    check(on_belts == 0 and on_ground == 2, "released fuel: " .. on_belts .. " on belts, " .. on_ground .. " on the ground")
+    gleba.find_entity("nullius-small-assembler-1", {92, 92}).destroy()
+
     -- Upgrade chains stay in their Gleba mode.
     local chains = {
       {"inserter-nutrient", "bob-turbo-inserter-nutrient"},
@@ -354,6 +382,13 @@ script.on_nth_tick(1, function(event)
       local next_up = proto.next_upgrade
       check(next_up and next_up.name == edge[2],
         edge[1] .. " next_upgrade expected " .. edge[2] .. ", got " .. (next_up and next_up.name or "nil"))
+    end
+
+    -- Gleba modes stay out of Factoriopedia, which lists each machine once.
+    for name, proto in pairs(prototypes.entity) do
+      if name:find("%-nutrient$") or name:find("%-bioreactor$") then
+        check(proto.hidden_in_factoriopedia, name .. " is listed in Factoriopedia")
+      end
     end
 
     -- The second Gleba air separation stays locked until Gleba Argon.

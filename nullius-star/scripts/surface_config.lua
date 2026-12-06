@@ -18,6 +18,11 @@ function surface_config.configure(surface)
   if not planet or not controlled_planets[planet.name] then return end
 
   local settings = surface.map_gen_settings
+  -- A surface from an older save lacks controls its planet gained since; without one, its
+  -- resource never generates in new chunks.
+  for name, control in pairs(planet.prototype.map_gen_settings.autoplace_controls or {}) do
+    settings.autoplace_controls[name] = settings.autoplace_controls[name] or control
+  end
   if planet.name == "nullius-fulgora" then
     -- Cold configuration path: keep generated chunks and the surface seed,
     -- but use the current planet definition for subsequent terrain generation.
@@ -26,11 +31,6 @@ function surface_config.configure(surface)
     settings.autoplace_settings = native.autoplace_settings
     settings.cliff_settings = native.cliff_settings
     settings.autoplace_controls.fulgora_islands.size = native.autoplace_controls.fulgora_islands.size
-  end
-  -- A surface from an older save lacks controls its planet gained since; without one, its
-  -- resource never generates in new chunks.
-  for name, control in pairs(planet.prototype.map_gen_settings.autoplace_controls or {}) do
-    settings.autoplace_controls[name] = settings.autoplace_controls[name] or control
   end
   settings.no_enemies_mode = true
   settings.default_enable_all_autoplace_controls = false

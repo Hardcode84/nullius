@@ -11,6 +11,24 @@ function update_build_statistics(entity, force, deconstruct)
       ((deconstruct and -1) or 1))
 end
 
+-- Script replacement creates a new entity, so its wires must be reconnected.
+function entity_wires(entity)
+  local wires = {}
+  for id, connector in pairs(entity.get_wire_connectors(false)) do
+    for _, connection in pairs(connector.connections) do
+      wires[#wires + 1] = {id = id, target = connection.target, origin = connection.origin}
+    end
+  end
+  return wires
+end
+
+function restore_wires(entity, wires)
+  for _, wire in ipairs(wires) do
+    assert(entity.get_wire_connector(wire.id, true).connect_to(wire.target, false, wire.origin),
+      "Cannot restore a wire of " .. entity.name)
+  end
+end
+
 -- Cold path: preserve indexed fluid stores across entity replacement.
 local fluid_count, read_fluid, write_fluid, fluid_prototypes
 if require("factorio-version").is_2_1 then
@@ -67,6 +85,7 @@ function replace_fluid_entity(entity, newname, force, dir)
 	  if (entity.ghost_type == "assembling-machine") then
 	    recipe = entity.get_recipe()
 	  end
+	  local tags, wires = entity.tags, entity_wires(entity)
 	  entity.destroy()
     entity = surface.create_entity{
         name = "entity-ghost", force = force, direction = dir, mirror = mirrored,
@@ -74,6 +93,8 @@ function replace_fluid_entity(entity, newname, force, dir)
 	      fast_replace = true, create_build_effect_smoke = false}
     if ((entity ~= nil) and entity.valid) then
 	    entity.insert_plan = requests
+	    entity.tags = tags
+	    restore_wires(entity, wires)
 	    if (recipe ~= nil) then entity.set_recipe(recipe) end
 	  end
   else
@@ -224,7 +245,10 @@ local function match_pipette(pipette, player, event)
   end
 
   pipette.tick = event.tick
-  return replace_fluid_entity(entity, ename, player.force, nil)
+  -- The pipetted variant passes the same lock checks as a built one.
+  local replacement = replace_fluid_entity(entity, ename, player.force, nil)
+  if replacement and replacement.valid then return settle_variant(replacement) end
+  return replacement
 end
   
 function check_pipette(event)

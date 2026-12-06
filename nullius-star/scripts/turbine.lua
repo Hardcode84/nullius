@@ -339,26 +339,61 @@ end
 
 local transitions = require("scripts.transitions")
 
+-- Pump settings that keep their meaning in another pump mode. A valve mode is its
+-- circuit condition, so settings never cross between pumps and valves.
+local PUMP_SETTINGS = {"circuit_enable_disable", "circuit_condition", "connect_to_logistic_network",
+  "logistic_condition", "set_filter"}
+
+-- Togglable pumps, including their pneumatic modes, are the valves.
+local function same_pump_kind(name, newname)
+  local function pump(n) return prototypes.entity[n].type == "pump" end
+  local function valve(n) return string.find(n, "togglable-", 1, true) ~= nil end
+  return pump(name) and pump(newname) and valve(name) == valve(newname)
+end
+
 -- Global helpers for pump/valve transitions (used by vulcanus_transitions.lua).
--- Replaces entity by destroy+create (pumps and valves cannot fast_replace).
+-- Replaces entity by destroy+create (pumps and valves cannot fast_replace), so
+-- this moves the build count, wires, ghost tags and pump settings itself.
 function replace_pump_valve(entity, newname, force)
   local position = entity.position
   local direction = entity.direction
   local surface = entity.surface
   local is_ghost = (entity.type == "entity-ghost")
+  local tags = is_ghost and entity.tags
+  local wires = entity_wires(entity)
+  local same_kind = same_pump_kind(is_ghost and entity.ghost_name or entity.name, newname)
+  local behavior = same_kind and entity.get_control_behavior()
+  local settings = {}
+  if behavior then
+    for _, key in ipairs(PUMP_SETTINGS) do settings[key] = behavior[key] end
+  end
+  local filter = same_kind and not is_ghost and entity.get_fluid_filter(1)
+  if not is_ghost then update_build_statistics(entity, force, true) end
   destroy_if_valid(entity, true)
+  local replacement
   if is_ghost then
-    return surface.create_entity{
+    replacement = surface.create_entity{
       name = "entity-ghost", inner_name = newname,
       position = position, force = force, direction = direction,
       raise_built = true, create_build_effect_smoke = false,
     }
   else
-    return surface.create_entity{
+    replacement = surface.create_entity{
       name = newname, position = position,
       force = force, direction = direction, raise_built = true,
     }
   end
+  if not (replacement and replacement.valid) then return replacement end
+  if is_ghost then replacement.tags = tags else update_build_statistics(replacement, force, false) end
+  restore_wires(replacement, wires)
+  if behavior then
+    local control = replacement.get_or_create_control_behavior()
+    for key, value in pairs(settings) do control[key] = value end
+  end
+  if filter then
+    assert(replacement.set_fluid_filter(1, filter.name), "Cannot restore the filter of " .. newname)
+  end
+  return replacement
 end
 
 -- Gate for valve transitions: returns true when valve is done cycling modes.

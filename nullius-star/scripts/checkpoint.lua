@@ -193,7 +193,7 @@ end
 
 -- A building in a planet operating mode is the same building. Mode switches
 -- move the build count to the mode entity, so each mode counts as its base.
-local OPERATING_MODES = {"-nutrient", "-bioreactor", "-pneumatic", "-thermal", "-overcharged"}
+local OPERATING_MODES = {"-nutrient", "-bioreactor", "-pneumatic", "-thermal", "-overcharged", "-supercapacitor"}
 for _, requirements in pairs(checkpoint_data) do
   for _, req in ipairs(requirements) do
     if req[1] == CHK_BUILD then
