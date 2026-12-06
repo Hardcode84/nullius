@@ -42,21 +42,26 @@ local function attrition(network, due, rng, tiles_per_tick)
   local rate = logistic_rate + construction * tiles_per_tick.construction
   due = due + HAZARD_PER_TILE * gleba_robots.PERIOD * rate
   local lists = {}
-  while due >= 1 do
+  -- Only busy robots fail. A due count is spent only on a failed robot; otherwise it
+  -- carries to the next period: counted robots without a flying entity, such as one
+  -- being inserted, have nothing to fail yet.
+  while due >= 1 and rate > 0 do
     local kind = rng() * rate < logistic_rate and "logistic_robots" or "construction_robots"
     lists[kind] = lists[kind] or network[kind]
     local list = lists[kind]
-    -- Counted robots without a flying entity, such as one being inserted, have
-    -- nothing to fail yet; the due count carries to the next period.
-    if #list == 0 then break end
-    local start = rng(#list)
-    for offset = 0, #list - 1 do
-      local robot = list[(start + offset - 1) % #list + 1]
-      if robot.valid then
-        fail(robot)
-        break
+    local failed = false
+    if #list > 0 then
+      local start = rng(#list)
+      for offset = 0, #list - 1 do
+        local robot = list[(start + offset - 1) % #list + 1]
+        if robot.valid then
+          fail(robot)
+          failed = true
+          break
+        end
       end
     end
+    if not failed then break end
     due = due - 1
   end
   return due
