@@ -179,8 +179,8 @@ unlocks it on every planet.
 | Chlorine | Deacon process with gypsum oxygen | Sulfur Processing 2 |
 | Sodium hydroxide | Causticization of soda ash with gypsum lime; the limestone burns back to lime in a nutrient medium furnace | Alkali Processing and Limestone Processing 1, both before Nutrient Technology |
 | Boxed sodium hydroxide | Causticization from boxed soda ash and lime, the only boxed route without electrolysis | Bulk Alkali Processing, after Alkali Processing and Mass Production 5 |
-| Metallic sodium | Carbothermic reduction of soda ash with digestate graphite and refractory brick in a nutrient medium furnace, the global route Vulcanus runs in its radiators | Sodium Processing |
-| Boxed metallic sodium | Carbothermic reduction from boxed soda ash, graphite and refractory brick | Bulk Alkali Processing |
+| Metallic sodium | Carbothermic reduction of soda ash with digestate graphite and refractory brick in a nutrient medium furnace; the route is global, and Vulcanus runs it in its radiators | Sodium Processing |
+| Boxed metallic sodium | Carbothermic reduction from boxed soda ash, graphite and refractory brick in a nutrient large furnace | Bulk Alkali Processing |
 
 The wash yields chlorine and sodium hydroxide feedstock in a fixed proportion.
 

@@ -9,13 +9,13 @@ nullius-hydro-plant-1
 --available-machine
 nullius-boxer
 --available-machine
-nullius-medium-furnace-1
+nullius-large-furnace-1
 --executor
 nullius-water-treatment=nullius-hydro-plant-1-bioreactor
 --executor
 packaging=nullius-boxer-nutrient
 --executor
-gleba-roasting=nullius-medium-furnace-1-nutrient
+bulk-smelting=nullius-large-furnace-1-nutrient
 --executor
 dry-smelting=nullius-small-furnace-1-nutrient
 --recipe

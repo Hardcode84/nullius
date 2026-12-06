@@ -1,0 +1,10 @@
+@tests/progression/nauvis-raw-boundary.args
+--technology
+nullius-bulk-alkali-processing
+--require-no-additional-technologies
+--available-machine
+nullius-large-furnace-1
+--recipe
+nullius-box-sodium=nullius-boxed-carbothermic-sodium
+nullius-box-sodium=1
+nullius-large-furnace-1=1

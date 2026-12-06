@@ -215,7 +215,7 @@ The boxed contract declares the boxer and medium assembler available. On the Gle
 
 ## Physics
 
-`gleba-physics`, Factorio 2.1.25 (58 assertions, tick 16,200): on Gleba without electricity, a nutrient Medium Furnace 1 runs one loose carbothermic sodium batch, making 2 sodium and 90 carbon monoxide, and one boxed batch, making 4 boxes of sodium and 900 carbon monoxide. Ten Lab 2s switched to their nutrient mode move their build count to `nullius-lab-2-nutrient`; the Lab 2 checkpoint counts the ten labs, and polling completes it within 2,600 ticks. Physics then opens the ordinary machine experiment: one batch in a nutrient Large Assembler 1 makes 25 boxes of physics packs. Each batch burns goop computed from the machine's power and the recipe time.
+`gleba-physics`, Factorio 2.1.25 (58 assertions, tick 16,200): on Gleba without electricity, a nutrient Medium Furnace 1 runs one loose carbothermic sodium batch, making 2 sodium and 90 carbon monoxide, and a nutrient Large Furnace 1 runs one boxed batch, making 4 boxes of sodium and 900 carbon monoxide. Ten Lab 2s switched to their nutrient mode move their build count to `nullius-lab-2-nutrient`; the Lab 2 checkpoint counts the ten labs, and polling completes it within 2,600 ticks. Physics then opens the ordinary machine experiment: one batch in a nutrient Large Assembler 1 makes 25 boxes of physics packs. Each batch burns goop computed from the machine's power and the recipe time.
 
 `vulcanus-boxed-carbothermic-sodium`, Factorio 2.1.25 (8 assertions, tick 12,200): a high-temperature radiator held at 500 degrees by a heat interface runs one boxed batch, making 4 boxes of sodium and 900 carbon monoxide.
 
@@ -224,8 +224,10 @@ The boxed contract declares the boxer and medium assembler available. On the Gle
 | Contract | Result |
 |---|---|
 | `gleba-physics-production.args` | 25 physics packs, 20 Stirling Engine 2s, 11 Lab 2s, Nanofabricator 1, Combustion Chamber 3, Substation 2, Drone Launcher 1, 15 missiles, Large Assembler 1, the boxer and Small Assembler 2 close in 237 steps on the Gleba boundary at Physics without electricity. Sodium comes from carbothermic reduction in a nutrient Medium Furnace 2 and oxygen from gypsum decomposition. Without Physics the contract requires Physics and its closure |
-| `gleba-boxed-sodium.args` | Boxed carbothermic sodium closes at Biogeochemistry and Bulk Alkali Processing on the Gleba boundary without electricity; without Bulk Alkali Processing it requires that research, Mass Production 5 and their closure |
+| `gleba-boxed-sodium.args` | Boxed carbothermic sodium closes at Biogeochemistry and Bulk Alkali Processing in a nutrient Large Furnace 1 on the Gleba boundary without electricity; without Bulk Alkali Processing it requires that research, Mass Production 5 and their closure |
 | `vulcanus-boxed-carbothermic-sodium.args` | Boxed carbothermic sodium closes at Bulk Alkali Processing in a high-temperature radiator without electricity; at Sodium Processing alone it fails |
+| `nauvis-carbothermic-sodium.args` | Carbothermic sodium and Medium Furnace 1 close at Sodium Processing on the Nauvis boundary |
+| `nauvis-boxed-carbothermic-sodium.args` | Boxed carbothermic sodium and Large Furnace 1 close at Bulk Alkali Processing on the Nauvis boundary |
 
 The checkpoint audit runs the `checkpoint-contracts` export against the Gleba boundary:
 

@@ -650,18 +650,17 @@ extend_vulcanus_prototypes({
   },
 })
 
--- Obsolete but electricity-free sodium production by carbothermic reduction
--- and immediate condensation of sodium vapor.  Its poor yield and refractory
--- wear keep electrolysis preferable wherever power is available.  Vulcanus
--- radiators and Gleba nutrient furnaces supply the heat.
-local CARBOTHERMIC_CATEGORIES = {"nullius-high-temp-radiator", "gleba-roasting"}
+-- Obsolete sodium production by carbothermic reduction and immediate condensation
+-- of sodium vapor.  Its poor yield and refractory wear keep electrolysis preferable
+-- wherever power is available.  It runs in any furnace that vents gas; Vulcanus
+-- radiators and Gleba nutrient furnaces run it without electricity.
 extend_vulcanus_prototypes({
   {
     type = "recipe",
     name = "nullius-carbothermic-sodium",
     localised_name = {"recipe-name.nullius-carbothermic-sodium"},
     enabled = false,
-    categories = table.deepcopy(CARBOTHERMIC_CATEGORIES),
+    categories = {"nullius-high-temp-radiator", "vent-smelting"},
     subgroup = "sodium-product",
     order = "nullius-vc",
     always_show_products = true,
@@ -685,7 +684,7 @@ extend_vulcanus_prototypes({
     name = "nullius-boxed-carbothermic-sodium",
     localised_name = {"recipe-name.nullius-boxed", {"recipe-name.nullius-carbothermic-sodium"}},
     enabled = false,
-    categories = table.deepcopy(CARBOTHERMIC_CATEGORIES),
+    categories = {"nullius-high-temp-radiator", "bulk-smelting"},
     subgroup = "boxed-sodium",
     order = "nullius-vd",
     always_show_products = true,

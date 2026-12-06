@@ -84,6 +84,8 @@
     "vulcanus-titanium-stage-closure.args",
     "carbothermic-sodium.args",
     "vulcanus-boxed-carbothermic-sodium.args",
+    "nauvis-carbothermic-sodium.args",
+    "nauvis-boxed-carbothermic-sodium.args",
     "nauvis-physics-pack-titanium.args",
     "nauvis-thermal-furnace-sizes.args",
     "pneumatic-boxer.args",

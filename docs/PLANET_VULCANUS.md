@@ -162,7 +162,8 @@ soda ash + graphite + refractory material + heat -> metallic sodium
 
 - The sodium-hydroxide bootstrap is pneumatic and thermal, not electrolytic.
 - The carbothermic metallic-sodium route is global, deliberately inefficient,
-  and productivity-ineligible.
+  and productivity-ineligible. It runs in any medium furnace, boxed in a large
+  furnace; radiators run it without electricity.
 - Efficient electrolysis remains valuable after electricity is available.
 
 ### Refractory production and titanium

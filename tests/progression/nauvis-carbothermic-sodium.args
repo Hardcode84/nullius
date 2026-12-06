@@ -1,0 +1,10 @@
+@tests/progression/nauvis-raw-boundary.args
+--technology
+nullius-sodium-processing
+--require-no-additional-technologies
+--available-machine
+nullius-medium-furnace-1
+--recipe
+nullius-sodium=nullius-carbothermic-sodium
+nullius-sodium=1
+nullius-medium-furnace-1=1

@@ -2,9 +2,9 @@
 --   checkpoint, with their prerequisites; declared soda ash, graphite, refractory bricks, their
 --   boxes and goop; the physics pack's machines and boxes; gleba-physics-production.args proves
 --   each declared input closes on Gleba without electricity.
--- place: nutrient medium furnaces on cleared Gleba ground without electricity; ten Lab 2s, each
---   placement recorded as the engine records a player's build, then switched to their nutrient
---   mode; after Physics, a nutrient large assembler.
+-- place: a nutrient medium furnace and a nutrient large furnace on cleared Gleba ground without
+--   electricity; ten Lab 2s, each placement recorded as the engine records a player's build, then
+--   switched to their nutrient mode; after Physics, a nutrient large assembler.
 -- act: one carbothermic sodium batch, loose and boxed; once polling completes the Lab 2
 --   checkpoint, research Physics and run one physics machine experiment.
 -- run: 2600 ticks of checkpoint polling, then 13600 ticks of the experiment.
@@ -28,7 +28,7 @@ local CASES = {
   {machine = "nullius-medium-furnace-1", mode = "-nutrient", recipe = "nullius-carbothermic-sodium",
     items = {["nullius-soda-ash"] = 3, ["nullius-graphite"] = 6, ["nullius-refractory-brick"] = 1},
     fluids = {}, out_items = {["nullius-sodium"] = 2}, out_fluids = {[MONOXIDE] = 90}, x = 10},
-  {machine = "nullius-medium-furnace-1", mode = "-nutrient", recipe = "nullius-boxed-carbothermic-sodium",
+  {machine = "nullius-large-furnace-1", mode = "-nutrient", recipe = "nullius-boxed-carbothermic-sodium",
     items = {["nullius-box-soda-ash"] = 6, ["nullius-box-graphite"] = 12, ["nullius-box-refractory-brick"] = 1},
     fluids = {}, out_items = {["nullius-box-sodium"] = 4}, out_fluids = {[MONOXIDE] = 900}, x = 20},
 }
