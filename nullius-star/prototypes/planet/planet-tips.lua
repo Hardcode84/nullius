@@ -1,4 +1,4 @@
-for _, planet in ipairs({"vulcanus", "fulgora"}) do
+for _, planet in ipairs({"vulcanus", "fulgora", "gleba"}) do
   local contract = require("shared." .. planet .. "-tips")
   data:extend({
     {

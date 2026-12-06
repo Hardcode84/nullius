@@ -534,6 +534,8 @@ Every spoiling export, dormant forms included, outlasts the recording spoil time
 
 The wreck contains [equipment](../nullius-star/shared/gleba-starter.lua). The landing has native terrain and music. Calcite marks some dry banks. Slabs, loose stones and mineral mounds allow movement and construction. The surface has no vegetation, enemies or airborne spores.
 
+The Gleba tips and tricks open with Nutrient Technology, as the Vulcanus and Fulgora tips open with their transfer research: the briefing, then nutrient machinery, wild culture, digestate, byproducts and carbon, and Gleba robots, each after the one before.
+
 | First use | Operation |
 |---|---|
 | Start or recover | Mine three mat samples. Isolate them by hand for 12 s to get two wild cultures and four goop. |

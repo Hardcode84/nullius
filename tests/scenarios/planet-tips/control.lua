@@ -9,6 +9,8 @@ local PLANETS = {
     contract = require("__nullius-star__/shared/vulcanus-tips")},
   {planet = "nullius-fulgora", technology = "nullius-primitive-filtration", count = 6,
     contract = require("__nullius-star__/shared/fulgora-tips")},
+  {planet = "nullius-gleba", technology = "nullius-nutrient-technology", count = 6,
+    contract = require("__nullius-star__/shared/gleba-tips")},
 }
 local TAGS = {item = "item", fluid = "fluid", tile = "tile", planet = "space_location"}
 

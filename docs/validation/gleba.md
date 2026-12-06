@@ -4,6 +4,8 @@
 
 The `gleba-cultivation` scenario uses one hand isolation, the wreck equipment and the two landing patches. The android keeps mining mat samples by hand; a nutrient miner and nutrient inserter feed ferric rock into the nutrient crusher. Each machine runs when its inputs are ready, and machines supply all later fuel and materials. Leach residue roasts into `nullius-silica`, which casts standard `nullius-glass` in the nutrient foundry. The android handcrafts `Small Assembler 1` by its ordinary recipe from a wreck inserter, a wreck belt and local iron parts, switches it to nutrient mode, and reproduces a silica motor and four replacement inserters. On Factorio 2.1.24 the first biochemistry pack reached Lab 1 at tick 6,075. Wild Strain Cultivation finished at tick 19,980. The new biology lab accepted a local microbiology pack at tick 27,000. The run fixed goop from rock in 17 batches, recycled digestate in 5 batches and ended with less than one recycling batch of digestate. The scenario deadline is 30,000.
 
+`planet-tips`, Factorio 2.1.25 (120 assertions): the Gleba category is created by Nullius*, its title tip shows the planet and opens with Nutrient Technology, each later tip opens when the one before is read, and every icon tag names a prototype.
+
 ## Biology tree before the Gleba redesign
 
 The counts below refer to the tree before Gleba cultivation. The release check compares
