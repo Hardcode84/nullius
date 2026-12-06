@@ -3,7 +3,7 @@
 -- until none completes, since planet research may follow other planet research.
 -- Vulcanus identification exists only with alignment.
 local names = {"nullius-bulk-water-quenching", "nullius-bulk-polymer-free-parts-1",
-  "nullius-bulk-polymer-free-parts-2", "nullius-bulk-polymer-free-parts-3",
+  "nullius-bulk-polymer-free-parts-2", "nullius-bulk-polymer-free-parts-3", "nullius-bulk-refractory-materials",
   "nullius-vulcanus-geology-2", "nullius-vulcanus-climatology-2", "nullius-bulk-vulcanus-science",
   "nullius-vulcanus-argon", "nullius-volcanic-gas-decompression", "nullius-high-temperature-resin",
   "nullius-vulcanus-alignment", "nullius-fulgora-air-separation-2",

@@ -30,7 +30,7 @@ local ORDINARY_RESEARCH = {"nullius-mass-production-4", "nullius-mass-production
   "nullius-sulfur-processing-2", "nullius-organic-chemistry-5", "nullius-limestone-processing-1",
   "nullius-pressure-containment", "nullius-alignment-1"}
 local PLANET_RESEARCH = {"nullius-pneumatic-technology", "nullius-water-quenching",
-  "nullius-vulcanus-refractory-engineering", "nullius-bulk-refractory-materials", "nullius-primitive-filtration"}
+  "nullius-vulcanus-refractory-engineering", "nullius-primitive-filtration"}
 
 local function assert_planet(force, kept)
   for technology, recipes in pairs(PLANET) do
