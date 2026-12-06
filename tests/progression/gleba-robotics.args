@@ -2,6 +2,16 @@
 --technology
 nullius-gleba-robotics
 --require-no-additional-technologies
+--recipe
+nullius-gas-bladder=nullius-gas-bladder
+--recipe
+nullius-gleba-robot-frame=nullius-gleba-robot-frame
+--recipe
+nullius-gleba-logistic-robot=nullius-gleba-logistic-robot
+--recipe
+nullius-gleba-construction-robot=nullius-gleba-construction-robot
+nullius-gas-bladder=1
+nullius-gleba-robot-frame=1
 nullius-gleba-logistic-robot=1
 nullius-gleba-construction-robot=1
 nullius-hangar-1=1

@@ -147,7 +147,10 @@ def dump_resolved_data(args: argparse.Namespace) -> tuple[Prototype, Path | None
         config = prepare_config(run_directory, factorio)
         run_mods = run_directory / "mods"
         subject = args.mod_under_test.expanduser().resolve()
-        prepare_mods(run_mods, dependency_mods, subject, workspace_target(factorio, subject))
+        # Test-support machines run gameplay recipe categories without surface
+        # conditions; resolved data must be the shipped prototypes only.
+        prepare_mods(run_mods, dependency_mods, subject, workspace_target(factorio, subject),
+                     test_support=False)
         log_path = run_directory / "dump.log"
         completed = run_factorio(
             [

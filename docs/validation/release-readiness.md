@@ -1,10 +1,11 @@
-# Release audit, 2026-12-05
+# Release audit, 2026-12-06
 
 The last Nullius* release was `v0.0.7` at `94a97cd7`. The audit covered the
-96 commits through `2cae7663`. They changed 576 files, including 91 in the
-mod. Hold the next release until the research check passes and the release
-has its own version and changelog. The documented Gleba campaign also has
-one progression gap.
+102 commits through `059a0a48`. They changed 597 files, including 95 in the
+mod. Hold the next release: the research tree check fails on two sodium
+unlocks, the package still carries the released version and changelog, and
+the release builder can replace a tagged archive. The documented Gleba
+campaign also has one progression gap.
 
 ## Changes for players
 
@@ -19,41 +20,37 @@ one progression gap.
 
 | Finding | Evidence | Release condition |
 |---|---|---|
-| Sodium Processing and Bulk Alkali Processing unlock recipes too early | The research tree check found two violations. Loose and boxed carbothermic sodium run only on Gleba and Vulcanus. Neither research opens either planet. | Preserve independent routes on Gleba and Vulcanus. At each unlock, require access to a planet with a usable executor. Check both the loose and boxed recipes. |
+| Sodium Processing and Bulk Alkali Processing unlock recipes too early | `check_research_tree.py` on the packaged prototypes reports `planet_unlocks`: `nullius-carbothermic-sodium` at Sodium Processing and `nullius-boxed-carbothermic-sodium` at Bulk Alkali Processing run only on Gleba and Vulcanus, and neither research opens either planet. The release gate fails on it. | Preserve independent routes on Gleba and Vulcanus. At each unlock, require access to a planet with a usable executor. Check both the loose and boxed recipes. |
 | The documented landing starts before the first handcraft | With only Gleba probe research and its prerequisites, the landing contract needs 17 more technologies for `nullius-isolate-wild-culture`. They include the limestone, plumbing and compressed nitrogen checkpoints. With Nutrient Technology, it needs zero more. | State Nutrient Technology as the departure requirement in the campaign and player instructions, or supply and test a way to start from the probe alone. |
-| The package still has the released version | Both the package and changelog say 0.0.7. The builder accepted a different ZIP with the same name as the tagged ZIP. Its publication step can replace the archive and manifest at that name. | Set the next version, write the player changelog, and run the complete gate on that commit. Protect the tagged artifacts from replacement by a different commit. |
+| The package still has the released version | `info.json` and the changelog say 0.0.7, the tagged version. The dry run accepted it. `publish_release` links an existing archive aside and replaces it, so a build at 0.0.7 would overwrite the tagged ZIP name. | Set the next version, write the player changelog, and run the complete gate on that commit. Refuse a version that has a tag, and refuse to replace an existing archive. |
 
 ## Resolved findings
 
 | Finding | Resolution |
 |---|---|
+| Local checks built their prototype dump with the test-support mod, whose test machines run gameplay recipe categories without surface conditions. On that dump the research tree check passed while the packaged prototypes failed it, and contracts, the checkpoint audit and the planner saw machines the release does not ship | `analyze_factorio_prereqs.py` dumps without test support. The local research tree check now reports the same sodium violations as the gate; all 227 contracts and the Gleba checkpoint audit still pass on the corrected dump |
+| `gleba-robotics.args` did not count as coverage for the research change check, which credits only pinned or crafted recipes | The contract pins the bladder, frame and robot recipes; the check passes against 0.0.7 with 77 changed technologies and one removed |
 | The first local Gleba platform request could not run as designed: clockwork robots, roboports and primitive storage chests cannot be placed on Gleba, and the Gleba silo scenario called `launch_rocket()` directly | [Gleba robots](../PLANET_GLEBA.md#robots) replace clockwork logistics on Gleba. `gleba-robot-platform-request` has Gleba robots load the nutrient silo for a platform request; the silo launches without a script call ([validation](gleba.md#robots)) |
 
 ## Validation
 
 | Check | Result |
 |---|---|
-| Engine | Factorio 2.1.25, build 88022, with the installed required dependencies. This audit did not exercise the declared minimum 2.1.20 or the optional-mod matrix. |
-| Repository and packaged mod | The Python unit suite, deterministic archive step, strict prototype load, map creation and reload, locale audit, menu and tip simulations, and Fulgora bootstrap check passed. |
-| Scenarios | 307 of 307 passed in 6 min 4.9 s, including 24 multiplayer cases. |
-| Progression contracts | After the manifest correction, all 226 passed against the packaged prototypes. |
-| Changed research | The first run reported three uncovered Tailings Bioleaching recipes. Adding the existing contract to the release list cleared all three. The comparison reported 76 new technologies or technologies with changed direct prerequisites, and one removed technology. |
-| Save upgrades | The 0.0.1 through 0.0.5 fixtures expected Vulcanus recipes but omitted Pneumatic Technology. Adding it to the fixture forces preserved all recipe assertions. All seven tagged saves loaded and reloaded on 2.1.25 with a temporary package marked 0.0.8. The 0.0.7 fixture also checks the force that lacks the planet research. |
-
-The package used for the upgrade check differed from the audited mod only
-in its version. The official 0.0.7 ZIP has SHA-256
-`cc5a2536feabb06ae8de57552cbde760cc8f6e762c684b334a62987648026a3a`.
-The dry run at `2cae7663` built a ZIP with SHA-256
-`bffd17bae830ebd339296080e37a83597e1373e021cee659c51c1f6084ad2da2`.
+| Engine | Factorio 2.1.25 with the installed required dependencies. This audit did not exercise the declared minimum 2.1.20 or the optional-mod matrix. |
+| Gate | `build_release.py --dry-run` passed checkout and metadata, the Python unit suite and the deterministic archive, then failed packaged validation only on the research tree and research change checks; no archive was published. |
+| Scenarios | 309 of 309 passed in 6 min 4.7 s on the packaged mod. |
+| Progression contracts | 227 of 227 pass. |
+| Changed research | After the contract pins, every changed unlock is covered against the 0.0.7 prototypes: 77 changed technologies, one removed. |
+| Research tree | Two `planet_unlocks` violations, the sodium finding; no other violation. |
+| Save upgrades | Passed in the gate for the tagged saves, with the historical engines below. |
 
 Run the same package checks with the 2.1.25 installation and the historical
 engines for the tagged saves.
 
 ```bash
 python tools/build_release.py --dry-run -n auto \
-  --factorio "$FACTORIO_2_1_25" --dependency-mod-directory "$MODS_2_1" \
   --upgrade-factorio "$FACTORIO_2_0_77" --upgrade-dependency-mod-directory "$MODS_2_0" \
-  --upgrade-factorio-2-1 "$FACTORIO_2_1_19"
+  --upgrade-factorio-2-1 "$FACTORIO_2_1_19_TARBALL"
 ```
 
 Use the same resolved prototypes for both landing checks. The first command

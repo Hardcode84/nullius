@@ -134,6 +134,7 @@ def prepare_mods(
     dependency_mods: Path,
     mod_under_test: Path = MOD_UNDER_TEST,
     factorio_version: str | None = None,
+    test_support: bool = True,
 ) -> None:
     if factorio_version is not None and not mod_under_test.is_dir():
         raise TestFailure("Only source directories can be retargeted; test release ZIPs unchanged")
@@ -154,6 +155,17 @@ def prepare_mods(
     enabled.append("nullius-star")
     subject = json.loads((run_mods / "nullius-star" / "info.json").read_text())
     version = supported_factorio_version(subject["factorio_version"])
+    if test_support:
+        stage_test_support(run_mods, subject, version)
+        enabled.append("factorio-test-support")
+    mod_list = {"mods": [{"name": name, "enabled": True} for name in enabled]}
+    mod_list["mods"].append({"name": "quality", "enabled": False})
+    (run_mods / "mod-list.json").write_text(
+        json.dumps(mod_list, indent=2) + "\n", encoding="utf-8"
+    )
+
+
+def stage_test_support(run_mods: Path, subject: dict, version: str) -> None:
     support = run_mods / "factorio-test-support"
     support.mkdir()
     for source in TEST_SUPPORT_MOD.iterdir():
@@ -163,12 +175,6 @@ def prepare_mods(
     metadata["factorio_version"] = version
     metadata["dependencies"] = [f"nullius-star = {subject['version']}"]
     (support / "info.json").write_text(json.dumps(metadata, indent=2) + "\n")
-    enabled.append("factorio-test-support")
-    mod_list = {"mods": [{"name": name, "enabled": True} for name in enabled]}
-    mod_list["mods"].append({"name": "quality", "enabled": False})
-    (run_mods / "mod-list.json").write_text(
-        json.dumps(mod_list, indent=2) + "\n", encoding="utf-8"
-    )
 
 
 def prepare_config(run_directory: Path, factorio: Path) -> Path:
