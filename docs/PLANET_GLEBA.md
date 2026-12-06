@@ -231,7 +231,7 @@ The recycling carbon loss is a design value in the recipe.
 | Rule | Value |
 |---|---|
 | Items | Mode-neutral, as Vulcanus and Fulgora |
-| Switching | Ctrl+R toggles ordinary and the machine's alternate mode: nutrient or bioreactor on Gleba, bioreactor elsewhere, pneumatic and then bioreactor on Vulcanus. Bioreactor mode needs its research and the ordinary recipe |
+| Switching | Ctrl+R toggles ordinary and the machine's alternate mode: nutrient or bioreactor on Gleba, bioreactor elsewhere, pneumatic and then bioreactor on Vulcanus. On Gleba a machine with a thermal mode passes from nutrient to thermal once thermal mode is researched, since solar collectors heat it there. Bioreactor mode needs its research and the ordinary recipe. A recipe the new mode cannot run is cancelled |
 | Transitions | The common transition system: compatible recipes, contents, modules, and connections survive; stored energy and health never increase; leaving a nutrient mode releases remaining fuel |
 | Upgrades | Upgrade planners keep the mode and use ordinary machine items |
 | Logistics | [Gleba robots](#robots) in Gleba hangars. Other robots get no charge in a Gleba network |

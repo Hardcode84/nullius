@@ -1,6 +1,7 @@
 local assemblers = require("scripts.overcharged_assemblers")
 local burner_fuel = require("scripts.burner_fuel")
 local silo_modes = require("scripts.silo_modes")
+local thermal_transitions = require("scripts.thermal_transitions")
 local transitions = require("scripts.transitions")
 
 local gleba_transitions = {}
@@ -76,6 +77,15 @@ for _, spec in ipairs(require("shared.gleba-machines")) do
     condition = unlocked,
     gate = gate,
   })
+  -- Heat reaches Gleba from solar collectors, so the nutrient mode moves on to the thermal
+  -- mode, as the pneumatic mode does on Vulcanus. Electric modes cannot run on Gleba.
+  if thermal_transitions.has(ordinary) then
+    transitions.register(nutrient, ordinary .. "-thermal", {
+      condition = function(_, force) return thermal_transitions.unlocked(force, ordinary) end,
+      on_leave = burner_fuel.release,
+      replace_fn = replace,
+    })
+  end
   transitions.register(nutrient, ordinary, {on_leave = burner_fuel.release, replace_fn = replace, gate = gate})
 end
 
