@@ -1,8 +1,0 @@
-@tests/progression/nauvis-raw-boundary.args
---technology
-nullius-sodium-processing
---require-no-additional-technologies
---available
-nullius-leach-residue
---craft
-nullius-leach-residue-washing

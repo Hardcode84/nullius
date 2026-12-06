@@ -671,7 +671,7 @@ Research after these moves stops requiring only what the dropped edges reached. 
 | `antimatter-stabilizer-closure.args` | Stabilizer 2 and chassis 6 from imported antimatter | Requires Cybernetics 7 |
 | `oxygen-separation-closure.args`, `sequestration-drone-closure.args`, `woodworking-closure.args`, `wildlife-management-2-closure.args` | Every unlock of Air Separation 5, Carbon Sequestration 4, Woodworking and Wildlife Management 2 | Requires its own research |
 | `fertilizer-closure.args` | Fertilizer from grass cellulose | Requires Nitrogen Chemistry 3 |
-| `gravel-leaching-closure.args`, `leach-residue-washing-closure.args` | Gravel leaching and leach residue washing on Nauvis | Requires Alkali Processing and Sodium Processing |
+| `gravel-leaching-closure.args` | Gravel leaching on Nauvis | Requires Alkali Processing |
 | `gleba-biogeochemistry-closure.args` | Every Biogeochemistry unlock on Gleba in bioreactor and nutrient modes | Requires Biogeochemistry |
 | `fulgora-air-separation-closure.args`, `fulgora-pressure-separation-closure.args`, `fulgora-hydrocarbon-protein-closure.args` | The new Fulgora unlocks on the Fulgora boundary | Requires its own research |
 | `vulcanus-*-closure.args` | Bulk polymer-free parts 2 and 3, bulk refractory materials, high-temperature resin and gas decompression on the Vulcanus boundary | Requires its own research |

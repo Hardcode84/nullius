@@ -4103,7 +4103,6 @@ data:extend({
         type = "unlock-recipe",
         recipe = "nullius-salt"
       },
-      {type = "unlock-recipe", recipe = "nullius-leach-residue-washing"},
       {
         type = "unlock-recipe",
         recipe = "nullius-boiling-brine"
