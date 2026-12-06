@@ -1,4 +1,28 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.8
+Date: 06.12.2026
+  Features:
+    - Added Gleba: land a biological probe, cultivate its native microbial mats, and build a whole industry without electricity, up to space platforms.
+    - Added nutrient and bioreactor modes that run machines on goop, with bioreactor chemical plants, hydro plants and flotation cells on every planet.
+    - Added Gleba robots, which float on gas bladders and never need charging, but sometimes fail in flight and drop their cargo.
+    - Life now starts on Gleba: isolate native strains, breed six organism lines, keep them free of overgrowth, sequence their genomes and bring them to Nauvis.
+    - Added tailings bioleaching, with infinite productivity research for it and for organism harvests.
+    - Gleba joins the radio astronomy array.
+    - Added Gleba map settings and Gleba tips and tricks.
+  Changes:
+    - Planet-only recipes on Vulcanus, Fulgora and Gleba now unlock with research for that planet.
+    - Carbothermic sodium now runs in ordinary furnaces on any planet.
+    - Car 1 and Truck 1 now use nitrogen instead of air.
+    - Barrel recycling now returns only iron and works on any planet.
+    - Checkpoints now accept molten blooms and Gleba robots, hangars and frames.
+    - Map settings show only the resources used by the planets in play.
+    - Late industrial research no longer requires wildlife or locomotion research.
+  Bugfixes:
+    - Fixed probe bodies after aligning with another force.
+  Compatibility:
+    - Organisms, cultures, seeds, eggs and genomes now spoil, and biology now starts on Gleba; existing biology factories on Nauvis need stock grown on Gleba.
+    - Removed the SafeFill and Train Upgrader integrations.
+---------------------------------------------------------------------------------------------------
 Version: 0.0.7
 Date: 10.11.2026
   Features:

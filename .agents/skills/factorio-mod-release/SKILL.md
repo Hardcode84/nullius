@@ -52,7 +52,7 @@ Require a clean checkout, then run:
 python tools/build_release.py -n auto
 ```
 
-The only release target is Factorio 2.1, minimum version 2.1.20. Select matching
+The only release target is Factorio 2.1, minimum version 2.1.25. Select matching
 `--factorio` and `--dependency-mod-directory` paths. Use `--upgrade-factorio`
 and `--upgrade-dependency-mod-directory` for historical 2.0 fixtures. Use
 `--upgrade-factorio-2-1` when the 0.0.4 fixture needs its original 2.1 engine.
