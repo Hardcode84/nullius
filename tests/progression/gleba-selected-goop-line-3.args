@@ -1,6 +1,8 @@
 @tests/progression/gleba-selected-goop.args
 @tests/progression/gleba-selected-goop-line.args
 --technology
+nullius-gleba-argon
+--technology
 nullius-bioreactor-engineering-3
 --technology
 nullius-chemical-engineering-3

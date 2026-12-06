@@ -395,15 +395,19 @@ data:extend({
 data:extend({gas_void("nullius-gleba-air"), gas_void("nullius-hydrogen-sulfide")})
 
 -- Radiogenic argon and helium collect in Gleba air from the decay of potassium and the
--- rock's trace uranium. A second separation, open as the first, draws them off as residual
--- gas for the ordinary residual and trace separation, so physics on Gleba needs no research
--- beyond the ordinary graph; the plain separation spares early distilleries a third output.
+-- rock's trace uranium. Gleba Argon follows Air Separation 2, as Vulcanus Argon does, with a
+-- second separation that draws them off as residual gas for the ordinary residual and trace
+-- separation. Gleba has no ordinary air, so this is its only argon: Gleba research whose
+-- local products take argon requires it.
+local variant_research = require("prototypes.planet.planet-variant-research")
 local separation_2 = table.deepcopy(data.raw.recipe["nullius-gleba-air-separation"])
 separation_2.name = "nullius-gleba-air-separation-2"
 separation_2.localised_name = {"recipe-name.nullius-gleba-air-separation-2"}
-separation_2.order = "nullius-bi"
+separation_2.enabled, separation_2.order = false, "nullius-bi"
 table.insert(separation_2.results, {type = "fluid", name = "nullius-residual-gas", amount = 3})
-data:extend({separation_2})
+local gleba_argon = variant_research("nullius-gleba-argon", "nullius-dgab-argon",
+  {research = chemistry.name, pack = "nullius-biochemistry-pack"}, "nullius-air-separation-2", {separation_2.name})
+data:extend({separation_2, gleba_argon})
 
 -- Silica replaces plastic, as on Vulcanus, in the first motors and in the filters for the
 -- air filter and distillery that precede Gleba plastic. Every other machine and
@@ -872,11 +876,12 @@ recipe(zoology_2, "selected-fish-oil-harvest", "gleba-culture", 8, {{"selected-f
 -- Zoology 3 breeds arthropods from worms on wood chips, as moulting animals took to land
 -- after the plants. Arthropods graze grass and wood chips, so the arthropod line stays only
 -- as young as the grass that feeds it. Arthropods are harvested for amino acids and made
--- into the zoology pack; eggs are their dormant form.
+-- into the zoology pack; eggs are their dormant form. The arthropod genome takes physics
+-- packs, whose processors take argon on Gleba.
 local zoology_3 = {
   type = "technology", name = "nullius-zoology-3", order = "nullius-gi",
   icon = "__base__/graphics/icons/small-biter.png", icon_size = 64,
-  prerequisites = {botany_2.name, zoology_2.name}, effects = {},
+  prerequisites = {botany_2.name, zoology_2.name, gleba_argon.name}, effects = {},
   unit = {count = 50, time = 40, ingredients = {
     {"nullius-botany-pack", 1}, {"nullius-dendrology-pack", 1}, {"nullius-nematology-pack", 1},
     {"nullius-ichthyology-pack", 1},

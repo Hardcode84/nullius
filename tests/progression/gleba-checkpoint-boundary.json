@@ -1,6 +1,7 @@
 {
   "research_roots": [
-    "nullius-orbital-construction"
+    "nullius-orbital-construction",
+    "nullius-gleba-argon"
   ],
   "entrance_technologies": [
     "nullius-nutrient-technology"

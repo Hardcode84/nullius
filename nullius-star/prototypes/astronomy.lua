@@ -94,8 +94,9 @@ end
 local radio_research={
   fulgora={entry="nullius-primitive-filtration",unit=launch_research("nullius-electromagnetic-pack")},
   vulcanus={entry="nullius-pneumatic-technology",unit=launch_research("nullius-metallurgic-pack")},
-  -- Gleba records once it splits hydrogen sulfide into hydrogen; it researches in one ordinary lab.
-  gleba={entry="nullius-biogeochemistry",unit={count=10,time=45,ingredients={
+  -- Gleba records once it splits hydrogen sulfide into hydrogen and builds dish processors
+  -- once it draws argon from its air; it researches in one ordinary lab.
+  gleba={entry="nullius-gleba-argon",unit={count=10,time=45,ingredients={
     {"nullius-biochemistry-pack",20},{"nullius-physics-pack",2}}}},
 }
 for _, planet in ipairs(spec.planets) do

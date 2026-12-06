@@ -61,7 +61,7 @@ imports: carbon-rich materials, copper, aluminum
 | Oxidants poison the mats | Gleba cannot vent oxygen or sulfur dioxide; void recipes for both require `nullius-hydrogen-sulfide` at 0. Gleba itself is never terraformed: removing the hydrogen sulfide or adding oxygen would kill the mats its economy runs on |
 | No carbon dioxide | Carbon comes from carbonate rock through acid neutralization |
 | No usable surface water | No offshore pumps or water wells; water comes from rock sulfidation and biomass dewatering |
-| No seawater or breathable air | Nutrient air filters draw Gleba air, a separate fluid, instead of ordinary air. Distillery separation of Gleba air yields its components, as each planet separates its own air. A second separation also draws off residual gas, which the ordinary residual and trace separations turn into argon and helium. Cars and trucks take nitrogen, not air, so they are built locally. Biology recipes that take seawater, air, or bulk wastewater need contained variants on Gleba; see [Contained culture](#contained-culture) |
+| No seawater or breathable air | Nutrient air filters draw Gleba air, a separate fluid, instead of ordinary air. Distillery separation of Gleba air yields its components, as each planet separates its own air. A second separation, unlocked by Gleba Argon after Air Separation 2, also draws off residual gas, which the ordinary residual and trace separations turn into argon and helium. Cars and trucks take nitrogen, not air, so they are built locally. Biology recipes that take seawater, air, or bulk wastewater need contained variants on Gleba; see [Contained culture](#contained-culture) |
 | Thick haze | Low `solar-power`; light limits phototrophs |
 | No ore deposits | Metals come from leach liquors |
 | No copper | Gleba rock carries no copper; Fulgora stays the sole primary copper source |
@@ -149,7 +149,7 @@ Wild culture keeps its bootstrap recipes; each strain runs its specialty better.
 |---|---|---|
 | Water | Sulfiding ferric oxide; sulfate reduction of gypsum; biomass dewatering | Low and tied to rock and gypsum throughput |
 | Hydrogen sulfide | Gleba air separation in a nutrient distillery | No barrel; never leaves Gleba. Vents like Gleba air |
-| Residual gas | The second Gleba air separation | The only local argon and helium; vents like Gleba air |
+| Residual gas | The second Gleba air separation, from Gleba Argon | The only local argon and helium; vents like Gleba air |
 | Hydrogen | H2S splitting in chemical plant bioreactors | Abundant and the only hydrogen without electricity; it feeds the ordinary hydrogen chemistry. Sulfur coproduct |
 | Ammonia | Nitrogen fixation on goop in flotation cell bioreactors | No hydrogen or compressor; feeds the chemical pack and the ordinary nitrogen chemistry |
 | Oxygen | Gypsum decomposition; phototroph lines | Chemistry and contained-culture input only; cannot be vented. Aerobic sulfur oxidation is the unbounded sink |
@@ -284,6 +284,7 @@ Each research unit consumes one of each listed pack.
 | Nutrient Technology | Biological Probe Signal Recovery, Geology 2 and Alkali Processing | On Nauvis, 20 × 15 s with the four early packs | Harvest mats and handcraft the first wild culture and goop. Run nutrient machines, produce more goop, and make the first biochemistry packs, iron, silica, stone and glass. Make silica motors and the starter machines that need no plastic, water or gas. Run chemical plants, hydro plants and flotation cells in bioreactor mode, on any planet. |
 | Biogeochemistry | Nutrient Technology | In the wreck Lab 1 with biochemistry | Build an air filter and distillery from silica filters and digestate carbon, and separate hydrogen sulfide from Gleba air. Sulfide ferric concentrate with it for water, split it for hydrogen and sulfur, oxidize the sulfur to acid, culture acid liquor, neutralize it on carbonate for carbon dioxide and gypsum, decompose gypsum for oxygen and lime, reduce sulfur dioxide and spent iron sulfide, pyrolyse digestate for graphite, fix nitrogen into ammonia, and cast steel with local oxygen. Wash salt and natron from leach residue, strip hydrogen chloride from salt cake, and bioleach aluminum hydroxide from the residue. Make geology, climatology and electrical packs from these products. Rebuild every starter machine locally: silica filters, culture plastic and rubber, sand screened from leach residue, and every other machine by its ordinary recipe with local aluminum and polysilicon. |
 | Wild Strain Cultivation | Nutrient Technology | In the wreck Lab 1 with biochemistry | Grow a deterministic domesticated culture. Build the biology lab. Make the first microbiology packs from wild and domesticated cultures in the flotation cell bioreactor. |
+| Gleba Argon | Biogeochemistry and Air Separation 2 | Air Separation 2 packs with biochemistry | Draw residual gas from Gleba air for argon and helium. Gleba has no ordinary air, so Zoology 3 and Gleba Radio Astronomy, whose Gleba products take argon, require it. |
 | Biochemistry 1 | Wild Strain Cultivation and Biogeochemistry | In the new biology lab with biochemistry and microbiology | Recover sugar, amino acids, fatty acids and nucleotides from domesticated culture with local water and acid. Make biochemistry packs from them for less culture and machine time than the assay. |
 
 Nutrient Technology unlocks a slow recipe in the flotation cell that consumes wild
@@ -450,7 +451,7 @@ bill per research unit. A newly listed pack becomes available when its research 
 | Zoology 1 | Biology 2 | None | Biochemistry + microbiology | Worm line bred on domesticated culture, with amino acid harvest; its selected grade and open cultivation; the nematology pack from worms and amino acids |
 | Botany 2 | Botany 1 | Physics | Microbiology + botany | Tree line with wood and wood chip harvest; its selected grade and open cultivation; the dendrology pack from trees and wood |
 | Zoology 2 | Zoology 1 | Physics | Microbiology + nematology | Fish line on algae and worms with oil and amino acid harvest, returning its tank water; its selected grade and open cultivation; the ichthyology pack from fish and oil |
-| Zoology 3 | Botany 2 and Zoology 2 | None | Botany + dendrology + nematology + ichthyology | Arthropod line on grass and wood chips with amino acid harvest; its selected grade and open cultivation; the zoology pack from arthropods and amino acids |
+| Zoology 3 | Botany 2, Zoology 2 and Gleba Argon | None | Botany + dendrology + nematology + ichthyology | Arthropod line on grass and wood chips with amino acid harvest; its selected grade and open cultivation; the zoology pack from arthropods and amino acids |
 
 Each line research unlocks every role of its line, including screening. The plant
 and animal routes can be taken in either order. Gleba can make all seven packs
@@ -672,7 +673,7 @@ and correlates astronomy packs once it joins the array.
 
 | Rule | Value |
 |---|---|
-| Membership | Gleba joins the interferometry array with a nutrient-mode radio dish and correlator. Gleba Radio Astronomy follows Astronomy and Biogeochemistry, which makes the hydrogen the dish records with. It costs biochemistry and physics packs in one ordinary lab |
+| Membership | Gleba joins the interferometry array with a nutrient-mode radio dish and correlator. Gleba Radio Astronomy follows Astronomy and Gleba Argon: Biogeochemistry makes the hydrogen the dish records with, and Gleba Argon the argon for its processors. It costs biochemistry and physics packs in one ordinary lab |
 | Effect | Adds parallel correlation routes; existing routes keep their cost |
 | Reference transit | The longest one-way trip between array planets via Nauvis. It stays unchanged only if the measured Gleba-Nauvis leg is no longer than the shorter of the Vulcanus-Nauvis and Fulgora-Nauvis legs. The Gleba space connection length is chosen to meet this, and `astronomy-transit` measures it |
 | Recordings and antimatter | Unchanged spoil times follow from the unchanged reference transit |

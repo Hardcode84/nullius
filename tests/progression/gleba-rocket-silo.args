@@ -1,5 +1,7 @@
 @tests/progression/gleba-industry-routes.args
 --technology
+nullius-gleba-argon
+--technology
 nullius-rocket-science-2
 --executor
 rocketry=nullius-silo-nutrient

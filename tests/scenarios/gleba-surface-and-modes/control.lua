@@ -1,5 +1,5 @@
--- given: Gleba unlocked, before and after Nutrient Technology; declared goop, gases and hand-craft
---   ingredients.
+-- given: Gleba unlocked, before and after Nutrient Technology, then Gleba Argon; declared goop,
+--   gases and hand-craft ingredients.
 -- place: test entities on cleared Gleba ground and on Nauvis; one character on each surface.
 -- act: check forbidden entity placement, locked nutrient blueprint downgrade, mode switching,
 --   fuel release and upgrade chains; then vent gases, filter air and hand-craft Gleba recipes
@@ -330,6 +330,9 @@ script.on_nth_tick(1, function(event)
         edge[1] .. " next_upgrade expected " .. edge[2] .. ", got " .. (next_up and next_up.name or "nil"))
     end
 
+    -- The second Gleba air separation stays locked until Gleba Argon.
+    check(not force.recipes["nullius-gleba-air-separation-2"].enabled, "Gleba air separation 2 open before Gleba Argon")
+    research.complete_with_prerequisites(force.technologies["nullius-gleba-argon"])
     start_attempts(force)
   elseif event.tick == 900 then
     check_attempts()

@@ -1,5 +1,7 @@
 @tests/progression/gleba-industry-routes.args
 --technology
+nullius-gleba-argon
+--technology
 nullius-physics
 nullius-physics-pack=25
 nullius-stirling-engine-2=20
