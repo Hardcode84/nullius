@@ -570,7 +570,7 @@ Factorio research is **global per force**. Any lab on any surface contributes to
 
 #### Research Engine Contracts
 
-`experiment-research-lab-ingredients`, Factorio 2.1.24, 30 assertions, 300-tick windows.
+`experiment-research-lab-ingredients`, 300-tick windows.
 
 | Contract | Measurement |
 |---|---|
@@ -1103,8 +1103,7 @@ dish_recipe: no storm surface condition
 
 #### Measured engine contracts
 
-Factorio 2.1.24: `experiment-astronomy-effects` passes 65 assertions at tick 900;
-`experiment-storm-interference` passes 78 assertions at tick 6000.
+`experiment-astronomy-effects` and `experiment-storm-interference` measure these contracts.
 
 | Contract | Measurement |
 |---|---|

@@ -510,3 +510,12 @@ failure: unfed demolisher ceases operation or dies
 | Long-range overpressure vessels | Artillery and basic explosive shells |
 | Improved overpressure vessels | Advanced and incendiary shells |
 | Orbital overpressure delivery | Space-platform strategic delivery system |
+
+## Unresolved design decisions
+
+| Decision | Required evidence |
+|---|---|
+| Deep-deposit density and yield | Post-cargo titanium demand and travel cost |
+| Demolisher feeding model | Prototype experiment and automation behavior |
+| Sulfur balance | Sustained local science and disposal measurements |
+| Heat-pressure mechanic beyond productive heat use | Production witness showing the current heat economy lacks pressure |

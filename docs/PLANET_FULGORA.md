@@ -633,6 +633,12 @@ has no box item; bulk recipes use loose iron chloride.
 The substitutes retain the existing item IDs and separate grades. Recipe values
 are in `shared/fulgora-organics.lua`.
 
+No ordinary or boxed route may turn a substitute into metal or metal-bearing
+feedstock, including downstream assembly, recycling, unboxing and chemical
+conversion. Direct-consumer inspection does not prove this; the
+[consumer audit](../tests/progression/fulgora-intermediate-consumers.args) and
+[producer audit](../tests/progression/fulgora-component-producers.args) list the routes to check.
+
 ## Science and research
 
 | Research or product | Local route or reward |
@@ -737,7 +743,9 @@ Power multipliers apply to the corresponding ordinary assembler's working power
 and idle drain. Crafting speed and module slots stay the same. Only overcharged
 variants add EM categories for their tier. Small assemblers cannot make boxed EM.
 All variants use surge priority and the shared productivity constants. Excluded
-recipes have a zero productivity cap, including boxing and unboxing.
+recipes have a zero productivity cap, including boxing and unboxing. Overcharged
+chemical plants, refineries and hydro plants are reserved for other planets, and
+the electrolyzer progression is unchanged.
 
 | Research | Prerequisites | Total science cost | Units × time |
 |---|---|---|---|

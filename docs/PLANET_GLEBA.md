@@ -652,6 +652,9 @@ absorbing packs after a few levels.
 | Bioleaching Productivity | Biochemistry | Productivity of the three tailings bioleaching recipes, on every planet | Priced as the Vulcanus and Fulgora productivity research. Rock leaching stays out because its residue carries the carbonate of Gleba's carbon budget, and leach-residue aluminum stays out because allowing it productivity would also give it the bioreactor tier bonus |
 | Grass, Tree, Worm, Fish and Arthropod Harvest Productivity | The line's pack: botany, dendrology, nematology, ichthyology, zoology | Productivity of the line's base, selected and evolved harvest, on every planet | Harvests only: propagation, breeding, founding, genomes, screening and disposal never take productivity, so lineage and the [randomness rule](#randomness-rule) hold. Algae has no pack, so its harvests take none. No other research targets the harvests, so no recipe takes two planet bonuses. Every line's feed traces back to Gleba rock, so even at the engine's productivity ceiling no harvest loop runs without rock |
 
+At the engine's productivity ceiling no harvest sustains a line without fresh rock or
+mat samples.
+
 Nullius gives a recipe that refuses productivity a zero productivity cap, which blocks
 research productivity as well. The targeted recipes therefore allow productivity and also take
 the bioreactor tier bonus and productivity modules.

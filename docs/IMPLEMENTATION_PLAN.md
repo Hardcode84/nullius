@@ -6,7 +6,8 @@ Release `0.0.8`, reviewed 2026-12-06.
 
 | Scope | Authority |
 |---|---|
-| Planet validation | [Vulcanus](validation/vulcanus.md), [Fulgora](validation/fulgora.md), [Gleba](validation/gleba.md) |
+| Pass/fail record | Scenarios, progression contracts and release checks |
+| Planet measurements | [Vulcanus](validation/vulcanus.md), [Fulgora](validation/fulgora.md), [Gleba](validation/gleba.md) |
 | Implemented mechanics | Resolved prototypes and runtime scenario results |
 | Planet mechanics and progression | Planet design documents |
 | Other planets and endgame | Space Age brainstorming document |
@@ -16,9 +17,9 @@ Release `0.0.8`, reviewed 2026-12-06.
 
 | Area | Implemented contract | Evidence |
 |---|---|---|
-| Space Age load | Nullius* requires Factorio and Space Age 2.1.25 or later in the 2.1 series. Quality is incompatible. | Strict prototype load |
+| Space Age load | Nullius* requires Factorio and Space Age 2.1 at the minimum in `info.json`. Quality is incompatible. | Strict prototype load |
 | Planet access | Probe research gives access to Vulcanus, Fulgora and Gleba. Each force gets one wreck and one shared android on each planet it unlocks. The quick-start command transfers its caller. | Activation and shared-body scenarios |
-| [Planet research](validation/vulcanus.md#planet-research) | Planet research unlocks every planet-only recipe after the ordinary or mass production research for the same capability; no boxed planet recipe opens before its ordinary boxed counterpart | Research tree `planet_unlocks` and `planet_boxed_bypasses`, unlock scenarios, 0.0.7 upgrade bridge |
+| Planet research | Planet research unlocks every planet-only recipe after the ordinary or mass production research for the same capability; no boxed planet recipe opens before its ordinary boxed counterpart | Research tree `planet_unlocks` and `planet_boxed_bypasses`, unlock scenarios, 0.0.7 upgrade bridge |
 | Bootstrap | Free lava intake and diminishing-return gas vent prime a net-positive lava-gas loop | Vent-prime and gas-self-power scenarios |
 | Pneumatic factory | Eligible non-heavy-industry machines switch on Vulcanus through the common transition system; working machines expose correctly sized process-heat interfaces | Pneumatic lifecycle scenarios |
 | Local materials | Lava separation, bloom cooling, aluminum reduction, sulfur catalysis, inorganic barrels, renewable graphite, alkali, lubricant, glass, concrete, sulfuric acid, boric acid, and metallic sodium are reachable without seawater, organic chemistry, or electricity | Production scenarios and prerequisite manifests |
@@ -75,6 +76,9 @@ Release `0.0.8`, reviewed 2026-12-06.
 | The runner orchestrates real multiplayer scenario tests | Complete |
 | The harness compares the supported Factorio build with a candidate build | Open |
 | Vulcanus campaign timing | Open. Measure the research unlocks and the first 125 physics packs on a fixed map. Start with finite wreck stock. The factory must build its expansion machines and supply its own materials and heat. |
+| Fulgora campaign timing | Open. From the finite wreck inventory on a fixed map, extract slurry, reproduce the starter machines and logistics, and process every surplus without imports; liquids leave only through recipes or reinjection. |
+| Gleba campaign timing | Open. On a fixed map, measure transfer to the first microbiology research, to chemical science and to the first cargo delivery. |
+| Gleba design checks | Open. No release check asserts these [Gleba design](PLANET_GLEBA.md) rules: selected propagation keeps more stock per feed than base propagation after drift; only living stock and contaminants are probabilistic results; every Gleba oxygen product has a sink closing at its research; no Gleba recipe cycle returns more carbon than it consumes; every spoiling Gleba export outlasts the recording spoil time; no harvest at the productivity ceiling sustains a line without rock or mats (`gleba-harvest-ceiling-loop.json` has no caller); enriched fixation burns more goop than it makes above tier 1. |
 
 ## Planned content boundary
 

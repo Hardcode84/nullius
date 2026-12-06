@@ -5,7 +5,7 @@
 | Content | Location |
 |---|---|
 | Distributable Nullius* mod | `nullius-star/` |
-| Design and validation documents | `docs/` |
+| Design documents and measurements | `docs/` |
 | Factorio scenario tests | `tests/scenarios/` |
 | Prerequisite argument contracts | `tests/progression/` |
 | Test-support mod | `tests/factorio-test-support/` |
@@ -21,7 +21,8 @@
 
 ## Supported engine
 
-- Target Factorio 2.1 only; minimum version is 2.1.25.
+- Target Factorio 2.1 only; the minimum version is the `base` dependency in
+  `nullius-star/info.json`. Do not repeat exact engine versions in documents.
 - Build release packages and validate new changes on 2.1. Do not add 2.0 compatibility.
 - Retain older-engine fixtures only for historical comparisons and prior-release upgrades.
 
@@ -29,7 +30,10 @@ Save compatibility applies between releases. Compare changes with the last relea
 version before adding a migration or an upgrade test.
 
 Keep each planet design in its planet document. Record implementation status in
-`docs/IMPLEMENTATION_PLAN.md` and validation results in `docs/validation/`.
+`docs/IMPLEMENTATION_PLAN.md`. Scenarios, progression contracts and release
+checks are the pass/fail record; do not restate their cases, assertion counts
+or ticks in documents. `docs/validation/` keeps only measurements that no check
+asserts, with the command that regenerates each.
 Link to the owning document when another planet uses the same mechanic.
 
 ## Communication

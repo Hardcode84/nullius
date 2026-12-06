@@ -1,45 +1,13 @@
-# Fulgora validation
+# Fulgora measurements
 
-### Bootstrap audit
+Scenarios, progression contracts and release checks are the pass/fail record.
+This file keeps planner and survey measurements and the commands that regenerate them.
 
-The probe supplies the starter kit. Full finite-inventory bootstrap validation
-remains separate from the checks below.
-Resolved-prototype checks give these results:
-
-| Check | Result |
-|---|---|
-| Basic buildings and logistics | Nine targets reachable at Primitive Filtration; 29 recipe steps |
-| Hydro plant, distillery, chemical plant, electrolyzer, crusher | Reproduction routes reachable at Primitive Filtration |
-| Extractor reproduction | Research Volcanism 1 and its prerequisites with local science; starter extractors supply the first factory |
-| Geology packs | Primitive Filtration requires Geology 2; the crushed-ore recipe is ready before transfer |
-| Climatology packs | Hydro plant: 5000 air + 100 slurry → 1 pack in 60 s; Primitive Filtration |
-| Electrical packs | Local nitrogen is available from atmospheric separation |
-| Surplus bauxite | Dust conversion unlocks with Waste Management |
-| Surplus sand | Crusher: 4 sand → 3 mineral dust in 2 s; Waste Management. Boxed variant: 4 boxes → 3 boxes in 10 s; Mass Production 7 |
-
-The material checks assume powered starter machines and a supply of the six
-probabilistic crude-filtration products. They prove recipe reachability, not
-starter quantities, production time, or continuous waste balance. Basic-building
-and science checks target Factorio 2.1.
-
-Repeat the checks with `tools/analyze_factorio_prereqs.py --compact` and
-`@tests/progression/fulgora-bootstrap-basic.args`,
-`@tests/progression/fulgora-bootstrap-processing.args`,
-`@tests/progression/fulgora-bootstrap-audit.args`, or
-`@tests/progression/fulgora-bootstrap-science.args`.
-The science check passes. The full-kit check reports the research needed to
-reproduce extractors; that research is permitted after arrival.
-
-Test a finite wreck inventory in a headless scenario: extract slurry,
-reproduce the starter machines and logistics, and process every surplus without
-imports. Liquids leave only through recipes or extractor reinjection.
-
-### Initial production time
+## Initial production time
 
 `tools/plan_factorio_bootstrap.py` uses
 `tests/progression/planner/fulgora-bootstrap-timing.json` and fresh prototypes.
-The results below use the seven-extractor kit and one android, from zero stock,
-on Factorio 2.1.23.
+The results below use the seven-extractor kit and one android, from zero stock.
 Expansion kit: 1 hydro plant, 1 distillery, 4 air filters, 50 pipes, 50 belts,
 10 inserters, and 8 poles. New machines do not operate during these batches.
 
@@ -60,9 +28,9 @@ uses the nearest three usable vents from the origin in twelve seeds on 2.1:
 
 At half machine duty, expansion plus first science requires 17.6 min of work.
 
-### Building bootstrap time
+## Building bootstrap time
 
-The results below use the seven-extractor kit and one android, on Factorio 2.1.23.
+The results below use the seven-extractor kit and one android.
 The eight small tanks and two medium tanks provide 50,000 filtered-hydrocarbon
 storage and 10,000 each for six other liquids. No imported materials.
 
@@ -83,7 +51,7 @@ a compressor, a barrel pump, and medium furnace 2. The deliberately fixed-fleet
 case needs 3,707 min of production and 3,946 lab-minutes. This is a counterfactual
 capacity warning: expand extraction, processing, and labs before that research.
 It is not a normal-play duration. All 63 building types used through physics
-have a local material and research path in the separate reachability audit.
+have a local material and research path in the staged bootstrap release check.
 
 The processing-fleet batch saturates the extractor, flotation-cell, medium-furnace,
 small-assembler, and android work budgets. See the shared-pool table below.
@@ -97,7 +65,7 @@ Repeat with `tools/plan_factorio_bootstrap.py` and the
 `fulgora-building-timing.json`, `fulgora-extractor-building-timing.json`, and
 `fulgora-self-reproduction-timing.json` configs in `tests/progression/planner/`.
 
-### Mineral recovery comparison
+## Mineral recovery comparison
 
 Historical comparison with the smaller starter fleet and eight small tanks:
 
@@ -123,38 +91,6 @@ Water Filtration 3. Verify a complete water and oxygen balance before changing
 these unlocks. Inspect the routes with
 `@tests/progression/planner/fulgora-bootstrap-liquid-inspection.args`.
 
-## Planet research
-
-Fulgora Air Separation 2 and Fulgora Pressure Separation unlock the Fulgora air and residual separation variants after Air Separation 2 and High Pressure Chemistry; `fulgora-air-separation` checks that the ordinary research alone leaves them locked. The rule and results are in [Vulcanus planet research](vulcanus.md#planet-research).
-
-## Helium
-
-Validation: `tests/progression/fulgora-launch-closure-helium.args` checks that the
-local rocket path, helium, compressed helium, and research packs are reachable.
-`tests/progression/fulgora-launch-manifest.args` quantifies the rocket and silo.
-The launch and astronomy boundaries include Medium Furnace 1 for gypsum
-decomposition. Without it the oxygen route ran through the chemical plant
-bioreactor, which burns goop made from that oxygen, and pricing goop left the
-loop without a seed.
-The `fulgora-helium` scenario checks research gates and production on Fulgora, for
-ordinary and bulk recipes on every distillery tier. Recipe values live in
-`nullius-star/prototypes/planet/fulgora-recipes.lua` and research values in
-`fulgora-technology.lua`.
-
-## Terrain and access
-
-The terrain scenarios include `fulgora-mapgen`, `fulgora-terrain`, `fulgora-activation`, `fulgora-shared-body`, `fulgora-probe-alignment`, `fulgora-rail-supports`, `fulgora-extraction`, `fulgora-walking`, `fulgora-vent-coverage`, `fluid-resource-products`, `fulgora-helium` on Factorio 2.1.
-
-To inspect the terrain and capture three screenshots:
-
-```bash
-python tools/prepare_fulgora_preview.py --destination release/fulgora-preview
-./release/fulgora-preview/launch.sh
-```
-
-The preview includes three fixed seeds. Screenshots and terrain maps are in
-`release/fulgora-preview/script-output/fulgora-preview/`.
-
 ## Slurry climatology
 
 Planner capacity at 60 climatology packs/min, with tier-1 machines:
@@ -168,28 +104,12 @@ Use `tools/plan_factorio_factory.py` with the `nauvis-climatology.json` and
 `fulgora-climatology.json` configs in `tests/progression/planner/`.
 These compare continuous supply at 30, 60, and 120 packs/min. They exclude labs,
 power generation, storage, and logistics. Their restricted machine catalogs
-cannot produce construction items; use the bootstrap audit for those routes.
+cannot produce construction items; the staged bootstrap release check covers those routes.
 
-#### Copper acceptance checks
-
-| Check | Expected result |
-|---|---|
-| Copper-free closure | Copper Production closes from the Fulgora boundary without `copper-ore` raw or any copper item, with `--require-no-additional-technologies` |
-| Dependents | `tools/check_research_changes.py` requires a closing contract for every unlock of research that changed or lost closure since the last release; `tools/check_deep_copper_supply.py` keeps productivity off deep supply |
-| Mode switch | Three-mode cycle on a vent; deep mode skipped before research; no mode on Vulcanus gas vents |
-| Lifecycle | Blueprint, robot, revive, clone, and upgrade placements as reinjection |
-| Chain | A scenario runs deep slurry to copper ingot through placed machines with declared inputs |
-| Vent supply | `tests/progression/planner/fulgora-deep-copper.json` measures ingot supply and net water demand at Electronics 4. Water, power, and machines are supplied; salt and iron oxide leave for mineral disposal. Science at this boundary does not consume copper. Repeat with `python tools/plan_factorio_factory.py --config tests/progression/planner/fulgora-deep-copper.json --output REPORT.json` |
-| Boxed parity | Resolved-prototype inspection of every new product and its box |
-| Audits | `tests/progression/copper-sources.args` and `tests/progression/copper-consumers.args` list copper producers and consumers |
-
-The reinjection model uses resolved prototypes with
-`tests/progression/planner/fulgora-reinjection-timing.json`.
-
-### Coupled streams
+## Coupled streams
 
 Historical five-extractor baseline before magnetic filtration and reinjection,
-with unbounded hydrocarbon storage on Factorio 2.1.23:
+with unbounded hydrocarbon storage:
 
 | Coupling | Mechanism | Evidence |
 |---|---|---|
@@ -201,7 +121,7 @@ Every arrival sink is paid in water, and water arrives only with more
 hydrocarbons and sludge. A stream can be balanced independently only when it has
 a sink not paid in another coupled stream, or a source with a different ratio.
 
-### Bootstrap effect
+## Bootstrap effect
 
 Independent fixed-fleet targets, 100% vents, mean yields, continuous power.
 In `fulgora-reinjection-timing.json` every starter extractor shares its time
@@ -241,68 +161,15 @@ bounds; Volcanism 1 is the expansion point.
 The seven-extractor kit also shortens early targets: expansion plus first science
 drops from 13.3 to 9.1 min, including the magnetic filtration change.
 
-### Acceptance checks
-
-| Check | Expected result |
-|---|---|
-| Starter kit | `probe.lua` supplies seven extractors; `fulgora-activation` checks seven; Fulgora planner fleets use seven |
-| Mode switch | Hydrocarbon vent on Fulgora after Primitive Filtration only; no mode on Vulcanus gas vents |
-| Recipes | Exact 20 units per 2 s for each accepted liquid on every tier; non-accepted liquids rejected |
-| Lifecycle | Blueprint, robot, revive, clone, and upgrade placements follow the blueprint contract above |
-| Sand | Reinjection variants place on sediment |
-| Magnetic filtration | Exact probabilities, no productivity, Fulgora only |
-| Planner | Resolved prototypes; Volcanism 1 feasible with starter tanks |
-
-Validation: `fulgora-reinjection` checks mode switches, pipes, research gates,
-placement, robot upgrades, and recipe execution on Factorio 2.1.
-
 Repeat the planner evidence with:
 
 ```sh
 python tools/plan_factorio_bootstrap.py --config tests/progression/planner/fulgora-reinjection-timing.json --output REPORT.json
 ```
 
-### Building bootstrap
+## Island space
 
-`tools/audit_factorio_building_bootstrap.py` with
-`tests/progression/fulgora-building-bootstrap.json` checks the wreck fleet,
-physics-plan machines, logistics, power equipment, checkpoint materials, and all
-science packs through physics.
-Pass a fresh factory plan with `--plan` and an output path with `--output`.
-The targets pass from the landing research boundary. Research and crafting machines
-become available in dependency order; no later machine is supplied as a seed.
-
-Extractor construction needs a well item, but does not need to place the well.
-Water canisters come from burning hydrogen canisters in a compatible vehicle.
-Construction-only relays use the normal relay item.
-
-This checks material and research order with external electricity and manual
-surplus disposal. Crude filtration permits probabilistic drops. It does not
-measure finite starter quantities, checkpoint actions, or power supply.
-
-`tools/audit_factorio_checkpoints.py` checks the pre-physics checkpoints against
-live definitions from the `checkpoint-contracts` scenario. It checks local
-production, consumption, and building surface conditions before each research
-unlock. Recipes with hidden statistics cannot satisfy production or consumption
-requirements. The audit uses the landing boundary in
-`tests/progression/fulgora-building-bootstrap.json`, whose executors run on
-electricity or void energy. It reports checkpoints
-already researched before landing separately. The
-`fulgora-exploration-checkpoint` scenario checks actual scout-drone consumption
-and checkpoint completion on Fulgora. These checks do not measure campaign time,
-power supply, or finite starter stock.
-
-### Factory capacity
-
-Use the factory planner with `tests/progression/planner/fulgora-science-scale.json`
-for science rates, machine counts, power demand, and research supply bounds.
-The plan includes local slurry processing and machine construction. It assumes
-research checkpoints are complete and the science lines are already operating.
-It does not measure arrival-to-physics time.
-
-### Island space
-
-Measured on Factorio 2.1.20: seeds 0, 42, and 1729; 1024×1024 windows at
+Seeds 0, 42, and 1729; 1024×1024 windows at
 (0, 0) and (4096, 0). Native terrain and cliffs remain unchanged.
 
 | Measure | Range across samples |
@@ -348,16 +215,6 @@ python tools/run_factorio_tests.py fulgora-island-survey -n auto --result-json f
 python tools/analyze_fulgora_area.py --plan fulgora-area-plan.json --survey fulgora-islands.json --output fulgora-area-report.json --plot fulgora-islands.png
 ```
 
-### Power and model boundaries
-
-Separate ordinary demand from surge demand when planning the grid. Storage can
-bridge gaps for ordinary consumers; surge machines need active generation.
-Allow for collector coverage, grounding losses, and storage transfer limits.
-
-Recipe feasibility does not prove startup order, buffer capacity, vent supply,
-or a connected factory layout. The source recipes and planner contracts define
-quantities; this document defines the mechanics.
-
 ## Research supply before reinjection
 
 The historical five-extractor model without magnetic filtration or reinjection
@@ -368,23 +225,6 @@ and fleet expansion. The extractor-research case with unrestricted hydrocarbon
 storage retains 163,228 filtered hydrocarbons, 10,000 benzene, and 9,606
 wastewater. With reinjection all five cases are feasible;
 see [Reservoir reinjection](../PLANET_FULGORA.md#reservoir-reinjection-and-stream-balancing).
-
-## Overcharged fluid assemblers
-
-Measured contract: `experiment-overcharged-fluids`, Factorio 2.1.24, 125 assertions.
-
-| Contract | Measurement |
-|---|---|
-| Two fluid inputs | Every medium and large overcharged tier finishes one craft of 10 nitrogen + 20 water and of 600 nitrogen + 1200 water, consuming both fluids |
-| Shipped recipe | Medium overcharged tier 1 finishes ordinary and boxed diesel canisters |
-| Fluid box capacity | Each input box holds 4 times its recipe amount, above the 500 prototype volume: 2400 nitrogen and 4800 water for the bulk case |
-| Power priority | Surge (`tertiary`) |
-| Built-in productivity | 0.2, 0.4, 0.6 by tier |
-| Small overcharged assemblers | No fluid boxes; `set_recipe` selects nothing and raises no error |
-
-```bash
-python tools/run_factorio_tests.py experiment-overcharged-fluids
-```
 
 ## Electromagnetic science capacity
 
@@ -410,27 +250,15 @@ one machine and 344.06 MW, plus one unpacker for boxed output. These figures
 include native productivity and drain; they exclude upstream material production.
 The comparison is `tests/progression/planner/fulgora-em-upgrades.json`.
 
-## Organic substitute checks
+## Terrain preview
 
-Before adding a substitute, test ordinary and boxed routes on Factorio 2.1,
-including downstream assembly, recycling, unboxing, and chemical conversion.
-Reject any route that turns the substitute into metal or metal-bearing feedstock.
-Direct-consumer inspection is not proof of this condition. Use the repeatable
-[consumer audit](../../tests/progression/fulgora-intermediate-consumers.args) and
-[producer audit](../../tests/progression/fulgora-component-producers.args) as inputs
-to the implementation checks.
+To inspect the terrain and capture three screenshots:
 
-## Independent acids
+```bash
+python tools/prepare_fulgora_preview.py --destination release/fulgora-preview
+./release/fulgora-preview/launch.sh
+```
 
-The acid contract is `tests/progression/fulgora-independent-acids.args`. It assumes
-Waste Reclamation and Limestone Processing 2, powered starter machines, and
-supplied salt, ice, and sludge. It proves an acid route without mineral inputs;
-it does not prove continuous disposal of its co-products.
+The preview includes three fixed seeds. Screenshots and terrain maps are in
+`release/fulgora-preview/script-output/fulgora-preview/`.
 
-## Overcharged research comparison
-
-The resolved comparison is `tests/progression/planner/overcharged-research.json`;
-it excludes ordinary prerequisite research and includes tier 2 in tier-3 totals.
-
-Chemical plants, refineries, and hydro plants are reserved for other planets.
-Keep the existing electrolyzer progression unchanged.
