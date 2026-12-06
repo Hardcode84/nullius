@@ -3,7 +3,6 @@
 -- categories and ordering. It takes a list of {technology, fluids} pairs, fluids
 -- without the "nullius-" prefix: each technology unlocks the barrels of its
 -- fluids, and every other Nullius barrel is available from the start.
-local modern = require("factorio-version").is_2_1
 
 -- Fuels other than steam fill half a barrel and take twice as long.
 local function half_barrel(fluid)
@@ -21,11 +20,7 @@ local function configure(recipe, kind, fluid, locked)
   recipe.hide_from_player_crafting = true
   recipe.hide_from_stats = true
   recipe.enabled = not locked
-  if modern then
-    recipe.categories = {kind.category}
-  else
-    recipe.category = kind.category
-  end
+  recipe.categories = {kind.category}
   recipe.energy_required = half_barrel(fluid) and 0.5 or 0.25
   recipe.requester_paste_multiplier = 5
   if half_barrel(fluid) then

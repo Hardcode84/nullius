@@ -3,5 +3,6 @@ return require("__nullius-star__/shared/planet-tip-chain")("gleba", "l[nullius]-
   {"nullius-gleba-wild-culture", "[item=nullius-wild-culture]"},
   {"nullius-gleba-digestate", "[item=nullius-digestate]"},
   {"nullius-gleba-byproducts", "[item=nullius-gypsum]"},
+  {"nullius-gleba-living-lines", "[item=nullius-overgrowth-strain]"},
   {"nullius-gleba-robots", "[item=nullius-gleba-logistic-robot]"},
 })

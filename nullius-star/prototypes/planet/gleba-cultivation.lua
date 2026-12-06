@@ -89,8 +89,9 @@ item("domesticated-culture", "copper-bacteria", "nullius-culture-sludge", 20 * m
 local goop = item("nutrient-goop", "nutrients", "nullius-digestate", 15 * minute)
 goop.fuel_categories, goop.fuel_value, goop.burnt_result = {"nullius-nutrient"}, "8MJ", "nullius-digestate"
 
--- Separated from Gleba air. It has no barrel, so it never leaves Gleba and the
--- recipes that take it need no surface condition.
+-- Separated from Gleba air, or reduced from gypsum by the sulfate reducer in any
+-- bioreactor. It has no barrel, so it leaves Gleba only as the strain that makes it,
+-- and the recipes that take it need no surface condition.
 local sulfide_color = {r = 200, g = 190, b = 60}
 data:extend({{
   type = "fluid", name = "nullius-hydrogen-sulfide",
@@ -249,7 +250,7 @@ recipe(chemistry, "gleba-aluminum-leaching", "gleba-culture", 8,
 -- grows only from Gleba mats, so other planets keep importing it. Dust leaching burns more
 -- goop per hydroxide than leach residue does, so it never cheapens Gleba aluminum.
 local tailings = {
-  type = "technology", name = "nullius-tailings-bioleaching", order = "nullius-gcb",
+  type = "technology", name = "nullius-tailings-bioleaching", order = "nullius-gcc",
   icon = "__space-age__/graphics/technology/bacteria-cultivation.png", icon_size = 256,
   prerequisites = {biochemistry.name, "nullius-waste-reclamation"}, effects = {},
   unit = {count = 20, time = 30, ingredients = {
@@ -844,7 +845,7 @@ recipe(nil, "worked-soil-tree-propagation", "nullius-water-treatment", 8, with({
 -- the fish line stays only as young as the lines that feed it. Fish are harvested for oil
 -- and amino acids and made into the ichthyology pack; eggs are their dormant form.
 local zoology_2 = {
-  type = "technology", name = "nullius-zoology-2", order = "nullius-gh",
+  type = "technology", name = "nullius-zoology-2", order = "nullius-gha",
   icon = "__base__/graphics/icons/fish.png", icon_size = 64,
   prerequisites = {zoology_1.name, "nullius-physics"}, effects = {},
   unit = {count = 30, time = 40, ingredients = {
