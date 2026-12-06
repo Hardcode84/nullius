@@ -138,6 +138,25 @@ def checked_output(command: list[str]) -> str:
     return completed.stdout
 
 
+def require_unreleased(version: str, commit: str) -> None:
+    """A version names one commit: its tag may point only at the commit being built."""
+    completed = subprocess.run(
+        ["git", "rev-parse", "--verify", "--quiet", f"refs/tags/v{version}^{{commit}}"],
+        cwd=REPOSITORY, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
+    # With --quiet, a missing tag is exit status 1 and nothing else is.
+    if completed.returncode == 1:
+        return
+    if completed.returncode != 0:
+        raise TestFailure(f"cannot resolve tag v{version}: {completed.stderr.strip()}")
+    tagged = completed.stdout.strip()
+    if tagged != commit:
+        raise TestFailure(f"v{version} is already released at {tagged}; bump the version")
+
+
+def release_archive_name(version: str) -> str:
+    return f"nullius-star_{version}.zip"
+
+
 def require_clean_checkout() -> str:
     status = checked_output(
         ["git", "status", "--porcelain=v1", "--untracked-files=all"]
@@ -218,7 +237,7 @@ def zip_timestamp() -> tuple[int, int, int, int, int, int]:
 def build_archive(output_directory: Path, metadata: dict[str, object]) -> Path:
     output_directory.mkdir(parents=True, exist_ok=True)
     version = str(metadata["version"])
-    destination = output_directory / f"nullius-star_{version}.zip"
+    destination = output_directory / release_archive_name(version)
     timestamp = zip_timestamp()
     with tempfile.TemporaryDirectory(prefix=".archive-", dir=output_directory) as work:
         temporary = Path(work) / destination.name
@@ -568,29 +587,33 @@ def run_validation(args: argparse.Namespace, archive: Path) -> dict[str, object]
     }
 
 
+def require_unpublished(destination: Path, version: str) -> None:
+    archive = destination / release_archive_name(version)
+    for path in (archive, archive.with_suffix(".json")):
+        if path.exists():
+            raise TestFailure(f"{path} is already published; bump the version")
+
+
 def publish_release(archive: Path, manifest: Path, destination: Path) -> None:
-    """Publish a validated archive. The manifest marks the completed release."""
+    """Publish a validated archive. The manifest marks the completed release.
+
+    A published version is never replaced: a hard link fails on an existing name.
+    """
     target = destination / archive.name
     marker = destination / manifest.name
-    previous = archive.parent / "previous.zip"
-    previous_marker = archive.parent / "previous.json"
     directory_fd = os.open(destination, os.O_RDONLY | os.O_DIRECTORY)
     try:
         fcntl.flock(directory_fd, fcntl.LOCK_EX)
-        if target.exists():
-            os.link(target, previous)
-        if marker.exists():
-            marker.replace(previous_marker)
         try:
-            archive.replace(target)
-            manifest.replace(marker)
-        except BaseException:
-            if previous.exists():
-                previous.replace(target)
-            elif not archive.exists():
-                target.unlink()
-            if previous_marker.exists():
-                previous_marker.replace(marker)
+            os.link(archive, target)
+        except FileExistsError as error:
+            raise TestFailure(f"{target} is already published; bump the version") from error
+        try:
+            os.link(manifest, marker)
+        except BaseException as error:
+            target.unlink()
+            if isinstance(error, FileExistsError):
+                raise TestFailure(f"{marker} is already published; bump the version") from error
             raise
     finally:
         os.close(directory_fd)
@@ -612,6 +635,7 @@ def main() -> int:
         metadata = package_metadata(read_metadata(), args.factorio_version)
         if engine_series(args.factorio.expanduser()) != args.factorio_version:
             raise TestFailure("release target does not match the selected Factorio engine")
+        require_unreleased(metadata["version"], commit)
         print("[1/5] PASS checkout and metadata")
 
         print("[2/5] RUN  Python unit tests")
@@ -621,6 +645,7 @@ def main() -> int:
 
         destination = output_directory(args, stack)
         destination.mkdir(parents=True, exist_ok=True)
+        require_unpublished(destination, metadata["version"])
         stage = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix=".release-", dir=destination)))
         print("[3/5] RUN  deterministic release archive")
         archive = build_archive(stage, metadata)

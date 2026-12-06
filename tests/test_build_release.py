@@ -161,54 +161,61 @@ class ReleaseBuilderTests(unittest.TestCase):
                 patch.dict(batch.worker_data, {"prototypes": {}}):
             self.assertEqual(batch.check_contract(Path("slow"), 1), "slow: exceeded 1 seconds")
 
-    def test_validation_failure_keeps_published_pair(self):
+    def test_published_version_is_refused_before_validation(self):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary)
-            archive = output / "nullius-star_0.0.7.zip"
-            manifest = archive.with_suffix(".json")
-            archive.write_bytes(b"released bytes")
-            manifest.write_text("released manifest")
+            for published in ("nullius-star_0.0.8.zip", "nullius-star_0.0.8.json"):
+                with self.subTest(published=published):
+                    (output / published).write_text("released")
+                    args = SimpleNamespace(dry_run=False, output_directory=output, factorio_version="2.1",
+                                           factorio=Path("factorio"), timeout_seconds=30)
+                    with (patch.object(build_release, "parse_arguments", return_value=args),
+                          patch.object(build_release, "require_clean_checkout", return_value="commit"),
+                          patch.object(build_release, "read_metadata",
+                                       return_value={"version": "0.0.8", "dependencies": []}),
+                          patch.object(build_release, "require_unreleased"),
+                          patch("tools.factorio_package.engine_series", return_value="2.1"),
+                          patch.object(build_release, "run_checked"),
+                          patch.object(build_release, "build_archive") as build,
+                          patch.object(build_release, "run_validation") as validate,
+                          open(output / "log", "w") as log, patch("sys.stdout", log)):
+                        self.assertEqual(build_release.main(), 1)
+                    build.assert_not_called()
+                    validate.assert_not_called()
+                    self.assertIn("already published", (output / "log").read_text())
+                    self.assertEqual((output / published).read_text(), "released")
+                    (output / published).unlink()
 
-            def build(staging, metadata):
-                candidate = staging / archive.name
-                candidate.write_bytes(b"candidate")
-                return candidate
-
-            args = SimpleNamespace(dry_run=False, output_directory=output, factorio_version="2.1",
-                                   factorio=Path("factorio"), timeout_seconds=30)
-            with (patch.object(build_release, "parse_arguments", return_value=args),
-                  patch.object(build_release, "require_clean_checkout", return_value="commit"),
-                  patch.object(build_release, "read_metadata", return_value={"dependencies": []}),
-                  patch("tools.factorio_package.engine_series", return_value="2.1"),
-                  patch.object(build_release, "run_checked"),
-                  patch.object(build_release, "build_archive", side_effect=build),
-                  patch.object(build_release, "run_validation", side_effect=TestFailure("gate failed")),
-                  open(output / "log", "w") as log, patch("sys.stdout", log)):
-                self.assertEqual(build_release.main(), 1)
-            self.assertEqual(archive.read_bytes(), b"released bytes")
-            self.assertEqual(manifest.read_text(), "released manifest")
-
-    def test_publish_replaces_the_pair_and_restores_it_if_manifest_install_fails(self):
+    def test_publish_never_replaces_a_published_file(self):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary)
-            for install_marker in (True, False):
-                with self.subTest(install_marker=install_marker), tempfile.TemporaryDirectory(dir=output) as temp:
+            for published in ("release.zip", "release.json"):
+                with self.subTest(published=published), tempfile.TemporaryDirectory(dir=output) as temp:
                     stage = Path(temp)
-                    candidate = stage / "release.zip"
-                    marker = stage / "release.json"
+                    candidate, marker = stage / "release.zip", stage / "release.json"
                     candidate.write_text("candidate")
-                    (output / candidate.name).write_text("previous archive")
-                    (output / marker.name).write_text("previous manifest")
-                    if install_marker:
-                        marker.write_text("candidate manifest")
+                    marker.write_text("candidate manifest")
+                    (output / published).write_text("released")
+                    with self.assertRaisesRegex(TestFailure, "already published"):
                         build_release.publish_release(candidate, marker, output)
-                        self.assertEqual((output / candidate.name).read_text(), "candidate")
-                        self.assertEqual((output / marker.name).read_text(), "candidate manifest")
-                    else:
-                        with self.assertRaises(FileNotFoundError):
-                            build_release.publish_release(candidate, marker, output)
-                        self.assertEqual((output / candidate.name).read_text(), "previous archive")
-                        self.assertEqual((output / marker.name).read_text(), "previous manifest")
+                    self.assertEqual((output / published).read_text(), "released")
+                    self.assertEqual(sorted(path.name for path in output.iterdir() if path.is_file()), [published])
+                    (output / published).unlink()
+            with tempfile.TemporaryDirectory(dir=output) as temp:
+                stage = Path(temp)
+                candidate, marker = stage / "release.zip", stage / "release.json"
+                candidate.write_text("candidate")
+                marker.write_text("candidate manifest")
+                build_release.publish_release(candidate, marker, output)
+                self.assertEqual((output / "release.zip").read_text(), "candidate")
+                self.assertEqual((output / "release.json").read_text(), "candidate manifest")
+
+    def test_a_tagged_version_builds_only_its_commit(self):
+        tagged = build_release.checked_output(["git", "rev-parse", "v0.0.7^{commit}"]).strip()
+        build_release.require_unreleased("0.0.7", tagged)
+        build_release.require_unreleased("65535.0.0", "any commit")
+        with self.assertRaisesRegex(TestFailure, "v0.0.7 is already released at " + tagged):
+            build_release.require_unreleased("0.0.7", "0" * 40)
 
     def test_bootstrap_rejects_blocked_research_and_uses_packaged_dump(self):
         with tempfile.TemporaryDirectory() as temporary:
